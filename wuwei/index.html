@@ -925,7 +925,7 @@
         <div class="cover-mark" aria-hidden="true">五</div>
         <div>
           <div class="cover-logo-name">五位契约</div>
-          <div class="cover-logo-sub">FIVE PACT</div>
+          <div class="cover-logo-sub">FIVE PACT · v30</div>
         </div>
       </div>
       <div class="cover-actions">
@@ -974,6 +974,7 @@
         <div class="panel-row"><span>模式</span><b>爆破 5v5 · A/B/C 三点</b></div>
         <div class="panel-row"><span>胜利</span><b>先赢 5 回合</b></div>
         <div class="panel-row"><span>换边</span><b>第 4 回合后</b></div>
+        <div class="panel-row"><span>版本</span><b>v30 · 人机卡墙修复</b></div>
         <button type="button" class="panel-start" id="panelStartBtn">快速加入对局 →</button>
       </aside>
     </main>
@@ -2354,16 +2355,24 @@ jumpStack(9.5,-11.5,-1);     /* B 点南口东侧高点 */
 jumpStack(-9.5,19.5,-1);     /* 中路南段高点 */
 jumpStack(-37,38.5,-1);      /* 南庭院西高点 */
 jumpStack(37,38.5,-1);       /* 南庭院东高点 */
-/* A/C 北侧矮墙前的垫脚箱：跳上矮墙架枪 */
-box(-47,0.42,-31.6,2.2,0.85,2.2,0,{mat:crateMat});
-box(47,0.42,-31.6,2.2,0.85,2.2,0,{mat:crateMat});
-/* B 点北侧石台：两级台阶走/跳上去，俯瞰整个 B 点。
-   台阶位置与 2 米寻路网格对齐（0.6→1.2→2.0 逐级可迈），人机能上台拆包。 */
+/* A/C 北侧矮墙前的垫脚箱：跳上矮墙架枪（加宽，人机也能顺着翻过矮墙回防） */
+box(-47,0.42,-31.6,3.6,0.85,2.2,0,{mat:crateMat});
+box(47,0.42,-31.6,3.6,0.85,2.2,0,{mat:crateMat});
+/* B 点北侧石台：南北两侧都有宽台阶（0.55→1.15→2.0 逐级可迈，与 2 米寻路网格对齐）。
+   守方从北边回防能直接翻台过来，不必绕石台两侧；旧版北侧无台阶、两侧石像又把
+   走廊挤成死角，人机回防就卡在台阶边。石像改放台面两角，不再堵走廊。 */
 box(0,1.0,-37,8.4,2.0,4.2,0,{mat:stoneMat2});
 box(0,2.08,-37,8.8,0.16,4.6,0,{mat:mossMat,collide:false});
-box(0,0.6,-34.0,3.2,1.2,2.3,0,{mat:stoneMat3});
-box(0,0.3,-32.4,3.2,0.6,2.0,0,{mat:stoneMat3});
-statue(-5.2,-37,Math.PI,0.9); statue(5.2,-37,Math.PI,0.9);
+box(0,0.575,-33.9,4.6,1.15,2.2,0,{mat:stoneMat3});   /* 南台阶上层 */
+box(0,0.275,-32.2,4.6,0.55,2.2,0,{mat:stoneMat3});   /* 南台阶下层 */
+box(0,0.575,-40.0,4.6,1.15,2.2,0,{mat:stoneMat3});   /* 北台阶上层 */
+box(0,0.275,-41.7,4.6,0.55,2.2,0,{mat:stoneMat3});   /* 北台阶下层 */
+[-3.4,3.4].forEach(function(sx){
+  var st=statue(sx,-38.3,Math.PI,0.75);
+  st.position.y=2.16;
+  var sc=colliders[colliders.length-1];
+  sc.base=2.16; sc.h=5.2; /* 碰撞体抬到台面以上：台下不挡路，台上绕开走 */
+});
 
 /* ===== 原创莲花古城氛围层（纯视觉，不加碰撞体：路线/跳点/寻路完全不变）=====
    石门 A/B/C 牌匾与莲花浮雕、灯笼串、经幡、水渠荷花、池面水雾、漂浮花粉、
@@ -5092,9 +5101,11 @@ function resetBotNav(bot){
 /* 沿寻路路径朝目标移动（进攻跟随/守点/回防拆包都走这里） */
 function moveBotAlong(bot,target,speed,dt,keepYaw){
   var distT=Math.hypot(target.x-bot.pos.x,target.z-bot.pos.z);
+  bot.moveTarget=target;
   bot.repathT=(bot.repathT||0)-dt;
   var targetMoved=!bot.pathTarget||
     Math.hypot(target.x-bot.pathTarget.x,target.z-bot.pathTarget.z)>4.0;
+  if(targetMoved){bot.approachI=0;bot.approachT=0;}
   var destDist=bot.pathDest?
     Math.hypot(bot.pathDest.x-bot.pos.x,bot.pathDest.z-bot.pos.z):1e9;
   var pathDone=bot.pathI>=(bot.path?bot.path.length:0);
@@ -5105,8 +5116,14 @@ function moveBotAlong(bot,target,speed,dt,keepYaw){
       bot.repathT=0.05+(bot.slot||0)*0.03;
     }else{
     navRepathStamp=nowMs;
-    bot.path=findPath(bot.pos,target); bot.pathI=0;
-    bot.pathTarget=target.clone(); bot.pathDest=bot.path.dest||target.clone();
+    /* 上次没能真正到达目标（目标在高台/墙边）：这次换一个方向的接近点再试 */
+    var goal=target;
+    if(bot.approachI>0){
+      var aa=(bot.approachI%8)/8*Math.PI*2;
+      goal=new THREE.Vector3(target.x+Math.cos(aa)*2.2,0,target.z+Math.sin(aa)*2.2);
+    }
+    bot.path=findPath(bot.pos,goal); bot.pathI=0;
+    bot.pathTarget=target.clone(); bot.pathDest=bot.path.dest||goal.clone();
     bot.repathT=3.2+Math.random()*1.0;
     }
     if(bot.pathDest)destDist=Math.hypot(bot.pathDest.x-bot.pos.x,bot.pathDest.z-bot.pos.z);
@@ -5123,7 +5140,17 @@ function moveBotAlong(bot,target,speed,dt,keepYaw){
     break;
   }
   if(bot.pathI>=bot.path.length&&destDist<0.9){
-    bot.wantMove=false;                           /* 已到可达终点（目标在墙里也停在这里） */
+    if(distT<1.55){bot.wantMove=false;bot.approachI=0;return distT;}
+    /* 到了「最近可达点」却还没到目标：绝不能站着不动（旧版就卡在这里）。
+       保持想移动状态让卡住自救能触发，同时每 1.1 秒换一个方向的接近点重试。 */
+    bot.wantMove=true; bot.wantSpeed=speed;
+    var wx=target.x-bot.pos.x,wz=target.z-bot.pos.z,wl=Math.hypot(wx,wz)||1;
+    bot.wantDirX=wx/wl; bot.wantDirZ=wz/wl;
+    bot.approachT=(bot.approachT||0)-dt;
+    if(bot.approachT<=0){
+      bot.approachI=(bot.approachI||0)+1; bot.approachT=1.1;
+      bot.path=[]; bot.pathI=0; bot.pathTarget=null; bot.pathDest=null; bot.repathT=0;
+    }
     return distT;
   }
   var wp=bot.pathI<bot.path.length?bot.path[bot.pathI]:(bot.pathDest||target);
@@ -5138,8 +5165,41 @@ function moveBotAlong(bot,target,speed,dt,keepYaw){
   }else bot.wantMove=false;
   return distT;
 }
-/* 卡住自救：后退+侧移（选更空的一侧）+小跳，随后强制换路径点 */
-function botEscape(bot){
+/* 卡住自救（两级）：
+   一级：强力后退+侧移（选更空的一侧）+跳，0.4 秒冲出死角；
+   二级（硬卡死或一级没冲出去）：直接脱困到附近最优通路格——离目标更近、
+   且与目标之间可直达的格子优先。保证任何卡住都在 ~1 秒内解除。 */
+function botTeleportToPath(bot){
+  if(!navBlocked)buildNav();
+  var target=bot.moveTarget||bot.pathDest||bot.pos;
+  var cix=Math.round((bot.pos.x-NAV_MIN_X)/NAV_STEP),
+      ciz=Math.round((bot.pos.z-NAV_MIN_Z)/NAV_STEP);
+  var best=null,bestScore=1e9;
+  for(var dz=-4;dz<=4;dz++)for(var dx=-4;dx<=4;dx++){
+    var ix=cix+dx,iz=ciz+dz;
+    if(ix<0||iz<0||ix>=NAV_NX||iz>=NAV_NZ)continue;
+    var idx=iz*NAV_NX+ix;
+    if(navBlocked[idx])continue;
+    var cx=NAV_MIN_X+ix*NAV_STEP,cz=NAV_MIN_Z+iz*NAV_STEP;
+    var dBot=Math.hypot(cx-bot.pos.x,cz-bot.pos.z);
+    if(dBot<1.6)continue;                          /* 必须真的挪出死角 */
+    var score=Math.hypot(cx-target.x,cz-target.z)+dBot*0.55;
+    if(navSegmentWalkable(cx,cz,target.x,target.z))score-=3;
+    if(score<bestScore){bestScore=score;best={x:cx,z:cz,h:navHeight[idx]};}
+  }
+  if(!best)return false;
+  bot.pos.x=best.x; bot.pos.z=best.z;
+  bot.y=best.h; bot.vy=0; bot.pos.y=bot.y;
+  bot.prevX=bot.pos.x; bot.prevZ=bot.pos.z;
+  bot.escapeT=0; bot.stuckCount=0;
+  resetBotNav(bot);
+  return true;
+}
+function botEscape(bot,hardStuck){
+  bot.stuckCount=(bot.stuckCount||0)+1;
+  if(hardStuck||bot.stuckCount>=2){
+    if(botTeleportToPath(bot))return;
+  }
   var wx=bot.wantDirX||0,wz=bot.wantDirZ||-1;
   var wl=Math.hypot(wx,wz)||1; wx/=wl; wz/=wl;
   var side=bot.slideSide||1;
@@ -5152,8 +5212,8 @@ function botEscape(bot){
   var ex=-wx*0.72+(-wz*side)*0.95,ez=-wz*0.72+(wx*side)*0.95;
   var el=Math.hypot(ex,ez)||1;
   bot.escapeDirX=ex/el; bot.escapeDirZ=ez/el;
-  bot.escapeT=0.55; bot.escapeCd=2.4;
-  if((bot.vy||0)===0)bot.vy=4.4;                  /* 跳一下越过台阶边缘/箱角 */
+  bot.escapeT=0.4; bot.escapeCd=0.7;
+  if((bot.vy||0)===0)bot.vy=5.2;                  /* 跳一下越过台阶边缘/箱角 */
   resetBotNav(bot);
   bot.stuckT=0; bot.stuckAnchor=null;
 }
@@ -5284,8 +5344,8 @@ function updateBot(bot,dt){
     }
   }
   if(escaping){
-    bot.pos.x+=(bot.escapeDirX||0)*4.6*dt;
-    bot.pos.z+=(bot.escapeDirZ||0)*4.6*dt;
+    bot.pos.x+=(bot.escapeDirX||0)*5.6*dt;
+    bot.pos.z+=(bot.escapeDirZ||0)*5.6*dt;
     bot.wantMove=false;
   }
   collide(bot.pos,0.45,(bot.y||0)+0.35); /* feetY 抬高 0.35：能迈上 0.95 以内的台阶 */
@@ -5298,14 +5358,15 @@ function updateBot(bot,dt){
     bot.y=Math.min(support,bot.y+dt*3.4);
   }
   bot.pos.y=bot.y;
-  /* 卡住检测：想移动却约 0.9 秒几乎没位移 -> 后退侧移小跳+换路径点（所有模式生效） */
-  if(bot.wantMove&&!channeling&&bot.escapeCd<=0){
+  /* 卡住检测：想移动却 0.5 秒几乎没位移就自救（所有模式生效，不等冷却）。
+     几乎零位移=硬卡死，直接脱困到通路格；有小位移先强力侧移+跳冲一次。 */
+  if(bot.wantMove&&!channeling){
     if(!bot.stuckAnchor){bot.stuckAnchor={x:bot.pos.x,z:bot.pos.z};bot.stuckT=0;}
     bot.stuckT+=dt;
-    if(bot.stuckT>=0.9){
+    if(bot.stuckT>=0.5){
       var disp=Math.hypot(bot.pos.x-bot.stuckAnchor.x,bot.pos.z-bot.stuckAnchor.z);
-      if(disp<Math.max(0.4,(bot.wantSpeed||5)*0.9*0.16))botEscape(bot);
-      else{bot.stuckAnchor={x:bot.pos.x,z:bot.pos.z};bot.stuckT=0;}
+      if(disp<Math.max(0.34,(bot.wantSpeed||5)*0.5*0.15))botEscape(bot,disp<0.18);
+      else{bot.stuckAnchor={x:bot.pos.x,z:bot.pos.z};bot.stuckT=0;bot.stuckCount=0;}
     }
   }else{bot.stuckAnchor=null;bot.stuckT=0;}
   bot.bob+=dt*9;
@@ -6270,6 +6331,10 @@ function tick(){
 S.phase="menu";
 buildNav(); /* 预建导航网格，避免开局第一帧寻路卡顿 */
 spawnBots();
+/* 调试/自测钩子：控制台可查人机寻路与卡住状态 */
+window.__wuwei={version:"v30",S:S,getBots:function(){return bots;},
+  findPath:findPath,updateBot:updateBot,resetBotNav:resetBotNav,
+  colliders:colliders,nav:function(){return{blocked:navBlocked,height:navHeight};}};
 updateHUD();
 tick();
 })();
