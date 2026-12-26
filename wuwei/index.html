@@ -928,7 +928,7 @@
     <div class="buy-head">
       <div>
         <p class="buy-kicker"><i></i>WEAPON SHOP</p>
-        <h2 class="buy-title">购买武器 · 紫曜金纹皮肤</h2>
+        <h2 class="buy-title">购买武器 · 战术武器库</h2>
       </div>
       <div class="buy-money"><b id="buyMoneyNum">$800</b><span>击杀 +$300 · 赢 +$1400 · 输 +$800</span></div>
     </div>
@@ -988,7 +988,7 @@
         <div class="cover-mark" aria-hidden="true">五</div>
         <div>
           <div class="cover-logo-name">五位契约</div>
-          <div class="cover-logo-sub">FIVE PACT · v37</div>
+          <div class="cover-logo-sub">FIVE PACT · v38</div>
         </div>
       </div>
       <div class="cover-actions">
@@ -1024,8 +1024,7 @@
           <b>电脑：</b>WASD 移动 · 鼠标转视角 · 左键开火 · 右键开镜 · R 换弹 · 1/2/3 切枪 · B 买枪 · 按住 F 下包/拆包 · G 丢包 · 空格跳 · Ctrl 蹲 · Shift 慢走 · Tab 记分板 · Esc 菜单<br>
           <b>手机：</b>左摇杆移动 · 右半屏拖动转视角 · 开火/跳/蹲/下包/丢包/买枪/开镜按钮 · 点武器槽切枪<br>
           <b>规则：</b>每回合只有一个 C4，开局放在攻方出生地，攻方走近捡起、带包者才能下包，带包可丢弃、阵亡掉落；守方拆包，下包后 28 秒引爆；先赢 5 回合，第 4 回合后换边。死亡后左键（手机点屏幕）切换观战队友。<br>
-          <b>模型：</b>人物与步枪/冲锋枪 "Jungle Scout" / "Paratrooper" / "Assault Rifle" 等 by vinish.dev，CC BY 4.0；狙击枪（栓动步枪）/手枪/武士刀为 Poly Haven 模型（Mateusz Sadek / Tal Swicegood），CC0，经 GitHub 仓库 zuujis-cc0/polyhaven-models-weapons 取用（电脑高清版 1024px 贴图，手机自动加载 512px 低模版）。人物配色为原创简化卡通特工风（青玉青绿 / 岚风蓝白大色块），不复制任何原作特工造型。人物在 GitHub 上比过 Touhid-HZ/shooter-asset-library（Kenney/Quaternius CC0 低多边形）、KayKit 角色包、mintdotgg 动画角色、microsoft/Microsoft-Rocketbox（MIT，无跑步动画且日常服装）、mrdoob/three.js 示例模型（Mixamo 来源），均不如现用迷彩特工精细或不合题材，故保留。
-        </div>
+          <b>模型与材质：</b>人物与步枪/冲锋枪 "Jungle Scout" / "Paratrooper" / "Assault Rifle" / "Submachine Gun" by vinish.dev（vinish.dev/free-3d-models），CC BY 4.0，保留原迷彩/面部/法线贴图写实呈现；狙击枪/手枪/武士刀为 Poly Haven 模型（Mateusz Sadek / Tal Swicegood），CC0；地图石墙/地面/屋顶/木材贴图为 Poly Haven CC0 高清 PBR 贴图（漫反射+法线+粗糙度）。电脑端默认高清画质。</div>
       </section>
       <aside class="cover-panel" aria-label="对局信息">
         <div class="map-thumb" aria-hidden="true">
@@ -1037,7 +1036,7 @@
         <div class="panel-row"><span>模式</span><b>爆破 5v5 · A/B/C 三点</b></div>
         <div class="panel-row"><span>胜利</span><b>先赢 5 回合</b></div>
         <div class="panel-row"><span>换边</span><b>第 4 回合后</b></div>
-        <div class="panel-row"><span>版本</span><b>v37 · 地图视觉升级 · 丝滑切枪</b></div>
+        <div class="panel-row"><span>版本</span><b>v38 · 写实特工 · 高清材质</b></div>
         <button type="button" class="panel-start" id="panelStartBtn">快速加入对局 →</button>
       </aside>
     </main>
@@ -1169,7 +1168,7 @@ try{
 }catch(e){}
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.12;
+renderer.toneMappingExposure=1.21;
 renderer.domElement.className="webgl";
 $("game").appendChild(renderer.domElement);
 var scene=new THREE.Scene();
@@ -1177,9 +1176,9 @@ scene.background=new THREE.Color(0xcfe0d8);
 scene.fog=new THREE.Fog(0xdfe9cf,74,228);
 var camera=new THREE.PerspectiveCamera(74,viewSize().w/viewSize().h,0.08,340);
 scene.add(camera);
-var sun=new THREE.DirectionalLight(0xffdfae,2.85);
+var sun=new THREE.DirectionalLight(0xffe3b3,3.05);
 sun.position.set(45,65,28); sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);
+sun.shadow.mapSize.set(4096,4096);
 sun.shadow.camera.left=-82; sun.shadow.camera.right=82;
 sun.shadow.camera.top=82; sun.shadow.camera.bottom=-82;
 sun.shadow.camera.far=205;
@@ -1187,8 +1186,8 @@ sun.shadow.bias=-0.00015;
 sun.shadow.normalBias=0.08; /* 约 1 个阴影纹素：防痤疮又不漏光（0.55 会让墙根影子脱离闪烁） */
 sun.shadow.radius=2;
 scene.add(sun);
-scene.add(new THREE.HemisphereLight(0xdff3e4,0x66784c,0.68));
-var bounce=new THREE.DirectionalLight(0xbfe0d8,0.34); /* 背阴面补光，模拟地面/水面反射 */
+scene.add(new THREE.HemisphereLight(0xdff3e4,0x5c6b44,0.62));
+var bounce=new THREE.DirectionalLight(0xbfe0d8,0.26); /* 背阴面补光，模拟地面/水面反射 */
 bounce.position.set(-42,30,-36);
 scene.add(bounce);
 addEventListener("resize",function(){resizeCanvas();});
@@ -1216,6 +1215,48 @@ function stdMat(opts,tile){
   var m=new THREE.MeshStandardMaterial(opts);
   if(opts.envMapIntensity==null)m.envMapIntensity=0.5;
   if(tile)m.userData.tile=tile; /* 每张贴图覆盖的世界尺寸（米），UV 按此平铺 */
+  return m;
+}
+
+/* ===== 高清 PBR 贴图（Poly Haven CC0，assets/textures/*.webp：漫反射+法线+粗糙度）=====
+   同一份图片可被多张纹理共享（各自平铺），加载完成统一刷新；路径从 three.min.js
+   的 script 地址推导，卡片与 GitHub 都能加载，失败则保留材质底色不白屏。 */
+function assetURL(path){
+  try{
+    var sc=document.querySelector('script[src*="three.min.js"]');
+    if(sc&&sc.src)return new URL(path,sc.src).href;
+  }catch(e){}
+  try{return new URL("assets/"+path,document.baseURI).href;}catch(e){}
+  return path;
+}
+var _pbrImgs={};
+function pbrTex(file,srgb,rx,ry){
+  var rec=_pbrImgs[file];
+  if(!rec){
+    rec=_pbrImgs[file]={img:new Image(),texs:[]};
+    rec.img.onload=function(){rec.texs.forEach(function(t){t.needsUpdate=true;});};
+    rec.img.src=assetURL("textures/"+file);
+  }
+  var t=new THREE.Texture(rec.img);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;
+  if(rx||ry)t.repeat.set(rx||1,ry||1);
+  t.anisotropy=TEX_ANISO;
+  if(srgb)t.colorSpace=THREE.SRGBColorSpace;
+  if(rec.img.complete&&rec.img.naturalWidth)t.needsUpdate=true;
+  rec.texs.push(t); ALL_TEX.push(t);
+  return t;
+}
+function pbrMat(name,tile,opts){
+  opts=opts||{};
+  var m=stdMat({map:pbrTex(name+"-diff.webp",true,opts.rx,opts.ry),
+    normalMap:pbrTex(name+"-nor.webp",false,opts.rx,opts.ry),
+    normalScale:new THREE.Vector2(opts.ns||1,opts.ns||1),
+    roughnessMap:pbrTex(name+"-rough.webp",false,opts.rx,opts.ry),
+    roughness:opts.rough==null?1:opts.rough,metalness:opts.metal||0,
+    color:opts.color==null?0xffffff:opts.color,
+    envMapIntensity:opts.env==null?0.55:opts.env,
+    polygonOffset:!!opts.poly,polygonOffsetFactor:opts.poly?-1:0,polygonOffsetUnits:opts.poly?-1:0},tile);
+  if(opts.rgb)m.color.setRGB(opts.rgb[0],opts.rgb[1],opts.rgb[2]);
   return m;
 }
 function canvasTex(w,h,draw,rx,ry){
@@ -1764,15 +1805,11 @@ function waterNormalDraw(g,S,mode){
   g.putImageData(img,0,0);
 }
 /* ===== 材质装配 ===== */
-var wallTexA=hdTexture(1024,stoneWallDraw([180,170,142],[86,122,66],101),{bump:true});
-var wallTexB=hdTexture(1024,stoneWallDraw([166,158,130],[76,112,58],202),{bump:true});
-var wallTexC=hdTexture(1024,stoneWallDraw([194,184,154],[96,130,72],303),{bump:true});
-var stuccoMat=stdMat({map:wallTexA.map,bumpMap:wallTexA.bump,bumpScale:0.45,roughness:0.95},4);
-var stuccoMat2=stdMat({map:wallTexB.map,bumpMap:wallTexB.bump,bumpScale:0.45,roughness:0.95},4);
-var stuccoMat3=stdMat({map:wallTexC.map,bumpMap:wallTexC.bump,bumpScale:0.45,roughness:0.95},4);
-var crateTex=hdTexture(512,crateDraw,{bump:true});
-var crateMat=stdMat({map:crateTex.map,bumpMap:crateTex.bump,bumpScale:0.35,roughness:0.88});
-var crateMat2=stdMat({map:crateTex.map,bumpMap:crateTex.bump,bumpScale:0.35,color:0xa9b28d,roughness:0.88});
+var stuccoMat=pbrMat("wall-mossy",5,{ns:1.15,rgb:[1.14,1.12,1.04]});                 /* 苔痕石墙 */
+var stuccoMat2=pbrMat("wall-sandstone",6,{ns:1.0,rgb:[1.12,1.10,1.04]});             /* 砂岩大砌块 */
+var stuccoMat3=pbrMat("wall-plaster",5,{ns:0.9,rgb:[1.72,1.66,1.50]}); /* 暖灰抹灰石墙 */
+var crateMat=pbrMat("wood-planks",2.2,{ns:0.9,color:0xc4a87e}); /* 木箱/掩体木板 */
+var crateMat2=pbrMat("wood-planks",2.2,{ns:0.9,color:0xa8b088});
 var TEX_BY_COLOR={};
 function uvScale(geo,su,sv){
   var uv=geo.attributes.uv; if(!uv)return geo;
@@ -1800,13 +1837,11 @@ function box(x,y,z,w,h,d,color,opts){
   if(opts.collide!==false) colliders.push({x:x,z:z,hw:w/2,hd:d/2,h:y+h/2,base:y-h/2});
   return m;
 }
-var groundTex=hdTexture(1024,groundDraw,{bump:true,rx:25,ry:22});
 var ground=new THREE.Mesh(new THREE.PlaneGeometry(132,116),
-  stdMat({map:groundTex.map,bumpMap:groundTex.bump,bumpScale:0.45,roughness:0.96}));
+  pbrMat("ground-cobble",0,{rx:22,ry:19,ns:1.1,rgb:[1.16,1.13,1.05]})); /* 苔缝石砖地面 */
 ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
-var outerTex=hdTexture(512,mossDraw,{bump:true,rx:110,ry:110});
 var outer=new THREE.Mesh(new THREE.PlaneGeometry(760,760),
-  stdMat({map:outerTex.map,bumpMap:outerTex.bump,bumpScale:0.35,color:0xa8bc92,roughness:1}));
+  pbrMat("forest-ground",0,{rx:90,ry:90,ns:0.7,color:0xa9bd90}));
 outer.rotation.x=-Math.PI/2; outer.position.y=-0.06; scene.add(outer);
 /* ===== 原创莲花古城地图（128×112，再扩大一圈：路线更长、转点空间更大）=====
    布局为本作原创：南边攻方家、北边守方家，A（西）/ B（中）/ C（东）三个包点，
@@ -1822,33 +1857,27 @@ var SITE_KEYS=["A","B","C"];
 var ATK_HOME={x:0,z:50};   /* 攻方家：地图南边 */
 var DEF_HOME={x:0,z:-51};  /* 守方家：地图北边 */
 var stoneMat=stuccoMat,stoneMat2=stuccoMat2,stoneMat3=stuccoMat3;
-var roofTex=hdTexture(512,roofDraw,{bump:true});
-var roofTeal=stdMat({map:roofTex.map,bumpMap:roofTex.bump,bumpScale:0.45,color:0x2e7a6a,roughness:0.62},3);
-var roofTerra=stdMat({map:roofTex.map,bumpMap:roofTex.bump,bumpScale:0.45,color:0xa8663c,roughness:0.8},3);
-var woodTex=hdTexture(512,woodDraw,{bump:true});
+var roofTeal=pbrMat("roof-grey",3,{ns:1.0,rgb:[0.45,1.06,0.96],rough:0.85}); /* 青瓦 */
+var roofTerra=pbrMat("roof-clay",3,{ns:1.0,color:0xe2d2c2});                /* 陶瓦 */
 function woodMat(tint,rough){
-  return stdMat({map:woodTex.map,bumpMap:woodTex.bump,bumpScale:0.3,color:tint,roughness:rough==null?0.88:rough});
+  return pbrMat("wood-planks",2.4,{ns:0.85,color:tint,rx:2,ry:1});
 }
 var darkWood=woodMat(0x7a5a38,0.9);
-var mossTex=hdTexture(512,mossDraw,{bump:true});
-var mossMat=stdMat({map:mossTex.map,bumpMap:mossTex.bump,bumpScale:0.35,roughness:0.98},2);
-var leafTex=hdTexture(512,leafDraw,{bump:true,rx:3,ry:2});
+var mossMat=pbrMat("forest-ground",2,{ns:0.8,color:0x93b075});
+var leafTex=hdTexture(1024,leafDraw,{bump:true,rx:3,ry:2});
 var leafMat=stdMat({map:leafTex.map,bumpMap:leafTex.bump,bumpScale:0.3,roughness:0.95});
 var leafMat2=stdMat({map:leafTex.map,bumpMap:leafTex.bump,bumpScale:0.3,color:0xc4d8a8,roughness:0.95});
-var hillMatA=stdMat({map:mossTex.map,bumpMap:mossTex.bump,bumpScale:0.4,color:0x8aa874,roughness:1},26);
-var hillMatB=stdMat({map:mossTex.map,bumpMap:mossTex.bump,bumpScale:0.4,color:0x74945e,roughness:1},26);
-var statueTex=hdTexture(512,statueDraw,{bump:true});
-var statueMat=stdMat({map:statueTex.map,bumpMap:statueTex.bump,bumpScale:0.4,roughness:0.94},2.4);
+var hillMatA=pbrMat("forest-ground",26,{ns:0.6,color:0x8aa874});
+var hillMatB=pbrMat("forest-ground",26,{ns:0.6,color:0x74945e});
+var statueMat=pbrMat("wall-plaster",2.4,{ns:0.85,rgb:[1.48,1.54,1.38]}); /* 石雕/石座 */
 var goldMat=stdMat({color:0xc9a24b,roughness:0.3,metalness:0.95,envMapIntensity:1.25});
 var waterNormalTex=hdTexture(256,waterNormalDraw,{linear:true}).map;
 var waterMat=stdMat({color:0x1e6e6c,roughness:0.07,metalness:0,transparent:true,opacity:0.9,
   normalMap:waterNormalTex,normalScale:new THREE.Vector2(0.55,0.55),envMapIntensity:1.55},6);
-var pathTex=hdTexture(1024,pathDraw,{bump:true});
-var pathMat=stdMat({map:pathTex.map,bumpMap:pathTex.bump,bumpScale:0.4,roughness:0.94,
-  polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1},4.5);
+var pathMat=pbrMat("path-stone",4.5,{ns:1.05,poly:true,rgb:[1.28,1.24,1.16]}); /* 深色石板路 */
 /* 布料 / 手套 / 皮肤 / 发丝 */
-var fabricTex=hdTexture(256,fabricDraw,{bump:true,rx:3,ry:3});
-var gloveTex=hdTexture(256,gloveDraw,{bump:true,rx:2,ry:2});
+var fabricTex=hdTexture(512,fabricDraw,{bump:true,rx:3,ry:3});
+var gloveTex=hdTexture(512,gloveDraw,{bump:true,rx:2,ry:2});
 var skinBumpTex=hdTexture(256,skinDraw,{linear:true,rx:2,ry:2}).map;
 var hairBumpTex=hdTexture(256,hairDraw,{linear:true,rx:4,ry:1}).map;
 function fabricMat(color,rough){
@@ -1863,32 +1892,31 @@ function makeGloveMats(){
   };
 }
 /* 武器材质：聚合物磨损 + 拉丝钢，划痕处粗糙度低、反光更亮 */
-var polymerTex=hdTexture(512,polymerDraw,{bump:true,rough:true,rx:2,ry:2});
-var steelTex=hdTexture(512,steelDraw,{bump:true,rough:true,rx:2,ry:2});
-/* 「紫曜金纹」原创皮肤：黑紫枪身 + 金色描边 + 珍珠白装甲片 + 紫色发光能量条，
-   全部枪械与刀统一换装（第一人称 / 商店预览 / 人机手里枪一致）。 */
+var polymerTex=hdTexture(1024,polymerDraw,{bump:true,rough:true,rx:2,ry:2});
+var steelTex=hdTexture(1024,steelDraw,{bump:true,rough:true,rx:2,ry:2});
+/* 写实枪械材质（程序模型兜底/商店预览）：黑聚合物 + 沙色护木 + 枪钢，
+   带磨损/拉丝贴图与粗糙度变化，不再用幻想皮肤染色。 */
 function weaponMats(){
   return {
-    polymer:stdMat({color:0x2a1a4a,map:polymerTex.map,bumpMap:polymerTex.bump,bumpScale:0.3,
-      roughnessMap:polymerTex.rough,roughness:0.85,metalness:0.45,envMapIntensity:1.05}),
-    polymerLight:stdMat({color:0x45307a,map:polymerTex.map,bumpMap:polymerTex.bump,bumpScale:0.3,
-      roughnessMap:polymerTex.rough,roughness:0.85,metalness:0.45,envMapIntensity:1.05}),
-    polymerTan:stdMat({color:0xf0ebfa,map:polymerTex.map,bumpMap:polymerTex.bump,bumpScale:0.22,
-      roughnessMap:polymerTex.rough,roughness:0.55,metalness:0.3,envMapIntensity:1.15}), /* 白色装甲片 */
-    steel:stdMat({color:0xd9a441,map:steelTex.map,bumpMap:steelTex.bump,bumpScale:0.22,
-      roughnessMap:steelTex.rough,roughness:0.6,metalness:0.92,envMapIntensity:1.45}), /* 金色描边/枪管 */
-    blade:stdMat({color:0xe9e2f7,map:steelTex.map,bumpMap:steelTex.bump,bumpScale:0.18,
-      roughnessMap:steelTex.rough,roughness:0.42,metalness:0.92,envMapIntensity:1.55,
-      emissive:0x2a1454,emissiveIntensity:0.55}), /* 珍珠白紫刃面 */
-    edge:stdMat({color:0xc9a7ff,emissive:0x8b3dff,emissiveIntensity:1.7,roughness:0.25,metalness:0.3}) /* 紫色发光刃口 */
+    polymer:stdMat({color:0x23262b,map:polymerTex.map,bumpMap:polymerTex.bump,bumpScale:0.3,
+      roughnessMap:polymerTex.rough,roughness:0.72,metalness:0.28,envMapIntensity:0.95}),
+    polymerLight:stdMat({color:0x3a3f45,map:polymerTex.map,bumpMap:polymerTex.bump,bumpScale:0.3,
+      roughnessMap:polymerTex.rough,roughness:0.68,metalness:0.32,envMapIntensity:0.95}),
+    polymerTan:stdMat({color:0x8a7350,map:polymerTex.map,bumpMap:polymerTex.bump,bumpScale:0.25,
+      roughnessMap:polymerTex.rough,roughness:0.78,metalness:0.08,envMapIntensity:0.8}), /* 沙色护木/握把 */
+    steel:stdMat({color:0x4a5058,map:steelTex.map,bumpMap:steelTex.bump,bumpScale:0.2,
+      roughnessMap:steelTex.rough,roughness:0.46,metalness:0.92,envMapIntensity:1.25}), /* 枪钢 */
+    blade:stdMat({color:0xb8bcc2,map:steelTex.map,bumpMap:steelTex.bump,bumpScale:0.15,
+      roughnessMap:steelTex.rough,roughness:0.34,metalness:0.95,envMapIntensity:1.4}), /* 刃面钢 */
+    edge:stdMat({color:0xd8dde2,roughness:0.22,metalness:0.95,envMapIntensity:1.5}) /* 刃口 */
   };
 }
-function skinTrimMats(){
+function skinTrimMats(){ /* 枪身饰件：导轨盖/沙色护片/钢制小件（写实配件） */
   return {
-    glow:stdMat({color:0xb388ff,emissive:0x8b3dff,emissiveIntensity:2.0,roughness:0.25,metalness:0.2}),
-    gold:stdMat({color:0xe3b34e,roughness:0.28,metalness:0.95,envMapIntensity:1.5}),
-    armor:stdMat({color:0xf2eefc,roughness:0.3,metalness:0.35,envMapIntensity:1.25}),
-    dark:stdMat({color:0x1e1236,roughness:0.5,metalness:0.5,envMapIntensity:0.9})
+    glow:stdMat({color:0x2e3238,roughness:0.5,metalness:0.6,envMapIntensity:1.0}),
+    gold:stdMat({color:0x6b5a3a,roughness:0.42,metalness:0.85,envMapIntensity:1.2}),
+    armor:stdMat({color:0x7a6a4e,roughness:0.72,metalness:0.12,envMapIntensity:0.85}),
+    dark:stdMat({color:0x1f2226,roughness:0.55,metalness:0.5,envMapIntensity:0.9})
   };
 }
 /* ===== 天空穹顶 + 环境反射（金属/水面/刀刃有真实反光来源） ===== */
@@ -1939,7 +1967,7 @@ scene.add(skyDome);
     gnd.rotation.x=-Math.PI/2; gnd.position.y=-6;
     envScene.add(gnd);
     scene.environment=pmrem.fromScene(envScene,0.04).texture;
-    if("environmentIntensity" in scene)scene.environmentIntensity=0.55;
+    if("environmentIntensity" in scene)scene.environmentIntensity=0.68;
     pmrem.dispose();
   }catch(e){}
 })();
@@ -3077,10 +3105,10 @@ function hasLOS(a,b){
 /* ===== 原创特工形象：治愈系「青玉」（青绿白）/ 疾风系「岚风」（白蓝）=====
    每局随机决定玩家形象；第一人称手套/袖子颜色随特工变化；人机也随机分配。 */
 var AGENTS={
-  healer:{id:"healer",name:"青玉",title:"治愈系特工",desc:"青绿白长袍外套 · 玉石点缀",
-    glove:0x2f8f7a,glovePad:0x1f5c50,sleeve:0xe4efe2},
-  wind:{id:"wind",name:"岚风",title:"疾风系特工",desc:"白蓝短外套 · 风纹点缀",
-    glove:0xe9eff5,glovePad:0x3a6ea8,sleeve:0x2e5f9e}
+  healer:{id:"healer",name:"青玉",title:"治愈系特工",desc:"丛林迷彩 · 战术装具",
+    glove:0x2e3a30,glovePad:0x1e2820,sleeve:0x4a5d3a},
+  wind:{id:"wind",name:"岚风",title:"疾风系特工",desc:"伞兵装具 · 头盔护目镜",
+    glove:0x2a3138,glovePad:0x1c2228,sleeve:0x33455e}
 };
 var gloveMats=[],glovePadMats=[],sleeveMats=[];
 var teamBandMats=[]; /* 第一人称阵营腕带材质 */
@@ -3124,17 +3152,17 @@ var primaryExtras={},pistolExtras={},knifeVariants={},knifeDefaultParts=null; /*
   part(new THREE.BoxGeometry(0.045,0.03,0.07),steel,0,0.105,-0.02);
   var dotBody=part(new THREE.CylinderGeometry(0.034,0.034,0.085,14),steel,0,0.145,-0.02,Math.PI/2);
   var lens=part(new THREE.CircleGeometry(0.02,14),
-    new THREE.MeshStandardMaterial({color:0xb388ff,emissive:0x5b21b6,emissiveIntensity:1.0,roughness:0.15,metalness:0.4}),
+    new THREE.MeshStandardMaterial({color:0x2a1418,emissive:0x5c0e18,emissiveIntensity:0.8,roughness:0.12,metalness:0.4}),
     0,0.145,0.024);
   part(new THREE.SphereGeometry(0.006,8,8),
-    new THREE.MeshBasicMaterial({color:0xc9a7ff}),0,0.145,0.026);
+    new THREE.MeshBasicMaterial({color:0xff2a2a}),0,0.145,0.026);
   rifleScopeMesh=new THREE.Group();
   var scopeTube=new THREE.Mesh(new THREE.CylinderGeometry(0.032,0.036,0.30,16),steel);
   scopeTube.rotation.x=Math.PI/2; rifleScopeMesh.add(scopeTube);
   var scopeBell=new THREE.Mesh(new THREE.CylinderGeometry(0.052,0.04,0.09,16),steel);
   scopeBell.rotation.x=Math.PI/2; scopeBell.position.z=-0.17; rifleScopeMesh.add(scopeBell);
   var scopeLens=new THREE.Mesh(new THREE.CircleGeometry(0.042,16),
-    stdMat({color:0x7c3aed,emissive:0x4c1d95,emissiveIntensity:1.1,roughness:0.08,metalness:0.4,envMapIntensity:1.6}));
+    stdMat({color:0x1c3a44,emissive:0x0e2a33,emissiveIntensity:0.7,roughness:0.08,metalness:0.4,envMapIntensity:1.6}));
   scopeLens.position.z=-0.216; scopeLens.rotation.y=Math.PI; rifleScopeMesh.add(scopeLens);
   var scopeEye=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.034,0.06,14),polymer);
   scopeEye.rotation.x=Math.PI/2; scopeEye.position.z=0.17; rifleScopeMesh.add(scopeEye);
@@ -3227,12 +3255,12 @@ var primaryExtras={},pistolExtras={},knifeVariants={},knifeDefaultParts=null; /*
     var m=new THREE.Mesh(geo,material); m.position.set(x,y,z);
     if(rx)m.rotation.x=rx; if(ry)m.rotation.y=ry; if(rz)m.rotation.z=rz; g.add(m); return m;
   }
-  var glowGreen=stdMat({color:0xb388ff,emissive:0x8b3dff,emissiveIntensity:1.8,roughness:0.3});
+  var glowGreen=stdMat({color:0x9fd8b0,emissive:0x1e6b3a,emissiveIntensity:0.55,roughness:0.3});
   var glowRed=stdMat({color:0x9a5cff,emissive:0x6a1fd0,emissiveIntensity:1.6,roughness:0.3});
-  var glowCyan=stdMat({color:0xc9a7ff,emissive:0x8b3dff,emissiveIntensity:1.8,roughness:0.3});
-  var glowGold=stdMat({color:0xb388ff,emissive:0x8b3dff,emissiveIntensity:1.1,roughness:0.35});
+  var glowCyan=stdMat({color:0xff2a2a,emissive:0x7a0e0e,emissiveIntensity:0.9,roughness:0.3});
+  var glowGold=stdMat({color:0x6b5a3a,emissive:0x000000,emissiveIntensity:0,roughness:0.35});
   var glowViolet=stdMat({color:0x9a7fff,emissive:0x3d2a8a,emissiveIntensity:1.3,roughness:0.35});
-  var glowIce=stdMat({color:0xd6b3ff,emissive:0x7c3aed,emissiveIntensity:1.7,roughness:0.3});
+  var glowIce=stdMat({color:0xd6b3ff,emissive:0x5a6b4a,emissiveIntensity:1.7,roughness:0.3});
   var gmp=extraGroup("mpl"); /* 疾风：短粗消音筒 + 青色发光条 + 圆鼓弹匣 */
   ep(gmp,new THREE.CylinderGeometry(0.055,0.055,0.26,16),polymer,0,0.028,-0.98,Math.PI/2);
   ep(gmp,new THREE.TorusGeometry(0.056,0.008,8,18),glowCyan,0,0.028,-1.08);
@@ -3246,7 +3274,7 @@ var primaryExtras={},pistolExtras={},knifeVariants={},knifeDefaultParts=null; /*
   ep(gum,new THREE.BoxGeometry(0.055,0.17,0.07),polymer,0,-0.16,-0.5,0.2);
   ep(gum,new THREE.BoxGeometry(0.012,0.04,0.4),glowGold,0.045,0.045,-0.35);
   ep(gum,new THREE.BoxGeometry(0.012,0.04,0.4),glowGold,-0.045,0.045,-0.35);
-  var gvo=extraGroup("vowl"); /* 夜枭：紫色发光条 + 长制退器 + 大弯弹匣 + 提把瞄具 */
+  var gvo=extraGroup("vowl"); /* 夜枭：长制退器 + 大弯弹匣 + 提把瞄具 */
   ep(gvo,new THREE.CylinderGeometry(0.048,0.048,0.2,14),steel,0,0.028,-1.0,Math.PI/2);
   for(var vi=0;vi<3;vi++)ep(gvo,new THREE.BoxGeometry(0.105,0.016,0.04),steel,0,0.028,-1.06+vi*0.06);
   ep(gvo,new THREE.BoxGeometry(0.09,0.022,0.5),glowViolet,0,0.05,-0.42);
@@ -3373,7 +3401,7 @@ var pistolPolymerMat=null;
   P.add(pistolFlash);
   /* ===== 每把手枪专属外观件 ===== */
   function pExtra(name){var g=new THREE.Group(); g.visible=false; P.add(g); pistolExtras[name]=g; return g;}
-  var tealGlow=stdMat({color:0xb388ff,emissive:0x8b3dff,emissiveIntensity:1.8,roughness:0.3});
+  var tealGlow=stdMat({color:0x9fd8b0,emissive:0x1e6b3a,emissiveIntensity:0.55,roughness:0.3});
   var pp9=pExtra("p9"); /* 夜莺：短消音器 + 青色饰条 */
   partIn(pp9,new THREE.CylinderGeometry(0.034,0.034,0.17,14),steel,0,0.02,-0.42,Math.PI/2);
   partIn(pp9,new THREE.BoxGeometry(0.01,0.02,0.24),tealGlow,0.032,0.045,-0.12);
@@ -3387,8 +3415,8 @@ var pistolPolymerMat=null;
   partIn(pr,new THREE.CylinderGeometry(0.058,0.058,0.075,16),steel,0,-0.005,-0.02,0,0,Math.PI/2);
   partIn(pr,new THREE.CylinderGeometry(0.027,0.03,0.3,14),steel,0,0.035,-0.44,Math.PI/2);
   partIn(pr,new THREE.BoxGeometry(0.04,0.05,0.3),polymer,0,-0.02,-0.42);
-  partIn(pr,new THREE.BoxGeometry(0.012,0.15,0.07),stdMat({color:0xf0ebfa,roughness:0.35,metalness:0.3}),0.032,-0.145,0.05,0.27);
-  partIn(pr,new THREE.BoxGeometry(0.012,0.15,0.07),stdMat({color:0xf0ebfa,roughness:0.35,metalness:0.3}),-0.032,-0.145,0.05,0.27);
+  partIn(pr,new THREE.BoxGeometry(0.012,0.15,0.07),stdMat({color:0x8a7350,roughness:0.35,metalness:0.3}),0.032,-0.145,0.05,0.27);
+  partIn(pr,new THREE.BoxGeometry(0.012,0.15,0.07),stdMat({color:0x8a7350,roughness:0.35,metalness:0.3}),-0.032,-0.145,0.05,0.27);
   partIn(pr,new THREE.BoxGeometry(0.02,0.055,0.03),steel,0,0.075,0.075,-0.5);
   P.position.set(0.165,-0.17,-0.56); P.scale.set(0.88,0.88,0.88); P.rotation.y=0.05;
   P.visible=false;
@@ -3401,7 +3429,7 @@ var pistolPolymerMat=null;
   blade.scale.set(1,1,0.3);                                                            /* 压扁成匕首刃 */
   partIn(knifeDefaultParts,new THREE.BoxGeometry(0.007,0.004,0.34),edgeMat,0,0.011,-0.28); /* 血槽高光 */
   partIn(knifeDefaultParts,new THREE.BoxGeometry(0.095,0.02,0.032),steel,0,0,-0.065);  /* 护手 */
-  partIn(knifeDefaultParts,new THREE.CylinderGeometry(0.022,0.024,0.16,12),stdMat({color:0x241538,roughness:0.55,metalness:0.35}),0,0,0.02,Math.PI/2); /* 黑紫刀柄 */
+  partIn(knifeDefaultParts,new THREE.CylinderGeometry(0.022,0.024,0.16,12),stdMat({color:0x2b2f26,roughness:0.55,metalness:0.35}),0,0,0.02,Math.PI/2); /* 黑色刀柄 */
   for(var ri=0;ri<3;ri++)partIn(knifeDefaultParts,new THREE.TorusGeometry(0.024,0.005,8,16),steel,0,0,-0.025+ri*0.045);
   partIn(knifeDefaultParts,new THREE.CylinderGeometry(0.027,0.027,0.025,12),steel,0,0,0.11,Math.PI/2); /* 柄尾 */
   /* ===== 可购买的三把刀：第一人称模型各不相同（青锋直刃 / 莲心叶刃 / 玄铁弯刀） ===== */
@@ -3421,16 +3449,16 @@ var pistolPolymerMat=null;
     sh.moveTo(0,0.032); sh.lineTo(0.4,0.026); sh.lineTo(0.54,0); sh.lineTo(0.4,-0.026); sh.lineTo(0,-0.032); sh.closePath();
     g.add(fpBlade(sh,stdMat({color:0xe9e2f7,map:steelTex.map,roughness:0.26,metalness:0.92,envMapIntensity:1.55,emissive:0x2a1454,emissiveIntensity:0.6})));
     partIn(g,new THREE.BoxGeometry(0.11,0.022,0.035),goldMat,0,0,-0.06);
-    partIn(g,new THREE.CylinderGeometry(0.023,0.025,0.17,12),stdMat({color:0x241538,roughness:0.55,metalness:0.3}),0,0,0.025,Math.PI/2);
+    partIn(g,new THREE.CylinderGeometry(0.023,0.025,0.17,12),stdMat({color:0x2b2f26,roughness:0.55,metalness:0.3}),0,0,0.025,Math.PI/2);
     for(var i=0;i<3;i++)partIn(g,new THREE.TorusGeometry(0.025,0.005,8,16),goldMat,0,0,-0.02+i*0.05);
-    partIn(g,new THREE.SphereGeometry(0.03,14,12),stdMat({color:0x8b3dff,roughness:0.2,metalness:0.2,emissive:0x5b21b6,emissiveIntensity:1.2}),0,0,0.125);
+    partIn(g,new THREE.SphereGeometry(0.03,14,12),stdMat({color:0x1c3a44,roughness:0.12,metalness:0.4,emissive:0x0e2a33,emissiveIntensity:0.7}),0,0,0.125);
   });
   knifeVariant("lianxin",function(g){ /* 莲心长匕：粉金叶形刃 + 莲花护手 + 白玉柄 + 流苏 */
     var sh=new THREE.Shape();
     sh.moveTo(0,0.02); sh.quadraticCurveTo(0.22,0.075,0.44,0.035); sh.quadraticCurveTo(0.56,0.012,0.6,0);
     sh.quadraticCurveTo(0.44,-0.04,0.22,-0.07); sh.quadraticCurveTo(0.08,-0.045,0,-0.02); sh.closePath();
     g.add(fpBlade(sh,stdMat({color:0xf2eefc,map:steelTex.map,roughness:0.24,metalness:0.92,envMapIntensity:1.6,emissive:0x341a66,emissiveIntensity:0.6}),0.014));
-    var petal=stdMat({color:0x7c3aed,roughness:0.4,metalness:0.35,emissive:0x4c1d95,emissiveIntensity:0.9});
+    var petal=stdMat({color:0x5a6b4a,roughness:0.4,metalness:0.35,emissive:0x4c1d95,emissiveIntensity:0.9});
     [-0.05,0,0.05].forEach(function(px){
       var pm=partIn(g,new THREE.SphereGeometry(0.032,12,10),petal,px,px===0?0.018:-0.008,-0.06);
       pm.scale.set(0.8,1.25,0.45);
@@ -3445,11 +3473,11 @@ var pistolPolymerMat=null;
     var sh=new THREE.Shape();
     sh.moveTo(0,0.045); sh.quadraticCurveTo(0.3,0.085,0.52,0.05); sh.quadraticCurveTo(0.62,0.03,0.66,-0.01);
     sh.quadraticCurveTo(0.45,-0.015,0.28,-0.045); sh.quadraticCurveTo(0.1,-0.06,0,-0.045); sh.closePath();
-    g.add(fpBlade(sh,stdMat({color:0x2a1a4a,map:steelTex.map,roughness:0.36,metalness:0.92,envMapIntensity:1.45,emissive:0x1e0f42,emissiveIntensity:0.7}),0.018));
-    var redEdge=stdMat({color:0xc9a7ff,emissive:0x8b3dff,emissiveIntensity:1.9,roughness:0.3,metalness:0.3});
+    g.add(fpBlade(sh,stdMat({color:0x23262b,map:steelTex.map,roughness:0.36,metalness:0.92,envMapIntensity:1.45,emissive:0x1e0f42,emissiveIntensity:0.7}),0.018));
+    var redEdge=stdMat({color:0xd8dde2,emissive:0x000000,emissiveIntensity:0,roughness:0.3,metalness:0.3});
     partIn(g,new THREE.BoxGeometry(0.006,0.008,0.5),redEdge,0,-0.038,-0.32,0.06);
     partIn(g,new THREE.BoxGeometry(0.12,0.026,0.04),steel,0,0,-0.06);
-    partIn(g,new THREE.CylinderGeometry(0.025,0.027,0.18,12),stdMat({color:0x1c1230,roughness:0.65,metalness:0.35}),0,0,0.03,Math.PI/2);
+    partIn(g,new THREE.CylinderGeometry(0.025,0.027,0.18,12),stdMat({color:0x24282c,roughness:0.65,metalness:0.35}),0,0,0.03,Math.PI/2);
     for(var i=0;i<4;i++)partIn(g,new THREE.TorusGeometry(0.027,0.006,8,16),redEdge,0,0,-0.03+i*0.042);
     partIn(g,new THREE.TorusGeometry(0.04,0.009,8,20),steel,0,0,0.15);
   });
@@ -3496,8 +3524,7 @@ knifeVM.userData.baseRot=new THREE.Euler(0,0.6,-0.06);
   band(knifeVM,0.055,-0.16,0.17,0.7,-0.4);
 })();
 var viewModels=[gun,pistolVM,knifeVM];          /* 0 主武器步枪 · 1 副武器手枪 · 2 刀 */
-/* 「紫曜金纹」皮肤饰件：两侧紫色发光能量条 + 金色描边线 + 白色装甲片（原创造型），
-   程序模型与开源模型都叠加显示，按枪类切换长度。 */
+/* 枪身配件层：两侧导轨盖 + 沙色护片（写实配件），按枪类切换长度。 */
 var skinTrims={};
 (function(){
   var sm=skinTrimMats();
@@ -3508,11 +3535,11 @@ var skinTrims={};
         var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
         m.position.set(sd*x,yy,zz); if(rx)m.rotation.x=rx; g.add(m); return m;
       }
-      bx(0.007,0.016,len,sm.glow,y,zc);                    /* 紫色能量条 */
-      bx(0.007,0.008,len*0.92,sm.gold,y+0.032,zc);         /* 金色描边 */
-      bx(0.008,0.062,armorLen,sm.armor,y-0.045,zc+len*0.08,0.10); /* 白色装甲片 */
-      bx(0.009,0.010,armorLen*0.9,sm.gold,y-0.078,zc+len*0.08,0.10); /* 装甲金边 */
-      bx(0.007,0.03,0.05,sm.glow,y-0.01,zc-len/2+0.03);    /* 前端能量块 */
+      bx(0.007,0.016,len,sm.glow,y,zc);                    /* 导轨盖 */
+      bx(0.007,0.008,len*0.92,sm.gold,y+0.032,zc);         /* 钢制压条 */
+      bx(0.008,0.062,armorLen,sm.armor,y-0.045,zc+len*0.08,0.10); /* 沙色护片 */
+      bx(0.009,0.010,armorLen*0.9,sm.gold,y-0.078,zc+len*0.08,0.10); /* 护片压边 */
+      bx(0.007,0.03,0.05,sm.glow,y-0.01,zc-len/2+0.03);    /* 前端导轨块 */
     });
     parent.add(g); return g;
   }
@@ -3520,10 +3547,10 @@ var skinTrims={};
   skinTrims.smg=trim(gun,0.44,-0.20,0.02,0.062,0.26);
   skinTrims.sniper=trim(gun,0.75,-0.18,-0.015,0.028,0.36); /* 贴栓动狙击的窄枪身 */
   skinTrims.pistol=trim(pistolVM,0.26,-0.14,0.03,0.032,0.16); /* 贴手枪套筒两侧 */
-  /* 刀：金护手环 + 刃侧紫色能量线 */
+  /* 刀：钢护手环 + 刃侧血槽压线 */
   var kg=new THREE.Group();
   var ring=new THREE.Mesh(new THREE.TorusGeometry(0.034,0.008,10,22),sm.gold);
-  ring.position.set(0,0.01,-0.005); kg.add(ring); /* 金环套在武士刀刀镡处 */
+  ring.position.set(0,0.01,-0.005); kg.add(ring); /* 钢环套在武士刀刀镡处 */
   [-1,1].forEach(function(sd){
     var line=new THREE.Mesh(new THREE.BoxGeometry(0.005,0.016,0.36),sm.glow);
     line.position.set(sd*0.009,0.018,-0.24); kg.add(line);
@@ -3736,54 +3763,39 @@ function markerSprite(isMate){
    人物自带 Idle/Walk/Run 骨骼动画，持枪姿势由双臂 IK 姿态叠加（见 botArmPose）；
    攻红守蓝靠背心板/背包大字/头带/光圈/名字牌，迷彩本体只做轻微特工色偏。 */
 var GLB={chars:{},charAnims:{},guns:{},fp:{},fpReady:false,fpLoaded:0,fpFailed:false};
-/* 原创简化卡通特工风：服装去掉迷彩贴图改大色块（青玉青绿 / 岚风蓝白），
-   脸/皮肤/头发保留贴图，装具压暗、金件点缀，远看轮廓和特工色都干净利落。 */
+/* 写实实体特工：保留模型原迷彩/面部/头发/皮革 PBR 贴图与法线，只对迷彩做
+   轻微色偏区分两名特工（青玉偏青绿、岚风偏蓝灰），不压成卡通色块。 */
 var GLB_CHAR_STYLE={
-  healer:{Camo_Jungle:0x37b79b,Olive_Dark:0x1f7a66,Hair_Tie:0x2fd6c8,Map_Paper:0xf0eee0,
-    Canteen:0xe3b34e,Strap_Black:0x22303a,Leather_Black:0x2b3a42,Steel:0xc9a24b},
-  wind:{Camo_Field:0x4a86c8,Helmet_Olive:0xf2f6fb,Olive_Dark:0x27354d,Harness_Olive:0x7fc4ff,
-    Lens_Dark:0x66d9e8,Buckle:0xe3b34e,Canteen:0xe9eff5,Strap_Black:0x22303a,Leather_Black:0x2b3a42}
+  healer:{Camo_Jungle:[0.70,1.04,0.90],Olive_Dark:[0.78,1.02,0.88]},
+  wind:{Camo_Field:[0.76,0.88,1.14],Olive_Dark:[0.80,0.90,1.10],Harness_Olive:[0.82,0.92,1.08]}
 };
-/* 「紫曜金纹」皮肤套到开源枪械模型上：按材质名映射——
-   黑色聚合物/阳极氧化→黑紫枪身，沙色聚合物→珍珠白装甲，钢件→金色描边，
-   刃口/瞄点→紫色发光能量。造型仍是原模型，只换原创配色。 */
+/* 高精枪械：保留开源模型原 PBR 贴图（聚合物磨损/阳极氧化/木纹/刃面），
+   只做写实化微调——各向异性拉满、环境反射、粗糙度钳制、镜片/红点微光。 */
 function applyGunSkin(m){
   var n=m.name||"";
-  function flat(hex,rough,metal,emHex,emInt){
-    m.map=null; m.color.setHex(hex); m.roughness=rough; m.metalness=metal;
-    if(m.emissive){m.emissive.setHex(emHex||0x000000); m.emissiveIntensity=emInt||0;}
-    if("envMapIntensity" in m)m.envMapIntensity=1.35;
-  }
-  if(/Polymer_Tan/i.test(n))flat(0xf0ebfa,0.3,0.35,0x1a1030,0.35);          /* 白色装甲片 */
-  else if(/Steel_Bright|Sight_White/i.test(n))flat(0xf5f2ff,0.24,0.6,0x2a1454,0.5);
-  else if(/Steel_Edge/i.test(n))flat(0xc9a7ff,0.25,0.3,0x8b3dff,1.9);       /* 发光刃口 */
-  else if(/Dot_Red/i.test(n))flat(0xd6b3ff,0.3,0.1,0x8b3dff,1.8);           /* 紫色瞄点 */
-  else if(/Lens|Glass|Visor/i.test(n))flat(0x7c3aed,0.1,0.5,0x4c1d95,1.2);  /* 紫色镜片 */
-  else if(/bolt_action_rifle|service_pistol|antique_katana/i.test(n)){
-    /* Poly Haven CC0 高精模型单材质：保留原 PBR 贴图细节，整体乘紫金色偏 */
-    m.color.setRGB(1.7,0.95,2.9); m.roughness=0.58; m.metalness=0.85;
-    if(m.emissive){m.emissive.setHex(0x240e4a); m.emissiveIntensity=0.7;}
-    if("envMapIntensity" in m)m.envMapIntensity=1.35;
-  }
-  else if(/Gun_Steel/i.test(n)){                                             /* 金色钢件（保留拉丝贴图） */
-    m.color.setRGB(2.4,1.55,0.45); m.roughness=0.34; m.metalness=0.9;
-    if(m.emissive){m.emissive.setHex(0x2a1a04); m.emissiveIntensity=0.5;}
+  if(m.map)m.map.anisotropy=MAX_ANISO;
+  if(m.normalMap){m.normalMap.anisotropy=MAX_ANISO;
+    if(m.normalScale)m.normalScale.multiplyScalar(1.12);}
+  if(m.roughnessMap)m.roughnessMap.anisotropy=MAX_ANISO;
+  if(/Dot_Red/i.test(n)){ /* 红点瞄具 */
+    if(m.emissive){m.emissive.setHex(0xff2020);m.emissiveIntensity=1.4;}
+    m.roughness=0.3;m.metalness=0.1;
+  }else if(/Lens|Glass|Visor/i.test(n)){ /* 瞄镜镜片：深青镀膜反光 */
+    m.roughness=0.08;m.metalness=0.35;
+    if(m.emissive){m.emissive.setHex(0x0e2a33);m.emissiveIntensity=0.65;}
+    if("envMapIntensity" in m)m.envMapIntensity=1.7;
+  }else if(/Steel_Edge|Blade/i.test(n)){ /* 刃面钢 */
+    m.roughness=Math.min(0.34,m.roughness==null?0.3:m.roughness);m.metalness=0.92;
     if("envMapIntensity" in m)m.envMapIntensity=1.45;
+  }else if(/Steel|Anodized/i.test(n)){ /* 枪钢/阳极氧化铝 */
+    m.roughness=Math.max(0.34,Math.min(0.62,m.roughness==null?0.45:m.roughness));
+    m.metalness=Math.max(0.72,m.metalness||0);
+    if("envMapIntensity" in m)m.envMapIntensity=1.25;
+  }else{ /* 聚合物/木托/橡胶：哑光 */
+    m.roughness=Math.max(0.52,Math.min(0.9,m.roughness==null?0.7:m.roughness));
+    if(m.metalness>0.3)m.metalness=0.3;
+    if("envMapIntensity" in m)m.envMapIntensity=0.85;
   }
-  else if(/Blade_Black/i.test(n)){                                           /* 黑紫刃面 */
-    m.color.setRGB(1.35,0.8,2.3); m.roughness=0.36; m.metalness=0.9;
-    if(m.emissive){m.emissive.setHex(0x3b1a7a); m.emissiveIntensity=1.35;}
-  }
-  else if(/Grip/i.test(n)){                                                  /* 深紫握把 */
-    m.color.setRGB(1.25,0.72,2.1); m.roughness=0.72; m.metalness=0.15;
-  }
-  else if(/Polymer_Black|Anodized/i.test(n)){                                /* 黑紫枪身（保留磨损贴图） */
-    m.color.setRGB(1.45,0.85,2.5); m.roughness=0.5; m.metalness=0.5;
-    if(m.emissive){m.emissive.setHex(0x140a2c); m.emissiveIntensity=0.55;}
-    if("envMapIntensity" in m)m.envMapIntensity=1.15;
-  }
-  else if(/Rubber|Gun_Dark/i.test(n))flat(0x1c1230,0.7,0.3,0x0d0620,0.4);
-  else { m.color.setRGB(1.3,0.85,2.2); }
   m.needsUpdate=true;
 }
 function glbCloneTinted(root,tintMap,isGun){
@@ -3791,14 +3803,32 @@ function glbCloneTinted(root,tintMap,isGun){
     if(!o.isMesh)return;
     o.castShadow=true;
     var m=o.material.clone();
-    if(m.map)m.map.anisotropy=8;
-    if(m.normalMap)m.normalMap.anisotropy=8;
+    if(m.map)m.map.anisotropy=MAX_ANISO;
+    if(m.normalMap){m.normalMap.anisotropy=MAX_ANISO;
+      if(m.normalScale)m.normalScale.multiplyScalar(1.15);}
+    if(typeof savedQuality!=="undefined"&&savedQuality==="low"){m.normalMap=null;m.roughnessMap=null;}
     if(isGun){applyGunSkin(m); o.material=m; return;}
-    if(tintMap&&tintMap[m.name]!=null){m.map=null;m.color.setHex(tintMap[m.name]);} /* 卡通色块：去迷彩贴图 */
-    if(m.name==="Visor"&&m.emissive){m.emissive.setHex(0x1a5a66);m.emissiveIntensity=0.9;}
-    if(m.name==="Glass"&&m.emissive){m.emissive.setHex(0x14405e);m.emissiveIntensity=0.9;}
-    m.roughness=Math.min(0.85,Math.max(0.32,m.roughness==null?0.6:m.roughness));
-    if(m.metalness>0.55)m.metalness=0.55;
+    if(tintMap&&tintMap[m.name]){ /* 迷彩轻微色偏，保留贴图细节 */
+      var tc=tintMap[m.name]; m.color.setRGB(tc[0],tc[1],tc[2]);}
+    if(/Visor|Lens|Glass/i.test(m.name)){ /* 护目镜镀膜 */
+      m.roughness=0.1;m.metalness=0.35;
+      if(m.emissive){m.emissive.setHex(0x0e2a33);m.emissiveIntensity=0.6;}
+      if("envMapIntensity" in m)m.envMapIntensity=1.6;
+    }else if(/Skin|Face/i.test(m.name)){ /* 皮肤/面部 */
+      m.roughness=0.55;m.metalness=0;
+      if("envMapIntensity" in m)m.envMapIntensity=0.45;
+    }else if(/Hair/i.test(m.name)){
+      m.roughness=0.62;m.metalness=0;
+      if("envMapIntensity" in m)m.envMapIntensity=0.55;
+    }else if(/Steel|Buckle/i.test(m.name)){
+      m.roughness=Math.max(0.3,Math.min(0.5,m.roughness==null?0.4:m.roughness));
+      m.metalness=Math.max(0.75,m.metalness||0);
+      if("envMapIntensity" in m)m.envMapIntensity=1.3;
+    }else{ /* 迷彩布料/装具/皮革 */
+      m.roughness=Math.max(0.62,Math.min(0.94,m.roughness==null?0.85:m.roughness));
+      if(m.metalness>0.15)m.metalness=0.15;
+      if("envMapIntensity" in m)m.envMapIntensity=0.6;
+    }
     o.material=m;
   });
   return root;
@@ -3868,17 +3898,35 @@ function makeGlbBotMesh(team,variant,name){
     function GB(geo,material,x,y,z){
       var m=new THREE.Mesh(geo,material); m.position.set(x,y,z); m.castShadow=true; gear.add(m); return m;
     }
-    GB(new THREE.BoxGeometry(0.37,0.42,0.07),teamDeep,0,1.31,-0.245);          /* 背心前板（贴在装具外） */
-    GB(new THREE.BoxGeometry(0.38,0.09,0.08),teamM,0,1.44,-0.245);
-    GB(new THREE.BoxGeometry(0.38,0.045,0.08),whiteM,0,1.375,-0.245);
-    var frontLetter=GB(new THREE.PlaneGeometry(0.15,0.15),
-      new THREE.MeshBasicMaterial({map:teamLetterTex(team)}),0,1.44,-0.288);
+    /* 战术背心：深灰绿载板 + MOLLE 织带 + 弹匣包 + 阵营色腰封/胸贴 */
+    var carrierM=fabricMat(0x3a4148,0.9),carrierD=fabricMat(0x2c3138,0.92);
+    GB(new THREE.BoxGeometry(0.34,0.40,0.055),carrierM,0,1.32,-0.235);
+    for(var mi=0;mi<3;mi++)GB(new THREE.BoxGeometry(0.32,0.028,0.02),carrierD,0,1.44-mi*0.09,-0.268);
+    for(var pi=-1;pi<=1;pi++){ /* 三联弹匣包 */
+      GB(new THREE.BoxGeometry(0.095,0.17,0.055),carrierD,pi*0.11,1.16,-0.275);
+      GB(new THREE.BoxGeometry(0.095,0.045,0.06),carrierM,pi*0.11,1.235,-0.275);
+    }
+    GB(new THREE.BoxGeometry(0.36,0.07,0.06),teamDark,0,1.06,-0.235); /* 阵营色腰封 */
+    var frontLetter=GB(new THREE.PlaneGeometry(0.11,0.11),
+      new THREE.MeshBasicMaterial({map:teamLetterTex(team)}),0.10,1.47,-0.266);
     frontLetter.rotation.y=Math.PI;
-    GB(new THREE.BoxGeometry(0.35,0.46,0.17),teamDeep,0,1.31,0.30);           /* 背包 */
-    GB(new THREE.BoxGeometry(0.36,0.08,0.18),teamM,0,1.50,0.30);
-    GB(new THREE.PlaneGeometry(0.31,0.31),
-      new THREE.MeshBasicMaterial({map:teamLetterTex(team)}),0,1.29,0.392);
-    var band=GB(new THREE.TorusGeometry(0.155,0.028,10,26),teamM,0,key==="healer"?1.68:1.74,0.01); /* 阵营头带 */
+    GB(new THREE.BoxGeometry(0.09,0.13,0.045),carrierD,-0.13,1.45,-0.26); /* 电台包 */
+    var antenna=GB(new THREE.CylinderGeometry(0.006,0.008,0.34,6),carrierD,-0.16,1.66,-0.24);
+    antenna.rotation.z=0.12;
+    /* 战术背包：包体 + 翻盖 + 侧包 + 背部阵营大字贴 */
+    GB(new THREE.BoxGeometry(0.32,0.42,0.16),carrierM,0,1.31,0.29);
+    GB(new THREE.BoxGeometry(0.33,0.10,0.17),carrierD,0,1.50,0.29);
+    GB(new THREE.BoxGeometry(0.07,0.20,0.12),carrierD,-0.20,1.24,0.29);
+    GB(new THREE.BoxGeometry(0.07,0.20,0.12),carrierD,0.20,1.24,0.29);
+    GB(new THREE.BoxGeometry(0.34,0.06,0.17),teamDark,0,1.08,0.29);
+    GB(new THREE.PlaneGeometry(0.22,0.22),
+      new THREE.MeshBasicMaterial({map:teamLetterTex(team)}),0,1.32,0.375);
+    /* 肩甲阵营色 + 细头带（远看分攻守，近看是装具） */
+    [-1,1].forEach(function(sd){
+      var pad=GB(new THREE.BoxGeometry(0.17,0.05,0.19),teamDark,sd*0.245,1.535,0);
+      pad.rotation.z=sd*-0.18;
+    });
+    var band=GB(new THREE.TorusGeometry(0.148,0.017,8,26),teamDark,0,key==="healer"?1.68:1.74,0.01);
     band.rotation.x=Math.PI/2-0.14;
     /* 步枪：开源步枪低模版（未加载完时用简易枪身占位，下一回合自动换上） */
     var rifle=new THREE.Group();
@@ -3891,19 +3939,10 @@ function makeGlbBotMesh(team,variant,name){
       rInner.scale.set(0.85,0.85,0.85);
       rInner.position.y=-0.22;
       rifle.add(rInner);
-      var stripe=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.05,0.30),teamM);
-      stripe.position.set(0.052,0.055,-0.18); rifle.add(stripe); /* 阵营色条保留在金边上方 */
-      var bsm=skinTrimMats(); /* 人机枪同款皮肤饰件：紫光条+金边+白甲 */
-      [-1,1].forEach(function(sd){
-        var gl=new THREE.Mesh(new THREE.BoxGeometry(0.008,0.018,0.46),bsm.glow);
-        gl.position.set(sd*0.054,0.005,-0.10); rifle.add(gl);
-        var gd=new THREE.Mesh(new THREE.BoxGeometry(0.008,0.009,0.42),bsm.gold);
-        gd.position.set(sd*0.054,0.032,-0.10); rifle.add(gd);
-        var ar=new THREE.Mesh(new THREE.BoxGeometry(0.009,0.07,0.26),bsm.armor);
-        ar.position.set(sd*0.052,-0.05,-0.04); ar.rotation.x=0.10; rifle.add(ar);
-      });
+      var stripe=new THREE.Mesh(new THREE.BoxGeometry(0.012,0.035,0.30),teamDark);
+      stripe.position.set(0.052,0.03,-0.18); rifle.add(stripe); /* 护木侧阵营色识别条 */
     }else{
-      var gunM=mat(0x2a1a4a,0.5,0.45);
+      var gunM=mat(0x23262b,0.55,0.4);
       var rb=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.10,0.62),gunM);
       rb.castShadow=true; rifle.add(rb);
       var rm=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.16,0.07),gunM);
@@ -4000,7 +4039,7 @@ function tintFpMats(mats,hex,boost){
   });
 }
 function tintFpGun(holder,def){
-  /* 全部武器统一「紫曜金纹」皮肤（建模时已按材质名套好），买枪不再改色 */
+  /* 全部武器保留原厂写实材质，买枪不改色 */
   return;
 }
 function hideProceduralVm(vm,extraGroups){
@@ -4103,15 +4142,15 @@ function makeBotMesh(team,variant,name){
   var skins=[0xf2c9a4,0xe8b48c,0xd9a077,0xc98a5e];
   var skin=mat(skins[Math.floor(Math.random()*skins.length)],0.6);
   skin.bumpMap=skinBumpTex; skin.bumpScale=0.15;
-  var main=fabricMat(healer?0xf0eee0:0x2b4f86,0.78);      /* 外套主色（布料织纹） */
+  var main=fabricMat(healer?0x4a5d3a:0x33455e,0.85);      /* 迷彩服主色（布料织纹） */
   main.side=THREE.DoubleSide;
-  var accent=fabricMat(healer?0x1f9d85:0x7fc4ff,0.7);     /* 特工点缀色 */
+  var accent=fabricMat(healer?0x2e7a66:0x5a7a9e,0.8);     /* 特工点缀色 */
   accent.side=THREE.DoubleSide;
-  var trim=fabricMat(healer?0x14685a:0xe9eff5,0.8);
-  var pants=fabricMat(healer?0x275e54:0x27354d,0.88);
+  var trim=fabricMat(healer?0x2c3a2a:0x232e3d,0.88);
+  var pants=fabricMat(healer?0x3c4a34:0x2c3644,0.9);
   var bootM=mat(healer?0x4a3b2c:0x1d2735,0.55);
   bootM.bumpMap=fabricTex.bump; bootM.bumpScale=0.25;
-  var hairM=mat(healer?0x173f3a:0xf4f7fb,0.72);
+  var hairM=mat(healer?0x1c2420:0x2a2118,0.72);
   hairM.bumpMap=hairBumpTex; hairM.bumpScale=0.45;         /* 发丝纹理 */
   var teamM=fabricMat(ts.main,0.55), teamDark=fabricMat(ts.dark,0.7), teamDeep=fabricMat(ts.deep,0.8);
   var darkM=mat(0x22262c,0.5,0.4), goldM=stdMat({color:0xc9a24b,roughness:0.3,metalness:0.95,envMapIntensity:1.25});
@@ -4294,7 +4333,7 @@ function makeBotMesh(team,variant,name){
       var guard=P(fore,new THREE.CylinderGeometry(0.068,0.062,0.16,12),accent,0,-0.12,0);
       guard.scale.z=0.9;
     }
-    var gloveM=stdMat({color:healer?0x2f8f7a:0x2b4f86,map:gloveTex.map,bumpMap:gloveTex.bump,bumpScale:0.55,roughness:0.85});
+    var gloveM=stdMat({color:healer?0x2e3a30:0x2a3138,map:gloveTex.map,bumpMap:gloveTex.bump,bumpScale:0.55,roughness:0.85});
     sph(fore,0.058,gloveM,0,-0.29,0,0.9,1.15,1.05,true);             /* 手套 */
     cap(fore,0.020,0.05,gloveM,0.035*side,-0.30,-0.045).rotation.x=0.9; /* 拇指 */
     return {sh:sh,fore:fore};
@@ -4312,14 +4351,9 @@ function makeBotMesh(team,variant,name){
   box(rifle,0.045,0.13,0.06,gunM2,0,-0.11,0.10).rotation.x=-0.4;     /* 握把 */
   box(rifle,0.055,0.085,0.22,gunM,0,-0.015,0.27,true);               /* 枪托 */
   box(rifle,0.04,0.07,0.09,gunM2,0,0.095,0.02);                      /* 瞄具 */
-  sph(rifle,0.012,new THREE.MeshBasicMaterial({color:0xc9a7ff}),0,0.10,0.07);
+  sph(rifle,0.012,new THREE.MeshBasicMaterial({color:0xff2a2a}),0,0.10,0.07);
   box(rifle,0.04,0.09,0.05,gunM2,0,-0.09,-0.28).rotation.x=-0.1;     /* 前握把 */
-  var _sm=skinTrimMats(); /* 人机枪紫金皮肤饰件 */
-  [-1,1].forEach(function(sd){
-    box(rifle,0.008,0.018,0.5,_sm.glow,sd*0.042,0.0,-0.12);
-    box(rifle,0.008,0.009,0.46,_sm.gold,sd*0.042,0.028,-0.12);
-    box(rifle,0.009,0.07,0.28,_sm.armor,sd*0.040,-0.045,-0.06);
-  });
+  /* 写实步枪：无幻想饰件，阵营靠护木色条区分 */
   /* ---------- 脚下阵营光圈 + 名字牌 + 标记 + 血条 ---------- */
   var ring=P(g,new THREE.RingGeometry(0.40,0.56,36),
     new THREE.MeshBasicMaterial({color:ts.main,transparent:true,opacity:0.9,side:THREE.DoubleSide,depthWrite:false}),
@@ -4494,58 +4528,58 @@ var crouch=0,plantingNow=false; /* 下包/拆包自动蹲下不能动：crouch 0
    狙击枪右键开镜，不开镜散布大、开镜几乎指哪打哪。伤害按 100 血 FPS 强度设计。 */
 var DEFAULT_RIFLE={id:"rifle",cat:"步枪",slot:0,name:"主武器 · 突击步枪",short:"突击步枪",price:0,
   mag:30,reserveMax:90,auto:true,cd:0.11,reloadT:1.7,head:120,body:36,leg:28,spread:0.012,speed:5.4,
-  kick:0.55,tint:0x2a1a4a,accent:0xf0ebfa,vmLen:1,sound:"rifle"};
+  kick:0.55,tint:0x23262b,accent:0x8a7350,vmLen:1,sound:"rifle"};
 var DEFAULT_PISTOL={id:"pistol",cat:"手枪",slot:1,name:"副武器 · 制式手枪",short:"制式手枪",price:0,
   mag:13,reserveMax:39,auto:false,cd:0.24,reloadT:1.25,head:78,body:26,leg:22,spread:0.016,speed:5.75,
-  kick:0.75,tint:0x2a1a4a,accent:0xf0ebfa,sound:"pistol"};
+  kick:0.75,tint:0x23262b,accent:0x8a7350,sound:"pistol"};
 var KNIFE_DEF={id:"knife",cat:"近战",slot:2,name:"战术匕首 · 近战",short:"战术匕首",price:0,
   mag:0,reserveMax:0,auto:false,cd:0.42,reloadT:0,head:55,body:55,leg:55,spread:0,speed:6.4,kick:0,sound:"knife"};
 var GUN_SHOP=[
   {id:"p9",cat:"手枪",slot:1,name:"副武器 · 夜莺 P9",short:"夜莺 P9",price:400,
    mag:15,reserveMax:45,auto:false,cd:0.21,reloadT:1.15,head:84,body:28,leg:23,spread:0.014,speed:5.8,
-   kick:0.7,tint:0x241538,accent:0xf0ebfa,sound:"pistol"},
+   kick:0.7,tint:0x2b2f26,accent:0x8a7350,sound:"pistol"},
   {id:"b93",cat:"手枪",slot:1,name:"副武器 · 连珠 B93",short:"连珠 B93",price:650,
    mag:20,reserveMax:60,auto:true,cd:0.09,reloadT:1.4,head:60,body:20,leg:16,spread:0.026,speed:5.75,
-   kick:0.45,tint:0x2e1c52,accent:0xf0ebfa,sound:"smg"},
+   kick:0.45,tint:0x33383e,accent:0x8a7350,sound:"smg"},
   {id:"r45",cat:"手枪",slot:1,name:"副武器 · 重锤 R45",short:"重锤 R45",price:700,
    mag:8,reserveMax:32,auto:false,cd:0.34,reloadT:1.5,head:110,body:45,leg:36,spread:0.02,speed:5.65,
-   kick:1.05,tint:0x1e1236,accent:0xe3b34e,sound:"pistol"},
+   kick:1.05,tint:0x1f2226,accent:0x6b5a3a,sound:"pistol"},
   {id:"mpl",cat:"冲锋枪",slot:0,name:"主武器 · 疾风 MP-岚",short:"疾风 MP-岚",price:1000,
    mag:25,reserveMax:100,auto:true,cd:0.065,reloadT:1.45,head:54,body:20,leg:16,spread:0.03,speed:5.7,
-   kick:0.35,tint:0x2a1a4a,accent:0xf0ebfa,vmLen:0.74,sound:"smg"},
+   kick:0.35,tint:0x23262b,accent:0x8a7350,vmLen:0.74,sound:"smg"},
   {id:"smg9",cat:"冲锋枪",slot:0,name:"主武器 · 蜂鸟 SMG-9",short:"蜂鸟 SMG-9",price:1200,
    mag:32,reserveMax:96,auto:true,cd:0.075,reloadT:1.6,head:62,body:24,leg:19,spread:0.024,speed:5.65,
-   kick:0.4,tint:0x241538,accent:0xf0ebfa,vmLen:0.82,sound:"smg"},
+   kick:0.4,tint:0x2b2f26,accent:0x8a7350,vmLen:0.82,sound:"smg"},
   {id:"umpx",cat:"冲锋枪",slot:0,name:"主武器 · 裂甲 UMP-X",short:"裂甲 UMP-X",price:1600,
    mag:35,reserveMax:105,auto:true,cd:0.09,reloadT:1.8,head:72,body:27,leg:21,spread:0.02,speed:5.55,
-   kick:0.48,tint:0x2e1c52,accent:0xe3b34e,vmLen:0.9,sound:"smg"},
+   kick:0.48,tint:0x33383e,accent:0x6b5a3a,vmLen:0.9,sound:"smg"},
   {id:"r47",cat:"步枪",slot:0,name:"主武器 · 裂风 R-47",short:"裂风 R-47",price:2700,
    mag:30,reserveMax:90,auto:true,cd:0.115,reloadT:1.9,head:140,body:38,leg:30,spread:0.015,speed:5.35,
-   kick:0.68,tint:0x2a1a4a,accent:0xf0ebfa,vmLen:1.04,sound:"rifle"},
+   kick:0.68,tint:0x23262b,accent:0x8a7350,vmLen:1.04,sound:"rifle"},
   {id:"m4c",cat:"步枪",slot:0,name:"主武器 · 守望 M4-契",short:"守望 M4-契",price:3100,
    mag:30,reserveMax:90,auto:true,cd:0.10,reloadT:1.7,head:124,body:34,leg:27,spread:0.009,speed:5.45,
-   kick:0.5,tint:0x241538,accent:0xf0ebfa,vmLen:1,sound:"rifle"},
+   kick:0.5,tint:0x2b2f26,accent:0x8a7350,vmLen:1,sound:"rifle"},
   {id:"vowl",cat:"步枪",slot:0,name:"主武器 · 夜枭 V-哨",short:"夜枭 V-哨",price:3400,
    mag:25,reserveMax:75,auto:true,cd:0.13,reloadT:1.85,head:150,body:42,leg:33,spread:0.008,speed:5.3,
-   kick:0.75,tint:0x1e1236,accent:0x8b3dff,vmLen:1.08,sound:"rifle"},
+   kick:0.75,tint:0x1f2226,accent:0x4a5d3a,vmLen:1.08,sound:"rifle"},
   {id:"l96",cat:"狙击枪",slot:0,name:"主武器 · 斥候 L96 轻狙",short:"斥候 L96",price:2500,
    mag:5,reserveMax:20,auto:false,cd:1.15,reloadT:2.4,head:170,body:72,leg:52,spread:0.055,scopeSpread:0.0006,
-   scopeFov:34,speed:5.3,kick:1.15,tint:0x2a1a4a,accent:0xf0ebfa,vmLen:1.18,sound:"sniper"},
+   scopeFov:34,speed:5.3,kick:1.15,tint:0x23262b,accent:0x8a7350,vmLen:1.18,sound:"sniper"},
   {id:"ssgh",cat:"狙击枪",slot:0,name:"主武器 · 寒星 SSG-寒",short:"寒星 SSG-寒",price:3400,
    mag:5,reserveMax:20,auto:false,cd:1.35,reloadT:2.6,head:240,body:95,leg:72,spread:0.06,scopeSpread:0.0005,
-   scopeFov:29,speed:5.22,kick:1.3,tint:0x241538,accent:0xf0ebfa,vmLen:1.22,sound:"sniper"},
+   scopeFov:29,speed:5.22,kick:1.3,tint:0x2b2f26,accent:0x8a7350,vmLen:1.22,sound:"sniper"},
   {id:"awmx",cat:"狙击枪",slot:0,name:"主武器 · 雷霆 AWM-X 重狙",short:"雷霆 AWM-X",price:4700,
    mag:5,reserveMax:15,auto:false,cd:1.6,reloadT:2.8,head:320,body:150,leg:110,spread:0.07,scopeSpread:0.0004,
-   scopeFov:25,speed:5.15,kick:1.5,tint:0x1c1230,accent:0xe3b34e,vmLen:1.28,sound:"sniper"},
+   scopeFov:25,speed:5.15,kick:1.5,tint:0x24282c,accent:0x6b5a3a,vmLen:1.28,sound:"sniper"},
   {id:"qingfeng",cat:"近战刀",slot:2,name:"近战 · 青锋短刀",short:"青锋短刀",price:600,
    mag:0,reserveMax:0,auto:false,cd:0.4,reloadT:0,head:60,body:60,leg:60,spread:0,speed:6.5,kick:0,
-   tint:0x241538,accent:0xe3b34e,sound:"knife",meta:"紫曜金纹直刃 · 挥砍 0.40 秒 · 切刀移速更快"},
+   tint:0x2b2f26,accent:0x6b5a3a,sound:"knife",meta:"钢制直刃 · 挥砍 0.40 秒 · 切刀移速更快"},
   {id:"lianxin",cat:"近战刀",slot:2,name:"近战 · 莲心长匕",short:"莲心长匕",price:1400,
    mag:0,reserveMax:0,auto:false,cd:0.36,reloadT:0,head:72,body:72,leg:72,spread:0,speed:6.6,kick:0,
-   tint:0xf0ebfa,accent:0x7c3aed,sound:"knife",meta:"紫曜白甲叶刃 · 挥砍 0.36 秒最快"},
+   tint:0x8a7350,accent:0x5a6b4a,sound:"knife",meta:"叶形钢刃 · 挥砍 0.36 秒最快"},
   {id:"xuantie",cat:"近战刀",slot:2,name:"近战 · 玄铁弯刀",short:"玄铁弯刀",price:2000,
    mag:0,reserveMax:0,auto:false,cd:0.58,reloadT:0,head:105,body:105,leg:105,spread:0,speed:6.15,kick:0,
-   tint:0x1c1230,accent:0x8b3dff,sound:"knife",meta:"黑紫宽弯刃 · 紫光刃口 · 一刀带走满血 · 挥砍 0.58 秒偏慢"}
+   tint:0x24282c,accent:0x4a5d3a,sound:"knife",meta:"玄铁宽弯刃 · 一刀带走满血 · 挥砍 0.58 秒偏慢"}
 ];
 function equipDef(def){
   var w={}; for(var k in def)w[k]=def[k];
@@ -4556,9 +4590,9 @@ var WEAPONS=[equipDef(DEFAULT_RIFLE),equipDef(DEFAULT_PISTOL),equipDef(KNIFE_DEF
 var buyOpen=false,scoped=false,scopeHeld=false,scopeTouch=false,crouchTouch=false; /* 手机蹲下/开镜都是点按切换 */
 function applyWeaponLook(){ /* 第一人称模型随已购武器变：染色/枪长/狙击镜/专属外观件/整把刀 */
   var p=WEAPONS[0],s=WEAPONS[1],k=WEAPONS[2];
-  if(riflePolymerMat)riflePolymerMat.color.setHex(p.tint||0x2a1a4a);
-  if(rifleTanMat)rifleTanMat.color.setHex(p.accent||0xf0ebfa);
-  if(pistolPolymerMat)pistolPolymerMat.color.setHex(s.tint||0x2a1a4a);
+  if(riflePolymerMat)riflePolymerMat.color.setHex(p.tint||0x23262b);
+  if(rifleTanMat)rifleTanMat.color.setHex(p.accent||0x8a7350);
+  if(pistolPolymerMat)pistolPolymerMat.color.setHex(s.tint||0x23262b);
   if(GLB.fpReady){
     /* 开源模型：主武器按类别换整把枪（冲锋枪/步枪/狙击枪），染色随已购武器 */
     GLB.fp.rifle.visible=p.cat==="步枪";
@@ -4604,14 +4638,14 @@ function resetLoadout(keepKnife){ /* 死亡掉枪回默认步枪+手枪（刀不
    三把刀刃形/护手/柄色各不相同。预览只在第一次打开商店时渲染一次并缓存。 */
 function buildPreviewModel(def){
   var wm=weaponMats();
-  var body=stdMat({color:def.tint||0x2a1a4a,map:polymerTex.map,bumpMap:polymerTex.bump,bumpScale:0.25,
-    roughness:0.5,metalness:0.5,envMapIntensity:1.1,emissive:0x140a2c,emissiveIntensity:0.5});
-  var accent=stdMat({color:def.accent||0xf0ebfa,map:polymerTex.map,bumpMap:polymerTex.bump,bumpScale:0.2,
-    roughness:0.42,metalness:0.35,envMapIntensity:1.15});
-  var steel=wm.steel, dark=stdMat({color:0x1e1236,roughness:0.5,metalness:0.55}); /* steel=金色描边 */
-  var skinGlow=stdMat({color:0xb388ff,emissive:0x8b3dff,emissiveIntensity:2.0,roughness:0.25,metalness:0.2});
-  var skinArmor=stdMat({color:0xf2eefc,roughness:0.3,metalness:0.35,envMapIntensity:1.25});
-  var gold=stdMat({color:0xd9a441,roughness:0.3,metalness:0.92,envMapIntensity:1.4});
+  var body=stdMat({color:def.tint||0x23262b,map:polymerTex.map,bumpMap:polymerTex.bump,bumpScale:0.25,
+    roughness:0.62,metalness:0.35,envMapIntensity:1.0});
+  var accent=stdMat({color:def.accent||0x8a7350,map:polymerTex.map,bumpMap:polymerTex.bump,bumpScale:0.2,
+    roughness:0.7,metalness:0.12,envMapIntensity:0.9});
+  var steel=wm.steel, dark=stdMat({color:0x1f2226,roughness:0.55,metalness:0.55});
+  var skinGlow=stdMat({color:0x2e3238,roughness:0.5,metalness:0.6,emissive:0x000000,emissiveIntensity:0,roughness:0.25,metalness:0.2});
+  var skinArmor=stdMat({color:0x7a6a4e,roughness:0.72,metalness:0.12,envMapIntensity:0.85});
+  var gold=stdMat({color:0x6b5a3a,roughness:0.42,metalness:0.85,envMapIntensity:1.2});
   var g=new THREE.Group();
   function B(w,h,d,x,y,z,material,rz){
     var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
@@ -4642,7 +4676,7 @@ function buildPreviewModel(def){
     CX(r,len,x,y,0,dark);
     CX(r*1.45,0.16,x+len/2+0.05,y,0,dark,r*1.05);
     var lens=new THREE.Mesh(new THREE.CircleGeometry(r*1.32,20),
-      stdMat({color:0x7c3aed,emissive:0x4c1d95,emissiveIntensity:1.2,roughness:0.08,metalness:0.4}));
+      stdMat({color:0x5a6b4a,emissive:0x4c1d95,emissiveIntensity:1.2,roughness:0.08,metalness:0.4}));
     lens.position.set(x+len/2+0.135,y,0); lens.rotation.y=Math.PI/2; g.add(lens);
     CX(r*1.15,0.1,x-len/2-0.03,y,0,body,r*0.9);
     CY(r*0.55,0.07,x,y+r+0.03,0,steel);
@@ -4703,14 +4737,14 @@ function buildPreviewModel(def){
     B(0.2,0.07,0.012,-0.02,0.13,0.062,dark);
     var sel=new THREE.Mesh(new THREE.CylinderGeometry(0.032,0.032,0.025,14),steel);
     sel.rotation.x=Math.PI/2; sel.position.set(-0.3,0.05,0.065); g.add(sel);
-    B(0.62,0.035,0.012,-0.08,0.02,0.062,skinGlow); /* 紫色能量条 */
+    B(0.62,0.035,0.012,-0.08,0.02,0.062,skinGlow); /* 导轨盖 */
     B(0.62,0.035,0.012,-0.08,0.02,-0.062,skinGlow);
     B(0.9,0.02,0.012,0.05,0.175,0.062,gold); /* 金色描边线 */
     B(0.9,0.02,0.012,0.05,0.175,-0.062,gold);
     B(0.55,0.11,0.014,0.42,-0.02,0.068,skinArmor,0.06); /* 白色装甲片 */
     B(0.55,0.11,0.014,0.42,-0.02,-0.068,skinArmor,0.06);
     B(0.55,0.025,0.016,0.42,-0.085,0.068,gold,0.06);
-    B(0.3,0.05,0.014,-0.72,0.02,0.058,skinArmor); /* 枪托白甲 */
+    B(0.3,0.05,0.014,-0.72,0.02,0.058,skinArmor); /* 枪托护片 */
     B(0.34,0.03,0.014,0.1,-0.32,0.052,skinGlow,0.3); /* 弹匣能量条 */
     B(0.14,0.04,0.05,-0.52,0.17,0,steel);
     if(o.foregrip)B(0.09,0.24,0.09,0.55,-0.1,0,body,0.15);
@@ -4721,13 +4755,13 @@ function buildPreviewModel(def){
     if(o.sight==="reddot"){ /* 红点瞄具 */
       B(0.07,0.06,0.07,-0.05,0.27,0,steel);
       CX(0.055,0.16,-0.05,0.34,0,dark);
-      SP(0.018,-0.14,0.34,0,stdMat({color:0xc9a7ff,emissive:0x8b3dff,emissiveIntensity:1.8}));
+      SP(0.018,-0.14,0.34,0,stdMat({color:0xff2a2a,emissive:0x7a0e0e,emissiveIntensity:0.9}));
     }else if(o.sight==="iron"){ /* 机械瞄具 */
       B(0.03,0.12,0.03,0.33+o.hg-0.05,0.26,0,steel);
       B(0.05,0.09,0.08,-0.38,0.27,0,steel);
     }else if(o.sight==="holo"){ /* 全息瞄具 + 提把 */
       B(0.2,0.15,0.1,-0.02,0.32,0,dark);
-      B(0.16,0.1,0.012,-0.02,0.32,0.055,stdMat({color:0xb388ff,emissive:0x5b21b6,emissiveIntensity:1.0,roughness:0.15,metalness:0.4}));
+      B(0.16,0.1,0.012,-0.02,0.32,0.055,stdMat({color:0x2a1418,emissive:0x5c0e18,emissiveIntensity:0.8,roughness:0.15,metalness:0.4}));
       B(0.05,0.1,0.05,0.28,0.27,0,steel); B(0.05,0.1,0.05,-0.34,0.27,0,steel);
       B(0.68,0.045,0.06,-0.03,0.34,0,body);
     }
@@ -4752,7 +4786,7 @@ function buildPreviewModel(def){
     }
     B(o.slide*0.92,0.1,0.09,0.02,0.045,0,body);        /* 枪身 */
     B(0.16,0.05,0.012,0.08,0.17,0.055,dark);           /* 抛壳窗 */
-    B(o.slide*0.7,0.03,0.012,0.0,0.06,0.052,skinGlow); /* 紫色能量条 */
+    B(o.slide*0.7,0.03,0.012,0.0,0.06,0.052,skinGlow); /* 导轨盖 */
     B(o.slide*0.7,0.03,0.012,0.0,0.06,-0.052,skinGlow);
     B(o.slide*0.85,0.018,0.012,0.02,0.205,0.052,gold); /* 金色描边 */
     B(0.34,0.09,0.014,0.12,0.12,0.055,skinArmor,0.05); /* 白色装甲片 */
@@ -4793,10 +4827,10 @@ function buildPreviewModel(def){
       hole.position.set(-0.08+Math.cos(a)*0.065,0.14+Math.sin(a)*0.065,0); g.add(hole);}
     B(0.3,0.2,0.1,-0.24,0.16,0,body);
     B(0.04,0.11,0.035,-0.4,0.3,0,steel,-0.55);        /* 击锤 */
-    B(0.14,0.44,0.105,-0.34,-0.16,0,stdMat({color:0xf0ebfa,roughness:0.35,metalness:0.3}),0.42); /* 木握把 */
-    B(0.05,0.4,0.11,-0.43,-0.13,0,stdMat({color:0xe3b34e,roughness:0.32,metalness:0.9}),0.42);
+    B(0.14,0.44,0.105,-0.34,-0.16,0,stdMat({color:0x8a7350,roughness:0.35,metalness:0.3}),0.42); /* 木握把 */
+    B(0.05,0.4,0.11,-0.43,-0.13,0,stdMat({color:0x6b5a3a,roughness:0.32,metalness:0.9}),0.42);
     guard(-0.12,-0.02,0.08);
-    B(0.6,0.028,0.012,0.42,0.14,0.045,skinGlow); /* 紫色能量条 */
+    B(0.6,0.028,0.012,0.42,0.14,0.045,skinGlow); /* 导轨盖 */
     B(0.6,0.028,0.012,0.42,0.14,-0.045,skinGlow);
     B(0.5,0.09,0.014,0.35,0.2,0.04,skinArmor,0.04); /* 白色装甲片 */
     B(0.5,0.09,0.014,0.35,0.2,-0.04,skinArmor,0.04);
@@ -4807,31 +4841,31 @@ function buildPreviewModel(def){
       shape.moveTo(0,0.07); shape.lineTo(0.85,0.055); shape.lineTo(1.18,0);
       shape.lineTo(0.85,-0.055); shape.lineTo(0,-0.07); shape.closePath();
       bladeMat=stdMat({color:0xe9e2f7,map:steelTex.map,roughness:0.26,metalness:0.92,envMapIntensity:1.55,emissive:0x2a1454,emissiveIntensity:0.6});
-      handleMat=stdMat({color:0x241538,roughness:0.5,metalness:0.3});
+      handleMat=stdMat({color:0x2b2f26,roughness:0.5,metalness:0.3});
     }else if(kind==="lianxin"){
       shape.moveTo(0,0.045); shape.quadraticCurveTo(0.45,0.17,0.9,0.08);
       shape.quadraticCurveTo(1.15,0.03,1.24,0); shape.quadraticCurveTo(0.9,-0.09,0.45,-0.16);
       shape.quadraticCurveTo(0.15,-0.1,0,-0.045); shape.closePath();
       bladeMat=stdMat({color:0xf2eefc,map:steelTex.map,roughness:0.22,metalness:0.92,envMapIntensity:1.6,emissive:0x341a66,emissiveIntensity:0.6});
-      handleMat=stdMat({color:0xf0ebfa,roughness:0.32,metalness:0.25});
+      handleMat=stdMat({color:0x8a7350,roughness:0.32,metalness:0.25});
     }else{
       shape.moveTo(0,0.1); shape.quadraticCurveTo(0.6,0.19,1.05,0.11);
       shape.quadraticCurveTo(1.28,0.06,1.36,-0.02); shape.quadraticCurveTo(0.9,-0.03,0.55,-0.1);
       shape.quadraticCurveTo(0.2,-0.14,0,-0.1); shape.closePath();
-      bladeMat=stdMat({color:0x2a1a4a,map:steelTex.map,roughness:0.36,metalness:0.92,envMapIntensity:1.45,emissive:0x1e0f42,emissiveIntensity:0.7});
-      handleMat=stdMat({color:0x1c1230,roughness:0.6,metalness:0.35});
+      bladeMat=stdMat({color:0x23262b,map:steelTex.map,roughness:0.36,metalness:0.92,envMapIntensity:1.45,emissive:0x1e0f42,emissiveIntensity:0.7});
+      handleMat=stdMat({color:0x24282c,roughness:0.6,metalness:0.35});
     }
     var blade=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,
       {depth:0.035,bevelEnabled:true,bevelThickness:0.008,bevelSize:0.008,bevelSegments:1}),bladeMat);
     blade.position.set(-0.18,0.02,-0.018); g.add(blade);
-    B(0.75,0.022,0.012,0.35,0.045,0.03,skinGlow,-0.02); /* 紫色能量血槽 */
+    B(0.75,0.022,0.012,0.35,0.045,0.03,skinGlow,-0.02); /* 血槽 */
     B(0.75,0.022,0.012,0.35,0.045,-0.03,skinGlow,-0.02);
     B(0.7,0.018,0.012,0.32,0.085,0.03,gold,-0.02); /* 金色描边 */
     B(0.34,0.09,0.014,0.05,0.0,0.032,skinArmor,0.05); /* 白色装甲片 */
-    B(1.05,0.028,0.045,0.42,-0.075,0,skinGlow,0.045); /* 紫色发光刃口 */
+    B(1.05,0.028,0.045,0.42,-0.075,0,skinGlow,0.045); /* 刃口 */
     /* 护手 */
     if(kind==="lianxin"){
-      var petal=stdMat({color:0x7c3aed,roughness:0.4,metalness:0.35,emissive:0x4c1d95,emissiveIntensity:0.9});
+      var petal=stdMat({color:0x5a6b4a,roughness:0.4,metalness:0.35,emissive:0x4c1d95,emissiveIntensity:0.9});
       SP(0.085,-0.22,0.1,0,petal,0.55,1.35,0.8);
       SP(0.075,-0.22,-0.06,0.07,petal,0.55,1.2,0.7);
       SP(0.075,-0.22,-0.06,-0.07,petal,0.55,1.2,0.7);
@@ -4844,7 +4878,7 @@ function buildPreviewModel(def){
       wr.position.set(-0.34-i*0.12,0.02,0); wr.rotation.y=Math.PI/2; g.add(wr);
     }
     if(kind==="qingfeng")SP(0.075,-0.83,0.02,0,
-      stdMat({color:0x8b3dff,roughness:0.18,metalness:0.2,emissive:0x5b21b6,emissiveIntensity:1.2}));
+      stdMat({color:0x1c3a44,roughness:0.12,metalness:0.4,emissive:0x0e2a33,emissiveIntensity:0.7}));
     else if(kind==="lianxin"){
       SP(0.06,-0.82,0.02,0,petal);
       CY(0.014,0.16,-0.82,-0.12,0,gold);
@@ -4855,11 +4889,11 @@ function buildPreviewModel(def){
       pom.position.set(-0.87,0.02,0); g.add(pom);
     }
   }
-  var teal=stdMat({color:0xb388ff,emissive:0x8b3dff,emissiveIntensity:1.1,roughness:0.3});
-  var goldStripe=stdMat({color:0xb388ff,emissive:0x8b3dff,emissiveIntensity:0.9,roughness:0.35});
+  var teal=stdMat({color:0x6b5a3a,emissive:0x000000,emissiveIntensity:0,roughness:0.3});
+  var goldStripe=stdMat({color:0x8a7350,emissive:0x000000,emissiveIntensity:0,roughness:0.35});
   var violetStripe=stdMat({color:0x9a7fff,emissive:0x3d2a8a,emissiveIntensity:1.1,roughness:0.35});
-  var iceStripe=stdMat({color:0xb388ff,emissive:0x8b3dff,emissiveIntensity:1.1,roughness:0.3});
-  var redStripe=stdMat({color:0xb388ff,emissive:0x8b3dff,emissiveIntensity:1.0,roughness:0.35});
+  var iceStripe=stdMat({color:0x6b5a3a,emissive:0x000000,emissiveIntensity:0,roughness:0.3});
+  var redStripe=stdMat({color:0x4a5d3a,emissive:0x000000,emissiveIntensity:0,roughness:0.35});
   if(def.id==="p9")pistol({slide:0.78,suppressor:true,stripeMat:teal});
   else if(def.id==="b93")pistol({slide:0.92,threaded:true,extMag:true,selector:true});
   else if(def.id==="r45")revolver();
@@ -6555,11 +6589,31 @@ $("leaveBtn").addEventListener("click",function(){
   spawnBots(); updateHUD();
 });
 bindHold("btnPause",function(){openPause();});
+var _strippedMats=[];
+function setLowMaterials(on){ /* 流畅档关法线/粗糙度采样保帧率，切回中/高档恢复 */
+  if(on===!!_strippedMats.length)return;
+  if(on){
+    var seen=new Set();
+    scene.traverse(function(o){
+      var ms=Array.isArray(o.material)?o.material:(o.material?[o.material]:[]);
+      ms.forEach(function(m){
+        if(seen.has(m)||(!m.normalMap&&!m.roughnessMap))return;
+        seen.add(m);
+        _strippedMats.push({m:m,n:m.normalMap,r:m.roughnessMap});
+        m.normalMap=null; m.roughnessMap=null; m.needsUpdate=true;
+      });
+    });
+  }else{
+    _strippedMats.forEach(function(e){e.m.normalMap=e.n;e.m.roughnessMap=e.r;e.m.needsUpdate=true;});
+    _strippedMats=[];
+  }
+}
 function applyQuality(v){ /* 画面质量真实生效：渲染分辨率 + 阴影尺寸 + 贴图分辨率/各向异性 */
   var dpr=window.devicePixelRatio||1;
-  var shadowSize=1024,scale=0.75,aniso=MAX_ANISO;
-  if(v==="low"){ renderer.setPixelRatio(1); sun.castShadow=false; scale=0.25; aniso=1; }
-  else if(v==="high"){ renderer.setPixelRatio(Math.min(dpr,2)); sun.castShadow=true; shadowSize=2048; scale=1; aniso=MAX_ANISO; }
+  var shadowSize=2048,scale=0.75,aniso=MAX_ANISO;
+  setLowMaterials(v==="low");
+  if(v==="low"){ renderer.setPixelRatio(0.75); sun.castShadow=false; scale=0.25; aniso=1; }
+  else if(v==="high"){ renderer.setPixelRatio(Math.min(dpr,2)); sun.castShadow=true; shadowSize=4096; scale=1; aniso=MAX_ANISO; }
   else{ renderer.setPixelRatio(Math.min(dpr,1.5)); sun.castShadow=true; }
   if(sun.castShadow&&sun.shadow.mapSize.x!==shadowSize){
     sun.shadow.mapSize.set(shadowSize,shadowSize);
