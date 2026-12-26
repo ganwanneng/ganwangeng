@@ -950,7 +950,7 @@
         <p class="cover-mode">战术射击 · 5V5 爆破</p>
         <h1 class="cover-title">冲点<em>时刻</em></h1>
         <p class="cover-slogan">抽到攻方就下包守包，抽到守方就守点回防拆包。</p>
-        <p class="cover-desc">原创莲花古城大地图，A / B / C 三个包点，高清材质：石纹地砖、木纹瓦片、金属武器与布料手套。每局随机抽签攻守，攒钱按 B 买枪买刀——3 把手枪、3 把冲锋枪、3 把步枪、3 把狙击枪、3 把近战刀，商店里每件都有 3D 模型预览，狙击右键开镜。先赢 5 回合，拿下整场。</p>
+        <p class="cover-desc">原创莲花古城大地图，A / B / C 三个包点，高清材质：石纹地砖、木纹瓦片、金属武器与布料手套。每局随机抽签攻守，攒钱按 B 买枪买刀——3 把手枪、3 把冲锋枪、3 把步枪、3 把狙击枪、3 把近战刀，商店里每件都有 3D 模型预览，狙击右键开镜。打完第 4 回合不管输赢都换边，攻守互换、比分保留；先赢 5 回合，拿下整场。</p>
         <nav class="cover-menu" aria-label="主菜单">
           <button type="button" class="menu-btn primary" id="quickBtn">
             <span class="mb-ico" aria-hidden="true">▶</span>
@@ -959,7 +959,7 @@
           </button>
           <button type="button" class="menu-btn dark" id="offlineBtn">
             <span class="mb-ico" aria-hidden="true">◎</span>
-            <span class="mb-txt"><b>离线人机对战</b><span>随机攻守 · 人机 50% 锁头 · 先赢 5 回合</span></span>
+            <span class="mb-txt"><b>离线人机对战</b><span>随机攻守 · 第 4 回合后换边 · 先赢 5 回合</span></span>
             <span class="mb-arrow" aria-hidden="true">→</span>
           </button>
           <button type="button" class="menu-btn ghost" id="helpBtn" aria-expanded="false">
@@ -970,13 +970,13 @@
         </nav>
         <div id="coverHelp" class="hidden">
           <b>登录：</b>点封面右上角头像，输入昵称确认登录（不用账号密码），击杀播报、记分板和顶部头像就用你的昵称，下次打开自动登录；已登录点头像可改名或退出。<br>
-          <b>身份：</b>每局开始随机抽签，你可能是攻方也可能是守方，开局倒计时会明确提示。攻方全队在南边<b>攻方家</b>出生，C4 在你身上，队友跟随你冲 A / B / C 任意点；守方全队在北边<b>守方家</b>出生，队友分守 A / B / C 三点，攻方人机随机进攻一个点。<br>
+          <b>身份：</b>每局开始随机抽签，你可能是攻方也可能是守方，开局倒计时会明确提示。攻方全队在南边<b>攻方家</b>出生，C4 在你身上，队友跟随你冲 A / B / C 任意点；守方全队在北边<b>守方家</b>出生，队友分守 A / B / C 三点，攻方人机随机进攻一个点。<b>打完第 4 回合不管打赢还是打输都换边</b>：第 5 回合起攻守互换，出生点互换（攻方家↔守方家），红蓝标识、小地图、顶部比分跟着新身份走，C4 归新攻方，比分保留，换边时会有大字提示。<br>
           <b>特工：</b>每局随机决定你的形象——青绿白长袍的治愈系特工「青玉」（深青长发+玉簪），或白蓝短外套的疾风系特工「岚风」（白发+围巾），封面和开局倒计时会显示；第一人称手套/袖子颜色随特工变化，人机也随机分配这两种形象。<br>
           <b>分清攻守：</b><span style="color:#ff8b96">攻方全队红色标识</span>、<span style="color:#8fc6ff">守方全队蓝色标识</span>——袖标、肩甲、背心条纹、头带、背部大字、脚下光圈、头顶名字牌、小地图圆点全是阵营色。所有人头顶都有菱形标记+名字（没有血条）：队友青绿色菱形、名字牌隔墙可见；敌人红色菱形「!」，被墙挡住时标记隐藏、不会透视。屏幕上方有「你是攻方·红队 / 守方·蓝队」提示，你手腕上的腕带也是阵营色。<br>
           <b>全屏：</b>点「快速加入对局 / 离线人机对战」进入游戏时自动全屏，封面右上角和暂停菜单里也有「⛶ 全屏」按钮；电脑全屏时按 <b>Esc 退出全屏</b>并打开暂停菜单，点「返回战场」重新全屏继续打；手机全屏进出不会弹暂停菜单，暂停点右上角 ⚙。<br>
           <b>电脑：</b>移动鼠标转视角（跟随鼠标、可转满 360°），点画面锁定鼠标，左键攻击，<b>死亡后按鼠标左键切换观战队友视角</b>（轮换到下一个存活队友，观战条和顶部头像会标明当前看谁），<b>按 B 打开购买菜单买枪</b>（Esc/B 关闭），<b>狙击枪按住右键开镜</b>，WASD 移动，<b>1/2/3 或滚轮切换主武器 / 副武器 / 刀</b>（切刀跑得更快），R 换弹，攻方站进 A / B / C 点发光圈按住 F 下包、守方走到包旁按住 F 拆包（都自动蹲下、不能移动），空格跳（能跳上箱子、石台、矮墙等高点架枪），Ctrl 蹲下，Shift 慢走，Tab 记分板，Esc 退出全屏并打开菜单调画质/灵敏度/音量/改键（购买键也能改）。<br>
           <b>手机：</b>左摇杆移动，拖动右侧转视角，按住开火键攻击，死亡后点屏幕（或点开火键）切换观战队友视角，点「买枪」按钮买武器，装备狙击枪后点按「开镜」切换瞄准（再点一次退镜），点武器槽切枪，点按「蹲下」切换蹲/站，按住下包/拆包键装拆包。手机打开网页就是横屏：封面、登录、买枪、暂停、对局全是横屏画面，竖着拿手机时画面会自动旋转，把手机横过来就是正常横屏；点封面「⛶ 全屏」进全屏后安卓还会锁定横屏。<br>
-          <b>规则：</b>下包后 25 秒引爆，守方要先赶到包点清掉守包的攻方、再拆包（拆包 7 秒）；1 分 40 秒没下包，守方得分；团灭对方也能赢回合。<br>
+          <b>规则：</b>下包后 25 秒引爆，守方要先赶到包点清掉守包的攻方、再拆包（拆包 7 秒）；1 分 40 秒没下包，守方得分；团灭对方也能赢回合。先赢 5 回合拿下整场，打完第 4 回合换边。<br>
           <b>买枪与伤害（100 血）：</b>开局 $800，击杀 +$300，赢回合 +$1400、输回合 +$800。商店有 3 把手枪（$400–700）、3 把冲锋枪（疾风 MP-岚 $1000 射速最快 / 蜂鸟 SMG-9 $1200 / 裂甲 UMP-X $1600 伤害最高）、3 把步枪（裂风 R-47 $2700 / 守望 M4-契 $3100 / 夜枭 V-哨 $3400 单发最疼）、3 把狙击枪（斥候 L96 轻狙 $2500 / 寒星 SSG-寒 $3400 / 雷霆 AWM-X 重狙 $4700，伤害高射速慢、右键开镜），还有 3 把近战刀（青锋短刀 $600 伤害 60 / 莲心长匕 $1400 伤害 72 / 玄铁弯刀 $2000 伤害 105 一刀带走满血但挥砍慢）。购买菜单里每把枪和刀都有 <b>3D 模型预览</b>，下面一行小字写明<b>伤害</b>（枪为头/身/腿）。买手枪换副武器，买冲锋枪/步枪/狙击枪换主武器，买刀替换当前刀且第一人称模型同步变化；回合间保留已购武器，死亡掉枪回默认、刀不掉（默认步枪头 120/身 36/腿 28，默认手枪头 78/身 26/腿 22，默认刀 55）。人机开枪有 <b>50% 概率锁头</b>。你有 100 护甲：护甲还在时血量只掉一半、护甲按全额扣；人机没有护甲，你打中哪就是表里的全额伤害。<br>
           <b>画面：</b>高清程序化材质——石墙石板带凹凸纹理、木箱木纹、青瓦屋顶、莲花池反光、武器金属磨损、布料手套与服装织纹。Esc 菜单的画面质量分流畅/均衡/高清三档，真实控制贴图分辨率、阴影和渲染分辨率，高清档材质拉满。
         </div>
@@ -996,6 +996,7 @@
         <div class="panel-row"><span>出生点</span><b>攻方家（南）/ 守方家（北）</b></div>
         <div class="panel-row"><span>本局特工</span><b id="panelAgent">抽签中…</b></div>
         <div class="panel-row"><span>胜利条件</span><b>先赢 5 回合</b></div>
+        <div class="panel-row"><span>换边</span><b>打完第 4 回合攻守互换</b></div>
         <div class="panel-row"><span>下包后引爆</span><b>25 秒</b></div>
         <div class="panel-row"><span>你的身份</span><b>随机攻方 / 守方</b></div>
         <div class="panel-team" aria-label="你的队友">
@@ -1031,9 +1032,10 @@
 <div id="overlay" class="hidden">
   <div class="card">
     <h1 id="ovTitle">五位契约</h1>
-    <p class="sub" id="ovSub">莲花古城 A / B / C 三点。每局随机抽签定身份：抽到<b>攻方</b>，全队在攻方家出生，C4 在你身上，带 bot1–bot4 冲进任意点下包并守住它；抽到<b>守方</b>，全队在守方家出生，队友分守三点，攻方人机下包后立刻回防，先清人再拆包。先赢 5 回合拿下比赛。</p>
+    <p class="sub" id="ovSub">莲花古城 A / B / C 三点。每局随机抽签定身份：抽到<b>攻方</b>，全队在攻方家出生，C4 在你身上，带 bot1–bot4 冲进任意点下包并守住它；抽到<b>守方</b>，全队在守方家出生，队友分守三点，攻方人机下包后立刻回防，先清人再拆包。打完第 4 回合不管输赢都换边，攻守互换、比分保留；先赢 5 回合拿下比赛。</p>
     <div class="rules">
       <div><b>随机身份</b>：进局抽签攻方/守方，开局倒计时提示</div>
+      <div><b>换边</b>：打完第 4 回合不管输赢都换边，第 5 回合起攻守互换、出生点互换、C4 归新攻方、比分保留</div>
       <div><b>出生点</b>：攻方全队在攻方家（南），守方全队在守方家（北）</div>
       <div><b>随机特工</b>：治愈系「青玉」或疾风系「岚风」，手套袖子随之变化</div>
       <div><b>分清攻守</b>：攻方全红、守方全蓝（袖标/背心/名字牌/小地图）；敌人头顶红菱形+名字，队友青绿色菱形+名字</div>
@@ -3451,7 +3453,7 @@ function spawnBots(){
 }
 var S={phase:"menu",scoreAtk:0,scoreDef:0,round:1,time:100,planted:false,plantSite:null,
   spikePos:null,defuseProgress:0,rush:"A",playerHp:100,playerAlive:true,kills:0,deaths:0,money:800,armor:100,
-  playerTeam:"atk",enemySite:"A"}; /* playerTeam 每局进游戏随机抽签：atk 攻方 / def 守方 */
+  playerTeam:"atk",enemySite:"A",halfSwapped:false}; /* playerTeam 每局进游戏随机抽签：atk 攻方 / def 守方；打完第 4 回合不管输赢都换边，halfSwapped 保证只换一次 */
 function enemyTeam(){return S.playerTeam==="atk"?"def":"atk";}
 function teamName(t){return t==="atk"?"攻方":"守方";}
 var player={pos:new THREE.Vector3(0,0,42),yaw:0,pitch:0,vy:0,y:0,grounded:true,groundY:0};
@@ -3934,6 +3936,15 @@ function plantSpike(site,pos,byPlayer){
   updateHUD();
 }
 function startRound(){
+  /* 换边：打完第 4 回合（不管打赢还是打输）第 5 回合起攻守互换。
+     翻转 playerTeam 后，spawnBots/出生点/红蓝标识/小地图/顶部头像与比分/C4 归属
+     全部按新身份走；比分交换位置，让分数跟着队伍而不是跟着攻守边。 */
+  var swappedNow=false;
+  if(S.round===5&&!S.halfSwapped){
+    S.halfSwapped=true; swappedNow=true;
+    S.playerTeam=enemyTeam();
+    var tmpScore=S.scoreAtk; S.scoreAtk=S.scoreDef; S.scoreDef=tmpScore;
+  }
   S.rush=null; S.followSite=null;
   S.enemySite=SITE_KEYS[Math.floor(Math.random()*3)]; /* 玩家守方时攻方人机随机进攻 A/B/C 一个点 */
   spawnBots();
@@ -3960,13 +3971,13 @@ function startRound(){
   $("spikeTag").style.display="block";
   $("btnPlant").textContent=isAtk?"下包":"拆包";
   if(isAtk){
-    $("spikeTag").textContent="🔴 本局你是攻方（红队）· C4 在你身上 · 特工「"+playerAgent.name+"」";
+    $("spikeTag").textContent="🔴 你现在是攻方（红队）· C4 在你身上 · 特工「"+playerAgent.name+"」";
     $("objectiveText").textContent="🔴 你是攻方·红队：队友全是红色标识（红袖标/红名字牌）。在攻方家出生，带队冲 A / B / C 任意点下包，敌人是蓝色标识+头顶红菱形";
-    $("countSub").textContent="第 "+S.round+" 回合 · 🔴 本局你是【攻方 · 红队】· 特工「"+playerAgent.name+"」"+playerAgent.title+" · 队友全红，敌人全蓝";
+    $("countSub").textContent="第 "+S.round+" 回合 · 🔴 你现在是【攻方 · 红队】· 特工「"+playerAgent.name+"」"+playerAgent.title+" · 队友全红，敌人全蓝";
   }else{
-    $("spikeTag").textContent="🔵 本局你是守方（蓝队）· 队友分守 A/B/C · 特工「"+playerAgent.name+"」";
+    $("spikeTag").textContent="🔵 你现在是守方（蓝队）· 队友分守 A/B/C · 特工「"+playerAgent.name+"」";
     $("objectiveText").textContent="🔵 你是守方·蓝队：队友全是蓝色标识（蓝袖标/蓝名字牌）。在守方家出生分守三点，敌人是红色标识+头顶红菱形，下包后全队回防拆包";
-    $("countSub").textContent="第 "+S.round+" 回合 · 🔵 本局你是【守方 · 蓝队】· 特工「"+playerAgent.name+"」"+playerAgent.title+" · 队友全蓝，敌人全红";
+    $("countSub").textContent="第 "+S.round+" 回合 · 🔵 你现在是【守方 · 蓝队】· 特工「"+playerAgent.name+"」"+playerAgent.title+" · 队友全蓝，敌人全红";
   }
   $("countNum").textContent="5";
   $("countKeys").textContent=document.body.classList.contains("touch")?
@@ -3977,6 +3988,17 @@ function startRound(){
   $("spikeTag").style.color=isAtk?"#ff8b96":"#8fc6ff";
   $("countdown").style.display="block";
   updateHUD();
+  if(swappedNow){ /* 换边大字提示：抬到倒计时大数字上方不重叠，先赢 5 回合不变 */
+    $("banner").style.top="16%";
+    showBanner((isAtk?"🔴":"🔵")+" 换边！你现在是"+teamName(S.playerTeam)+" · "+(isAtk?"红队":"蓝队"),
+      (isAtk?"出生点换到攻方家（南）· C4 现在归你，带队冲点下包":"出生点换到守方家（北）· C4 归新攻方，守住 A/B/C 回防拆包")+
+      " · 比分保留 攻方 "+S.scoreAtk+" : "+S.scoreDef+" 守方 · 先赢 5 回合",3400);
+    setTimeout(function(){$("banner").style.top="";},3500);
+    killFeed("⇄ 换边！攻守互换，你现在是"+teamName(S.playerTeam),isAtk?"#ff8b96":"#8fc6ff");
+    beep(440,0.14,"square",0.08);
+    setTimeout(function(){beep(660,0.14,"square",0.08);},150);
+    setTimeout(function(){beep(880,0.2,"square",0.09);},300);
+  }
 }
 function endRound(atkWin,reason){
   if(S.phase!=="playing")return;
@@ -3994,14 +4016,14 @@ function endRound(atkWin,reason){
     showBanner(win?"🏆 你所在的"+teamName(S.playerTeam)+"获胜！":teamName(enemyTeam())+"获胜","比分 攻方 "+S.scoreAtk+" : "+S.scoreDef+" 守方 · "+PLAYER_NAME+"击杀 "+S.kills+" 人",4000);
     setTimeout(function(){
       $("ovTitle").innerHTML=win?"🏆 你赢了！":"惜败，再来一局？";
-      $("ovSub").textContent="最终比分 攻方 "+S.scoreAtk+" : "+S.scoreDef+" 守方，你本场是"+teamName(S.playerTeam)+"，击杀 "+S.kills+" 人。点下面按钮开新比赛，身份重新随机抽签。";
+      $("ovSub").textContent="最终比分 攻方 "+S.scoreAtk+" : "+S.scoreDef+" 守方，你换边后是"+teamName(S.playerTeam)+"，击杀 "+S.kills+" 人。点下面按钮开新比赛，身份重新随机抽签，打完第 4 回合再换边。";
       $("startBtn").textContent="再来一局";
       $("overlay").classList.remove("hidden");
-      S.scoreAtk=0;S.scoreDef=0;S.round=1;S.kills=0;S.deaths=0;S.money=800;resetLoadout();
+      S.scoreAtk=0;S.scoreDef=0;S.round=1;S.kills=0;S.deaths=0;S.money=800;S.halfSwapped=false;resetLoadout();
     },2600);
     return;
   }
-  showBanner((atkWin?"攻方":"守方")+"拿下回合"+((atkWin===(S.playerTeam==="atk"))?" ✓":""),reason+" · 比分 攻方 "+S.scoreAtk+" : "+S.scoreDef+" 守方",2600);
+  showBanner((atkWin?"攻方":"守方")+"拿下回合"+((atkWin===(S.playerTeam==="atk"))?" ✓":""),reason+" · 比分 攻方 "+S.scoreAtk+" : "+S.scoreDef+" 守方"+(S.round===4?" · 下一回合换边！":""),2600);
   S.round++;
   setTimeout(function(){ startRound(); },2400);
 }
@@ -4635,7 +4657,7 @@ function renderScoreboard(){
   }
   var head='<div class="sb-row head"><span>玩家</span><span>状态</span><span>击杀</span><span>死亡</span></div>';
   var html='<h2 class="sb-title">攻方 '+S.scoreAtk+' : '+S.scoreDef+' 守方</h2>'+
-    '<p class="sb-sub">第 '+S.round+' 回合 · 你是'+teamName(S.playerTeam)+' · 先赢 5 回合 · 松开 '+keyLabel(binds.scoreboard)+' 关闭</p>';
+    '<p class="sb-sub">第 '+S.round+' 回合 · 你是'+teamName(S.playerTeam)+' · 先赢 5 回合 · '+(S.halfSwapped?"已换边":"打完第 4 回合换边")+' · 松开 '+keyLabel(binds.scoreboard)+' 关闭</p>';
   ["atk","def"].forEach(function(team){
     html+='<div class="sb-team '+team+'">'+teamName(team)+(team==="atk"?" ATTACK":" DEFENSE")+(S.playerTeam===team?"（你在这边）":"")+'</div>'+head;
     if(S.playerTeam===team)html+=row(PLAYER_NAME+"「"+playerAgent.name+"」",S.playerAlive,S.playerHp,S.kills,S.deaths,true);
@@ -4966,7 +4988,7 @@ $("leaveBtn").addEventListener("click",function(){
   document.body.classList.add("in-menu");
   S.phase="menu"; updateForceLandscape(); /* 回封面仍是横屏（手机打开网页就是横屏） */
   spectateTarget=null; updateSpectateBar();
-  S.scoreAtk=0;S.scoreDef=0;S.round=1;S.kills=0;S.deaths=0;S.money=800;
+  S.scoreAtk=0;S.scoreDef=0;S.round=1;S.kills=0;S.deaths=0;S.money=800;S.halfSwapped=false;
   resetLoadout();
   if(document.exitPointerLock)document.exitPointerLock();
   exitGameFullscreen(); /* 离开房间回封面，同时退出全屏 */
@@ -5170,6 +5192,7 @@ function enterGame(){
   if(S.phase==="matchEnd")rollPlayerAgent(); /* 结算后再来一局：特工重新抽签 */
   resetLoadout(); /* 新比赛从默认武器打起，攒钱买枪 */
   S.playerTeam=Math.random()<0.5?"atk":"def"; /* 每局进游戏随机：可能是攻方，也可能是守方 */
+  if(S.round===1)S.halfSwapped=false; /* 新比赛：打完第 4 回合再换边 */
   startRound();
   updateForceLandscape();
   var fsP=requestGameFullscreen(); /* 点击开始是用户手势，趁机进全屏；按 Esc 退出全屏并打开菜单 */
