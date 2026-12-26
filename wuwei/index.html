@@ -1022,7 +1022,7 @@
         <div class="cover-mark" aria-hidden="true">五</div>
         <div>
           <div class="cover-logo-name">五位契约</div>
-          <div class="cover-logo-sub">FIVE PACT · v43</div>
+          <div class="cover-logo-sub">FIVE PACT · v44</div>
         </div>
       </div>
       <div class="cover-actions">
@@ -1058,7 +1058,7 @@
           <b>电脑：</b>WASD 移动 · 鼠标转视角 · 左键开火 · 右键开镜 · R 换弹 · 1/2/3 切枪 · B 买枪 · 按住 F 下包/拆包 · G 丢包 · 空格跳 · Ctrl 蹲 · Shift 慢走 · Tab 记分板 · Esc 菜单<br>
           <b>手机：</b>左摇杆移动 · 右半屏拖动转视角 · 开火/跳/蹲/下包/丢包/买枪/开镜按钮 · 点武器槽切枪<br>
           <b>规则：</b>每回合只有一个 C4，开局放在攻方出生地，攻方走近捡起、带包者才能下包，带包可丢弃、阵亡掉落；守方拆包，下包后 28 秒引爆；先赢 5 回合，第 4 回合后换边。死亡后左键（手机点屏幕）切换观战队友。<br>
-          <b>模型与材质：</b>人物为大肥鱼鲸鱼女仆模型（蓝长发/女仆装白围裙/鲸鱼尾巴/鳍耳，用户提供的 GLB，代码绑动画）；步枪/冲锋枪 "Assault Rifle" / "Submachine Gun" by vinish.dev（vinish.dev/free-3d-models），CC BY 4.0；狙击枪/手枪/武士刀为 Poly Haven 模型（Mateusz Sadek / Tal Swicegood），CC0；全部枪械与刀装备「紫曜金纹」枪皮（黑紫枪身+金纹+珍珠白甲片+紫色发光能量条，第一人称/商店预览/人机枪一致）；地图为风格化低多边形校园：扁平高饱和材质、规整窗格与玻璃幕墙、条纹草坪、成排绿树与红枫，程序化绘制。电脑端默认高清画质。</div>
+          <b>模型与材质：</b>人物为 Blender 大肥鱼鲸鱼女仆模型（蓝长发/女仆装白围裙/鲸鱼尾巴/鳍耳，20 骨骼蒙皮，跑动持枪下包死亡动画代码驱动）；步枪/冲锋枪 "Assault Rifle" / "Submachine Gun" by vinish.dev（vinish.dev/free-3d-models），CC BY 4.0；狙击枪/手枪/武士刀为 Poly Haven 模型（Mateusz Sadek / Tal Swicegood），CC0；全部枪械与刀装备「紫曜金纹」枪皮（黑紫枪身+金纹+珍珠白甲片+紫色发光能量条，第一人称/商店预览/人机枪一致）；地图为风格化低多边形校园：扁平高饱和材质、规整窗格与玻璃幕墙、条纹草坪、成排绿树与红枫，程序化绘制。电脑端默认高清画质。</div>
       </section>
       <aside class="cover-panel" aria-label="对局信息">
         <div class="map-thumb" aria-hidden="true">
@@ -1070,7 +1070,7 @@
         <div class="panel-row"><span>模式</span><b>爆破 5v5 · A/B/C 三点</b></div>
         <div class="panel-row"><span>胜利</span><b>先赢 5 回合</b></div>
         <div class="panel-row"><span>换边</span><b>第 4 回合后</b></div>
-        <div class="panel-row"><span>版本</span><b>v43 · 大肥鱼居中封面</b></div>
+        <div class="panel-row"><span>版本</span><b>v44 · Blender 大肥鱼骨骼版</b></div>
         <button type="button" class="panel-start" id="panelStartBtn">快速加入对局 →</button>
       </aside>
     </main>
@@ -4416,10 +4416,15 @@ function installFpModels(){
   /* 全员大肥鱼：加载用户上传的鲸鱼女仆模型（无骨骼，代码里绑枢轴动画）；
      加载完成在菜单/倒计时阶段立刻换上，对局中下一回合出生自动用新模型；
      加载失败用程序化鲸鱼女仆兜底。 */
-  loadModel("blue-whale-maid.glb",function(gltf){
-    if(prepareMaidGlb(gltf.scene)&&typeof S!=="undefined"&&
+  loadModel("da-fei-yu.glb",function(gltf){
+    if(prepareBlenderMaid(gltf.scene)&&typeof S!=="undefined"&&
        (S.phase==="menu"||S.phase==="countdown"||S.phase==="matchEnd"))spawnBots();
-  },function(){ /* 大肥鱼模型失败静默兜底程序化女仆 */ });
+  },function(){ /* Blender 大肥鱼加载失败：退回上一版大肥鱼模型，再不行程序化女仆兜底 */
+    loadModel("blue-whale-maid.glb",function(gltf){
+      if(prepareMaidGlb(gltf.scene)&&typeof S!=="undefined"&&
+         (S.phase==="menu"||S.phase==="countdown"||S.phase==="matchEnd"))spawnBots();
+    },function(){});
+  });
   loadModel("gun-rifle-bot.glb",function(gltf){
     GLB.guns.rifleBot=gltf.scene;
     if(typeof S!=="undefined"&&(S.phase==="menu"||S.phase==="countdown"||S.phase==="matchEnd"))
@@ -4618,7 +4623,278 @@ function makeMaidGlbBotMesh(team,name){
     return g;
   }catch(e){ if(window.console)console.warn("maid glb bot fallback",e); return null; }
 }
+
+/* ===== Blender 大肥鱼 da-fei-yu.glb（2.6MB，20 骨骼蒙皮，1.83m，面朝 +Z）=====
+   155 个部件按材质合并成约 16 个蒙皮网格（保留 JOINTS/WEIGHTS，9 个人机不卡）；
+   骨骼动画代码驱动：跑动摆腿屈膝、双臂两骨 IK 握枪、下包蹲姿、死亡瘫倒、尾巴/长发摆动。
+   攻守辨识：腰封+袖标+袜圈+头饰蝴蝶结阵营色、胸前/背部攻守大字、脚下光圈、名字牌。 */
+var BLENDER_MAID_SRC=null;
+function prepareBlenderMaid(sceneRoot){
+  try{
+    var groups={},order=[],skeleton=null,bindMatrix=null;
+    sceneRoot.traverse(function(o){
+      if(!o.isMesh)return;
+      if(o.skeleton&&!skeleton){skeleton=o.skeleton;bindMatrix=o.bindMatrix;}
+      var key=o.material?o.material.uuid:"none";
+      if(!groups[key]){groups[key]={mat:o.material,geos:[]};order.push(key);}
+      groups[key].geos.push(o.geometry);
+    });
+    if(!skeleton)return false;
+    var merged=[];
+    order.forEach(function(key){
+      var list=groups[key].geos,vTotal=0,iTotal=0;
+      list.forEach(function(geo){vTotal+=geo.attributes.position.count;
+        iTotal+=geo.index?geo.index.count:geo.attributes.position.count;});
+      var pos=new Float32Array(vTotal*3),nor=new Float32Array(vTotal*3),
+          si=new Uint16Array(vTotal*4),sw=new Float32Array(vTotal*4),
+          idx=new Uint32Array(iTotal),vo=0,io=0;
+      list.forEach(function(geo){
+        var n=geo.attributes.position.count;
+        pos.set(geo.attributes.position.array,vo*3);
+        if(geo.attributes.normal)nor.set(geo.attributes.normal.array,vo*3);
+        if(geo.attributes.skinIndex)si.set(geo.attributes.skinIndex.array,vo*4);
+        if(geo.attributes.skinWeight)sw.set(geo.attributes.skinWeight.array,vo*4);
+        if(geo.index){for(var j=0;j<geo.index.count;j++)idx[io+j]=geo.index.getX(j)+vo;io+=geo.index.count;}
+        else{for(var k=0;k<n;k++)idx[io+k]=vo+k;io+=n;}
+        vo+=n;
+      });
+      var out=new THREE.BufferGeometry();
+      out.setAttribute("position",new THREE.BufferAttribute(pos,3));
+      out.setAttribute("normal",new THREE.BufferAttribute(nor,3));
+      out.setAttribute("skinIndex",new THREE.BufferAttribute(si,4));
+      out.setAttribute("skinWeight",new THREE.BufferAttribute(sw,4));
+      out.setIndex(new THREE.BufferAttribute(idx,1));
+      var mat=groups[key].mat?groups[key].mat.clone():new THREE.MeshStandardMaterial({color:0xffffff});
+      mat.envMapIntensity=0.35;
+      if(mat.roughness!=null)mat.roughness=Math.max(0.32,Math.min(0.85,mat.roughness));
+      var mesh=new THREE.SkinnedMesh(out,mat);
+      mesh.castShadow=true; mesh.frustumCulled=false;
+      mesh.bind(skeleton,bindMatrix);
+      merged.push(mesh);
+    });
+    var oldMeshes=[];
+    sceneRoot.traverse(function(o){if(o.isMesh)oldMeshes.push(o);});
+    oldMeshes.forEach(function(o){if(o.parent)o.parent.remove(o);});
+    merged.forEach(function(m){sceneRoot.add(m);});
+    BLENDER_MAID_SRC=sceneRoot;
+    return true;
+  }catch(e){ if(window.console)console.warn("blender maid prepare fallback",e); return false; }
+}
+var _bq1=null,_bq2=null,_bv1=null;
+function bPose(info,ax,ay,az){
+  /* 角度绕模型空间轴（面朝 +Z：X 前后摆、Y 左右转、Z 外展），叠加在骨骼静息姿态上 */
+  if(!info)return;
+  if(!_bq1){_bq1=new THREE.Quaternion();}
+  var q=info.bone.quaternion;
+  q.copy(info.rest);
+  if(ax)q.multiply(_bq1.setFromAxisAngle(info.ax.x,ax));
+  if(ay)q.multiply(_bq1.setFromAxisAngle(info.ax.y,ay));
+  if(az)q.multiply(_bq1.setFromAxisAngle(info.ax.z,az));
+}
+function bAimBone(u,info,desiredDir){
+  /* 把骨骼 Y 轴（肢体方向）转到模型空间目标方向，父骨骼当前姿态自动补偿 */
+  if(!_bq1){_bq1=new THREE.Quaternion();_bq2=new THREE.Quaternion();_bv1=new THREE.Vector3();}
+  var bone=info.bone;
+  bone.parent.updateWorldMatrix(true,false);
+  var parentRel=_bq1.copy(u.bodyQinv).multiply(bone.parent.getWorldQuaternion(_bq2)).clone();
+  var curDir=_bv1.set(0,1,0).applyQuaternion(parentRel).applyQuaternion(info.rest).clone();
+  var qd=new THREE.Quaternion().setFromUnitVectors(curDir,desiredDir);
+  bone.quaternion.copy(parentRel).invert().multiply(qd).multiply(parentRel).multiply(info.rest);
+}
+function bArmIK(u,side,target,pole){
+  /* 两骨 IK：肩 -> 肘 -> 腕，肘部朝 pole 方向拐（下外后） */
+  var upper=u.B["upperarm."+side],fore=u.B["forearm."+side];
+  if(!upper||!fore)return;
+  var S=u.body.worldToLocal(upper.bone.getWorldPosition(new THREE.Vector3()));
+  var l1=fore.bone.position.length(),l2=fore.childLen;
+  var toT=target.clone().sub(S);
+  var dist=Math.max(0.05,Math.min(toT.length(),(l1+l2)*0.985));
+  var dir=toT.normalize();
+  var T=S.clone().addScaledVector(dir,dist);
+  var a=(l1*l1-l2*l2+dist*dist)/(2*dist);
+  var h=Math.sqrt(Math.max(0,l1*l1-a*a));
+  var poleDir=pole.clone().addScaledVector(dir,-pole.dot(dir));
+  if(poleDir.lengthSq()<1e-6)poleDir.set(0,-1,0); else poleDir.normalize();
+  var E=S.clone().addScaledVector(dir,a).addScaledVector(poleDir,h);
+  bAimBone(u,upper,E.clone().sub(S).normalize());
+  bAimBone(u,fore,T.clone().sub(E).normalize());
+}
+function makeBlenderMaidBotMesh(team,name){
+  if(!BLENDER_MAID_SRC||!THREE.SkeletonUtils)return null;
+  try{
+    var g=new THREE.Group();
+    var isMate=team===S.playerTeam, ts=TEAM_STYLE[team];
+    var teamM=mat(ts.main,0.55);
+    var body=THREE.SkeletonUtils.clone(BLENDER_MAID_SRC);
+    var wrap=new THREE.Group();
+    wrap.rotation.y=Math.PI; /* 模型面朝 +Z，游戏里人机面朝 -Z */
+    var wrapS=0.94; /* 1.83m -> 约 1.72m */
+    wrap.scale.set(wrapS,wrapS,wrapS);
+    wrap.add(body); g.add(wrap);
+    /* 骨骼表：静息四元数 + 模型空间三轴在骨骼本地的对应轴 + 静息位置 */
+    g.updateMatrixWorld(true);
+    var bodyQ=body.getWorldQuaternion(new THREE.Quaternion());
+    var B={};
+    body.traverse(function(o){
+      if(!o.isBone)return;
+      var parentQ=o.parent.getWorldQuaternion(new THREE.Quaternion());
+      var relQ=bodyQ.clone().invert().multiply(parentQ).multiply(o.quaternion);
+      var inv=relQ.clone().invert();
+      B[o.name]={bone:o,rest:o.quaternion.clone(),
+        ax:{x:new THREE.Vector3(1,0,0).applyQuaternion(inv),
+            y:new THREE.Vector3(0,1,0).applyQuaternion(inv),
+            z:new THREE.Vector3(0,0,1).applyQuaternion(inv)},
+        pos:body.worldToLocal(o.getWorldPosition(new THREE.Vector3())),
+        childLen:o.children.length?o.children[0].position.length():0.2};
+    });
+    /* 阵营辨识：腰封 + 胸前/背部攻守大字（游戏空间：正面 -Z） */
+    var sash=new THREE.Mesh(new THREE.TorusGeometry(0.168,0.034,10,26),teamM);
+    sash.rotation.x=Math.PI/2; sash.scale.set(1,0.85,1); sash.position.y=0.99; g.add(sash);
+    var bibLetter=new THREE.Mesh(new THREE.PlaneGeometry(0.11,0.11),
+      new THREE.MeshBasicMaterial({map:teamLetterTex(team)}));
+    bibLetter.position.set(0,1.14,-0.165); bibLetter.rotation.y=Math.PI; g.add(bibLetter);
+    var backLetter=new THREE.Mesh(new THREE.PlaneGeometry(0.22,0.22),
+      new THREE.MeshBasicMaterial({map:teamLetterTex(team)}));
+    backLetter.position.set(0,1.30,0.235); g.add(backLetter);
+    /* 袖标 + 袜圈挂骨骼（沿骨骼 Y 轴），头饰蝴蝶结阵营色 */
+    ["L","R"].forEach(function(sd){
+      var ua=B["upperarm."+sd];
+      if(ua){var band=new THREE.Mesh(new THREE.CylinderGeometry(0.064,0.064,0.075,14),teamM);
+        band.position.y=0.17; ua.bone.add(band);}
+      var sh=B["shin."+sd];
+      if(sh){var ring2=new THREE.Mesh(new THREE.CylinderGeometry(0.056,0.056,0.045,14),teamM);
+        ring2.position.y=0.10; sh.bone.add(ring2);}
+    });
+    if(B.head){
+      [-1,1].forEach(function(sd){
+        var bow=new THREE.Mesh(new THREE.SphereGeometry(0.042,12,10),teamM);
+        bow.scale.set(1.3,0.65,0.5); bow.position.set(0.145*sd,0.30,0.05);
+        bow.rotation.z=0.5*sd; B.head.bone.add(bow);
+      });
+    }
+    /* 紧凑步枪（紫曜金纹 + 护木阵营色条），双手 IK 握把/护木 */
+    var rifle=new THREE.Group(); g.add(rifle);
+    var _wm=weaponMats(), gunM=_wm.polymer, gunM2=_wm.polymerLight;
+    function RB(w,h,d,material,x,y,z,rx){
+      var mm=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+      mm.position.set(x,y,z); if(rx)mm.rotation.x=rx; mm.castShadow=true; rifle.add(mm); return mm;
+    }
+    RB(0.06,0.10,0.34,gunM,0,0,0.02); RB(0.07,0.085,0.22,gunM2,0,-0.005,-0.22);
+    RB(0.076,0.032,0.22,teamM,0,0.042,-0.22);
+    var barrel=new THREE.Mesh(new THREE.CylinderGeometry(0.016,0.016,0.16,10),gunM);
+    barrel.rotation.x=Math.PI/2; barrel.position.set(0,0.012,-0.40); rifle.add(barrel);
+    var muzzle2=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,0.07,10),gunM2);
+    muzzle2.rotation.x=Math.PI/2; muzzle2.position.set(0,0.012,-0.50); rifle.add(muzzle2);
+    RB(0.046,0.15,0.07,gunM,0,-0.12,0.06,0.22); RB(0.042,0.12,0.055,gunM2,0,-0.10,0.16,-0.4);
+    RB(0.052,0.08,0.18,gunM,0,-0.012,0.26); RB(0.038,0.065,0.08,gunM2,0,0.085,0.06);
+    RB(0.038,0.085,0.045,gunM2,0,-0.085,-0.20,-0.1);
+    var _bt=skinTrimMats();
+    [-1,1].forEach(function(sd){
+      RB(0.008,0.018,0.44,_bt.glow,sd*0.036,0.022,-0.08);
+      RB(0.008,0.010,0.44,_bt.gold,sd*0.036,0.044,-0.08);
+      RB(0.009,0.05,0.20,_bt.armor,sd*0.037,-0.018,-0.22,0.08);
+      RB(0.010,0.010,0.18,_bt.gold,sd*0.037,-0.048,-0.22,0.08);
+    });
+    /* 脚下光圈 + 名字牌 + 标记 */
+    var ring=new THREE.Mesh(new THREE.RingGeometry(0.40,0.56,36),
+      new THREE.MeshBasicMaterial({color:ts.main,transparent:true,opacity:0.9,side:THREE.DoubleSide,depthWrite:false}));
+    ring.rotation.x=-Math.PI/2; ring.position.y=0.135; ring.renderOrder=3; g.add(ring);
+    var disc=new THREE.Mesh(new THREE.CircleGeometry(0.40,36),
+      new THREE.MeshBasicMaterial({color:ts.main,transparent:true,opacity:0.18,depthWrite:false}));
+    disc.rotation.x=-Math.PI/2; disc.position.y=0.12; disc.renderOrder=2; g.add(disc);
+    var plate=nameplateSprite(name||"bot",team,isMate);
+    plate.position.y=2.05; g.add(plate);
+    var marker=markerSprite(isMate);
+    marker.position.y=2.42; g.add(marker);
+    g.userData={plate:plate,marker:marker,ring:ring,disc:disc,isMate:isMate,
+      blenderMaid:true,maid:true,B:B,body:body,wrap:wrap,rifle:rifle,
+      bodyQinv:bodyQ.clone().invert(),
+      bones:{hips:B.hips?B.hips.bone:null,chest:B.chest?B.chest.bone:null,
+        head:B.head?B.head.bone:null,
+        upperArmL:B["upperarm.L"]?B["upperarm.L"].bone:null,
+        lowerArmL:B["forearm.L"]?B["forearm.L"].bone:null,
+        upperArmR:B["upperarm.R"]?B["upperarm.R"].bone:null,
+        lowerArmR:B["forearm.R"]?B["forearm.R"].bone:null,
+        upperLegL:B["thigh.L"]?B["thigh.L"].bone:null,
+        lowerLegL:B["shin.L"]?B["shin.L"].bone:null,
+        upperLegR:B["thigh.R"]?B["thigh.R"].bone:null,
+        lowerLegR:B["shin.R"]?B["shin.R"].bone:null}};
+    scene.add(g);
+    return g;
+  }catch(e){ if(window.console)console.warn("blender maid bot fallback",e); return null; }
+}
+function animateBlenderMaid(bot,u,dt,sp,run,ph,t,crouch,aim){
+  var B=u.B;
+  /* 每帧先回静息姿态再叠加，bodyQinv 随人机朝向更新（IK 补偿用） */
+  u.body.updateWorldMatrix(true,false);
+  u.bodyQinv.copy(u.body.getWorldQuaternion(_bq2||(_bq2=new THREE.Quaternion()))).invert();
+  var swing=Math.sin(ph)*0.62*run, swing2=Math.sin(ph+Math.PI)*0.62*run;
+  var bobY=Math.abs(Math.cos(ph))*0.05*run+Math.sin(t*1.7)*0.008*(1-run);
+  bot.mesh.position.y=(bot.y||0)+bobY-0.30*crouch;
+  /* 腿：摆腿（向前为负）+ 屈膝（向后为正）；蹲下折叠 */
+  bPose(B["thigh.L"],(-swing)*(1-crouch)-1.18*crouch,0,0.04+0.14*crouch);
+  bPose(B["thigh.R"],(-swing2)*(1-crouch)-1.02*crouch,0,-0.04-0.14*crouch);
+  bPose(B["shin.L"],(Math.max(0,Math.sin(ph-0.7))*0.95*run+0.05)*(1-crouch)+1.85*crouch,0,0);
+  bPose(B["shin.R"],(Math.max(0,Math.sin(ph+Math.PI-0.7))*0.95*run+0.05)*(1-crouch)+1.62*crouch,0,0);
+  bPose(B["foot.L"],(-0.10+Math.sin(ph-1.4)*0.25*run)*(1-crouch)-0.55*crouch,0,0);
+  bPose(B["foot.R"],(-0.10+Math.sin(ph+Math.PI-1.4)*0.25*run)*(1-crouch)-0.45*crouch,0,0);
+  /* 躯干前倾/扭转 + 头 */
+  var lean=(0.10*run+0.16*aim+Math.sin(t*1.7)*0.012*(1-run))*(1-crouch)+0.52*crouch;
+  bPose(B.hips,0.25*lean,-Math.sin(ph)*0.07*run,Math.sin(ph)*0.03*run);
+  bPose(B.spine,0.35*lean,Math.sin(ph)*0.05*run,0);
+  bPose(B.chest,0.55*lean,Math.sin(ph)*0.10*run*(1-crouch),Math.sin(ph)*0.04*run);
+  bPose(B.neck,-0.35*lean,0,0);
+  bPose(B.head,-0.45*lean+Math.sin(t*0.9)*0.03*(1-run),
+    Math.sin(t*0.6)*0.12*(1-run)*(1-aim),0);
+  bPose(B.hair,-(0.05+run*0.30+Math.sin(ph)*0.05*run)*(1-crouch)+0.18*crouch,
+    Math.sin(ph)*0.06*run,Math.sin(ph)*0.05*run);
+  /* 鲸鱼尾巴左右摆 + 上翘 */
+  bPose(B.tail,(0.08+run*0.22)*(1-crouch)-0.30*crouch,
+    Math.sin(ph*0.9)*0.24*(0.35+run)*(1-crouch)+Math.sin(t*1.8)*0.05,0);
+  bPose(B["tail.001"],Math.sin(ph*0.9-0.6)*0.18*(0.35+run),Math.sin(ph*0.9-0.6)*0.20*(0.35+run),0);
+  /* 步枪位置（游戏空间）与双手 IK 目标（模型空间：x/z 取反、除缩放） */
+  var shotAge=bot.lastShot?performance.now()/1000-bot.lastShot:9;
+  var kick=shotAge<0.16?Math.sin(shotAge/0.16*Math.PI):0;
+  var armSwing=Math.sin(ph)*0.02*run;
+  var ry=1.04+0.11*aim+Math.sin(ph*2)*0.012*run-0.34*crouch+0.015*kick;
+  var rz=-0.27-0.03*aim+0.05*crouch+0.03*kick;
+  u.rifle.position.set(0.05,ry,rz);
+  u.rifle.rotation.x=-0.10*(1-aim)+0.02*aim-0.42*crouch-0.10*kick;
+  u.rifle.rotation.y=0.04*(1-aim);
+  var inv=1/0.94;
+  function handTarget(gx,gy,gz){return new THREE.Vector3(-gx*inv,gy*inv,-gz*inv);}
+  function worldTarget(gx,wy,gz){return handTarget(gx,wy+0.30*crouch,gz);}
+  var workBob=crouch>0.5?Math.sin(t*7.5)*0.02:0;
+  if(crouch>0.5){
+    /* 下包/拆包：双手向下够包体 */
+    bArmIK(u,"R",worldTarget(0.14,0.52+workBob,-0.34),new THREE.Vector3(-0.7,-1,-0.2));
+    bArmIK(u,"L",worldTarget(-0.14,0.52-workBob,-0.34),new THREE.Vector3(0.7,-1,-0.2));
+  }else{
+    bArmIK(u,"R",handTarget(0.05,ry-0.10,rz+0.10+armSwing),new THREE.Vector3(-0.75,-1,-0.25));
+    bArmIK(u,"L",handTarget(0.05,ry-0.09,rz-0.20-armSwing),new THREE.Vector3(0.75,-1,-0.1));
+  }
+  bPose(B["hand.L"],-0.25,0,0); bPose(B["hand.R"],-0.35,0,0);
+  updateBotMarkers(bot,u,t);
+}
+function poseDeadBlender(u,e,roll){
+  var B=u.B;
+  bPose(B.hips,-0.30*e,0,0.08*e*roll);
+  bPose(B.spine,-0.20*e,0,0);
+  bPose(B.chest,-0.38*e,0,0.10*e*roll);
+  bPose(B.head,-0.45*e,0.25*e*roll,0);
+  bPose(B["upperarm.L"],-0.5*e,0,1.55*e);
+  bPose(B["forearm.L"],-0.55*e,0,0.35*e);
+  bPose(B["upperarm.R"],-0.9*e,0,-1.35*e);
+  bPose(B["forearm.R"],-0.35*e,0,-0.30*e);
+  bPose(B["thigh.L"],0.55*e*roll,0,0.18*e);
+  bPose(B["shin.L"],0.75*e,0,0);
+  bPose(B["thigh.R"],-0.28*e*roll,0,-0.14*e);
+  bPose(B["shin.R"],0.38*e,0,0);
+  bPose(B.tail,0.25*e,0.3*e*roll,0);
+}
 function makeBotMesh(team,variant,name){
+  var blenderMesh=makeBlenderMaidBotMesh(team,name);
+  if(blenderMesh)return blenderMesh;
   var maidGlbMesh=makeMaidGlbBotMesh(team,name);
   if(maidGlbMesh)return maidGlbMesh;
   /* 原创二次元鲸鱼女仆「大肥鱼」：蓝长发 + 女仆装白围裙 + 鲸鱼尾巴 + 鳍耳 + 女仆头饰，
@@ -4906,8 +5182,9 @@ function animateBot(bot,dt,speed,aiming,channeling){
     updateBotMarkers(bot,u,t);
     return;
   }
-  var swing=Math.sin(ph)*0.62*run, swing2=Math.sin(ph+Math.PI)*0.62*run;
   var crouch=bot.crouchSm, aim=bot.aimSm*(1-crouch);
+  if(u.blenderMaid){animateBlenderMaid(bot,u,dt,sp,run,ph,t,crouch,aim);return;}
+  var swing=Math.sin(ph)*0.62*run, swing2=Math.sin(ph+Math.PI)*0.62*run;
   /* 腿：摆动 + 抬腿屈膝；蹲下时双腿折叠 */
   u.legL.hip.rotation.x=swing*(1-crouch)+1.18*crouch;
   u.legR.hip.rotation.x=swing2*(1-crouch)+1.02*crouch;
@@ -5919,10 +6196,11 @@ function updateDeadBot(bot,dt){
   bot.mesh.rotation.order="YXZ";
   bot.mesh.rotation.x=(-Math.PI/2+0.12)*e;
   bot.mesh.rotation.z=0.10*e*(bot.deathRoll||1);
-  var lift=bot.mesh.userData.glb?0.22:0.35;
+  var lift=bot.mesh.userData.glb?0.22:(bot.mesh.userData.blenderMaid?0.30:0.35);
   bot.mesh.position.y=(bot.y||0)+lift*e+Math.sin(e*Math.PI)*0.05;
   var bn=bot.mesh.userData.bones;
-  if(bn){
+  if(bot.mesh.userData.blenderMaid){poseDeadBlender(bot.mesh.userData,e,bot.deathRoll||1);}
+  else if(bn){
     var roll=bot.deathRoll||1;
     if(bn.hips)bn.hips.rotation.x=-0.30*e;
     if(bn.chest)bn.chest.rotation.x=-0.38*e;
