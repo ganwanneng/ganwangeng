@@ -925,7 +925,7 @@
         <div class="cover-mark" aria-hidden="true">五</div>
         <div>
           <div class="cover-logo-name">五位契约</div>
-          <div class="cover-logo-sub">FIVE PACT · v30</div>
+          <div class="cover-logo-sub">FIVE PACT · v31</div>
         </div>
       </div>
       <div class="cover-actions">
@@ -974,7 +974,7 @@
         <div class="panel-row"><span>模式</span><b>爆破 5v5 · A/B/C 三点</b></div>
         <div class="panel-row"><span>胜利</span><b>先赢 5 回合</b></div>
         <div class="panel-row"><span>换边</span><b>第 4 回合后</b></div>
-        <div class="panel-row"><span>版本</span><b>v30 · 人机卡墙修复</b></div>
+        <div class="panel-row"><span>版本</span><b>v31 · 人机自己选点分头打</b></div>
         <button type="button" class="panel-start" id="panelStartBtn">快速加入对局 →</button>
       </aside>
     </main>
@@ -3936,7 +3936,7 @@ function spawnBots(){
     b.mesh.rotation.set(0,b.yaw,0);});
 }
 var S={phase:"menu",scoreAtk:0,scoreDef:0,round:1,time:115,planted:false,plantSite:null,
-  spikePos:null,defuseProgress:0,rush:"A",playerHp:100,playerAlive:true,kills:0,deaths:0,money:800,armor:100,
+  spikePos:null,defuseProgress:0,playerHp:100,playerAlive:true,kills:0,deaths:0,money:800,armor:100,
   playerTeam:"atk",enemySite:"A",halfSwapped:false}; /* playerTeam 每局进游戏随机抽签：atk 攻方 / def 守方；打完第 4 回合不管输赢都换边，halfSwapped 保证只换一次 */
 function enemyTeam(){return S.playerTeam==="atk"?"def":"atk";}
 function teamName(t){return t==="atk"?"攻方":"守方";}
@@ -4406,11 +4406,6 @@ function switchWeapon(i){
 }
 var tracers=[];
 var stickVec=new THREE.Vector2(0,0);
-function lanePath(lane){
-  var site=SITES[lane]||SITES.B;
-  return [new THREE.Vector3(site.x,0,32),new THREE.Vector3(site.x,0,14),
-          new THREE.Vector3(site.x,0,-13),new THREE.Vector3(site.x,0,site.z)];
-}
 function assignAttackerPaths(){
   var counters={atk:0,def:0};
   bots.forEach(function(b){
@@ -4418,27 +4413,65 @@ function assignAttackerPaths(){
     b.repathT=b.slot*0.18; b.escapeT=0; b.escapeCd=0; b.defusing=0; b.planting=0;
   });
 }
-/* 人机自主选点：攻方人机（队友或敌方）每回合自己选一个进攻点全队执行、带包者下包；
-   守方人机自己分配守点（多一人守哪个点随机）。玩家不弹选点界面，自由行动。 */
+/* 人机自主选点（与玩家走位完全无关，目标点永远不取玩家位置）：
+   攻方人机自己选主攻点 + 分推点：带包者带一队主打一个点，其余人机分推另一个点，
+   两组从出生就分头走（4 人分 2+2、5 人分 3+2），可与玩家去的点完全不同；
+   带包者阵亡后由下一名攻方人机带包，在他自己所在的点下包，下包后全队守包。
+   守方人机自己分配守点（4 人分 2/1/1、5 人分 2/2/1，哪个点多一人随机）。
+   出生站位也按各自路线散开：去 A 点的站西侧、去 C 点的站东侧、去 B 点的站中间，
+   开局就分头出发，不围在玩家身边。玩家不弹选点界面，自由行动。 */
+function shuffleArr(a){
+  for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));
+    var tmp=a[i];a[i]=a[j];a[j]=tmp;}
+  return a;
+}
+function placeAtSpawnLane(bot,site,slotInSite){
+  var laneX={A:-6.4,B:0,C:6.4}[site];
+  var off=[0,-1.7,1.7,-3.4,3.4][slotInSite%5];
+  bot.pos.x=laneX+off;
+  bot.pos.z=(bot.team==="atk"?47.6:-47.6)+(bot.team==="atk"?1:-1)*(slotInSite%2)*1.1;
+  bot.pos.y=0; bot.y=0; bot.vy=0;
+  bot.prevX=bot.pos.x; bot.prevZ=bot.pos.z;
+  bot.mesh.position.set(bot.pos.x,0,bot.pos.z);
+  resetBotNav(bot);
+}
 function assignBotPlans(){
-  S.atkSite=SITE_KEYS[Math.floor(Math.random()*3)];
-  S.enemySite=S.atkSite;
-  var order=SITE_KEYS.slice();
-  for(var i=order.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));
-    var tmp=order[i];order[i]=order[j];order[j]=tmp;}
+  var order=shuffleArr(SITE_KEYS.slice());
+  var mainSite=order[0],secondSite=order[1];
+  S.atkSite=mainSite; S.enemySite=mainSite; S.secondSite=secondSite;
+  /* 攻方：带包者（第一个攻方人机）必在主攻组，其余随机分进主攻/分推两组 */
+  var atks=bots.filter(function(b){return b.team==="atk";});
+  var mainCount=atks.length>=5?3:2;
+  var rest=shuffleArr(atks.slice(1));
+  var groups=[[mainSite,"main",[atks[0]].concat(rest.slice(0,mainCount-1))],
+              [secondSite,"second",rest.slice(mainCount-1)]];
+  S.atkPlan={A:0,B:0,C:0};
+  groups.forEach(function(g){
+    g[2].forEach(function(b,i){
+      b.atkSite=g[0]; b.guardSite=null; b.home=null; b.role=g[1]; b.siteSlot=i;
+      b.pushSpeed=(b===atks[0])?5.05:5.1+Math.random()*0.45; /* 速度略有差别，队伍自然拉开不抱团 */
+      S.atkPlan[g[0]]++;
+      placeAtSpawnLane(b,g[0],i);
+    });
+  });
+  /* 守方：三点都有人守，多出的人随机加到某个点 */
   var defs=bots.filter(function(b){return b.team==="def";});
   var counts={A:1,B:1,C:1},extra=defs.length-3,oi=0;
   while(extra>0){counts[order[oi%3]]++;extra--;oi++;}
-  var used={A:0,B:0,C:0},plan=[];
+  var plan=[];
   order.forEach(function(k){for(var n=0;n<counts[k];n++)plan.push(k);});
+  shuffleArr(plan);
+  var used={A:0,B:0,C:0};
   defs.forEach(function(b,i){
     var site=plan[i%plan.length];
     var spots=DEF_GUARD_SPOTS[site];
-    var sp=spots[Math.min(used[site]++,spots.length-1)];
-    b.guardSite=site;
+    var slotInSite=used[site]++;
+    var sp=spots[Math.min(slotInSite,spots.length-1)];
+    b.guardSite=site; b.atkSite=null; b.role="guard"; b.siteSlot=slotInSite;
+    b.pushSpeed=5.1+Math.random()*0.45;
     b.home=new THREE.Vector3(sp[0],0,sp[1]);
+    placeAtSpawnLane(b,site,slotInSite);
   });
-  bots.forEach(function(b){if(b.team==="atk")b.atkSite=S.atkSite;});
 }
 /* 下包统一入口：玩家攻方自己下 / 攻方人机带包下，都走这里 */
 function plantSpike(site,pos,byPlayer){
@@ -4466,7 +4499,6 @@ function startRound(){
     S.playerTeam=enemyTeam();
     var tmpScore=S.scoreAtk; S.scoreAtk=S.scoreDef; S.scoreDef=tmpScore;
   }
-  S.rush=null; S.followSite=null;
   spawnBots();
   assignAttackerPaths();
   assignBotPlans(); /* 人机自己选：攻方人机选进攻点，守方人机分配守点；玩家自由行动 */
@@ -4491,12 +4523,15 @@ function startRound(){
   $("overlay").classList.add("hidden");
   $("spikeTag").style.display="block";
   $("btnPlant").textContent=isAtk?"下包":"拆包";
+  var mateSites=SITE_KEYS.filter(function(k){
+    return bots.some(function(b){return b.team===S.playerTeam&&(isAtk?b.atkSite:b.guardSite)===k;});
+  }).join("/");
   if(isAtk){
-    $("spikeTag").textContent="◆ C4";
-    $("countSub").textContent="第 "+S.round+" 回合 · 🔴 攻方 · 红队";
+    $("spikeTag").textContent="◆ 队友带包主打 "+S.atkSite+" 点";
+    $("countSub").textContent="第 "+S.round+" 回合 · 🔴 攻方 · 队友分头打 "+mateSites+" 点";
   }else{
-    $("spikeTag").textContent="";
-    $("countSub").textContent="第 "+S.round+" 回合 · 🔵 守方 · 蓝队";
+    $("spikeTag").textContent="◆ 队友分守 "+mateSites+" 点";
+    $("countSub").textContent="第 "+S.round+" 回合 · 🔵 守方 · 队友分守 "+mateSites+" 点";
   }
   $("countNum").textContent="5";
   $("countSub").style.color=isAtk?"#ff8b96":"#8fc6ff";
@@ -5279,14 +5314,14 @@ function updateBot(bot,dt){
   }else if(!escaping){
     bot.reaction=0; bot.burst=0;
     if(bot.team==="atk"){
-      /* 攻方人机（队友或敌方都一样）：自己选的进攻点全队执行，带包者下包、其余掩护；
-         下包后守包。玩家自由行动，不跟随玩家走位。 */
+      /* 攻方人机（队友或敌方都一样）：按自己分到的点独立推进（主攻组/分推组），
+         带包者在自己所在的点下包、其余掩护；下包后守包。目标与玩家位置无关。 */
       var atkSiteKey=bot.atkSite||S.atkSite||S.enemySite||"B";
       var sitePos=SITES[atkSiteKey],siteX=sitePos.x,siteZ=sitePos.z;
       if(S.planted&&S.spikePos){
         var guardOff=[[-4.5,3.5],[4.5,3.5],[-4.5,-3.5],[4.5,-3.5],[0,5.5]][bot.slot%5];
         var gt=new THREE.Vector3(S.spikePos.x+guardOff[0],0,S.spikePos.z+guardOff[1]);
-        if(Math.hypot(gt.x-bot.pos.x,gt.z-bot.pos.z)>1.6)moveBotAlong(bot,gt,5.0,dt);
+        if(Math.hypot(gt.x-bot.pos.x,gt.z-bot.pos.z)>1.6)moveBotAlong(bot,gt,bot.pushSpeed||5.0,dt);
         else bot.yaw=lerpAngle(bot.yaw,Math.PI,Math.min(1,dt*4)); /* 面朝来路守包 */
       }else{
         var carrier=carrierBot();
@@ -5299,44 +5334,40 @@ function updateBot(bot,dt){
             if(bot.planting>=4){ bot.planting=0; plantSpike(atkSiteKey,bot.pos,false); }
           }else{
             bot.planting=0;
-            moveBotAlong(bot,plantSpot,5.2,dt);
+            moveBotAlong(bot,plantSpot,bot.pushSpeed||5.2,dt);
           }
         }else{
-          var pushOff=[[-4,4],[4,4],[-4,-2],[4,-2],[0,7]][bot.slot%5];
+          var pushOff=[[-4,4],[4,4],[0,7],[-5,-1],[5,-1]][(bot.siteSlot||0)%5];
           var pt=new THREE.Vector3(siteX+pushOff[0],0,siteZ+pushOff[1]);
-          if(Math.hypot(pt.x-bot.pos.x,pt.z-bot.pos.z)>1.7)moveBotAlong(bot,pt,5.2,dt);
+          if(Math.hypot(pt.x-bot.pos.x,pt.z-bot.pos.z)>1.7)moveBotAlong(bot,pt,bot.pushSpeed||5.2,dt);
           else bot.yaw=lerpAngle(bot.yaw,Math.PI+Math.sin(performance.now()/1600+bot.bob)*0.5,Math.min(1,dt*4));
         }
       }
     }else{
-      /* 守方人机（敌人或队友都一样）：没下包守点；下包后立刻赶往包点，先清守包的人，再拆包 */
+      /* 守方人机（敌人或队友都一样）：没下包守自己分到的点；下包后赶往包点，
+         前两名到场的拆包、其余守在包点外围。只认包点位置，不隔墙追人。 */
       if(S.planted&&S.spikePos){
         var dSpike=Math.hypot(S.spikePos.x-bot.pos.x,S.spikePos.z-bot.pos.z);
-        var threat=null,threatD=10;
-        bots.forEach(function(b){
-          if(b.team==="atk"&&b.alive){
-            var d=Math.hypot(S.spikePos.x-b.pos.x,S.spikePos.z-b.pos.z);
-            if(d<threatD){threatD=d;threat=b.pos;}
-          }
-        });
-        if(S.playerTeam==="atk"&&S.playerAlive){
-          var pd=Math.hypot(S.spikePos.x-player.pos.x,S.spikePos.z-player.pos.z);
-          if(pd<threatD){threatD=pd;threat=player.pos;}
-        }
-        if(dSpike<2.6&&!threat){
+        var defAlive=bots.filter(function(b){return b.team==="def"&&b.alive;});
+        var defRank=defAlive.indexOf(bot);
+        if(defRank>=2){
+          bot.defusing=0;
+          var coverOff=[[-5,4],[5,4],[-5,-4],[5,-4],[0,6.5]][bot.slot%5];
+          var ct=new THREE.Vector3(S.spikePos.x+coverOff[0],0,S.spikePos.z+coverOff[1]);
+          if(Math.hypot(ct.x-bot.pos.x,ct.z-bot.pos.z)>1.6)moveBotAlong(bot,ct,5.9,dt);
+          else bot.yaw=lerpAngle(bot.yaw,Math.PI+Math.sin(performance.now()/1600+bot.bob)*0.5,Math.min(1,dt*4));
+        }else if(dSpike<2.6){
           channeling=true;
           bot.defusing+=dt;
           bot.yaw=Math.atan2(-(S.spikePos.x-bot.pos.x),-(S.spikePos.z-bot.pos.z));
           if(bot.defusing>=7){ endRound(false,"C4被拆除"); return; }
         }else{
           bot.defusing=0;
-          /* 包点附近还有攻方守包：先赶过去清人；清完（10 米内无攻方）才拆包 */
-          var dest=(threat&&dSpike<13)?new THREE.Vector3(threat.x,0,threat.z):S.spikePos;
-          moveBotAlong(bot,dest,5.9,dt); /* 下包后全队回防，全速赶往包点 */
+          moveBotAlong(bot,S.spikePos,5.9,dt); /* 回防全速赶往包点拆包 */
         }
       }else if(bot.home&&Math.hypot(bot.home.x-bot.pos.x,bot.home.z-bot.pos.z)>1.4){
         bot.defusing=0;
-        moveBotAlong(bot,bot.home,5.3,dt); /* 出生后赶去分守的点位 */
+        moveBotAlong(bot,bot.home,bot.pushSpeed||5.3,dt); /* 出生后赶去自己分守的点位 */
       }else{
         bot.defusing=0;
         bot.yaw=lerpAngle(bot.yaw,Math.PI+Math.sin(performance.now()/1800+bot.bob)*0.45,Math.min(1,dt*3));
@@ -6332,7 +6363,8 @@ S.phase="menu";
 buildNav(); /* 预建导航网格，避免开局第一帧寻路卡顿 */
 spawnBots();
 /* 调试/自测钩子：控制台可查人机寻路与卡住状态 */
-window.__wuwei={version:"v30",S:S,getBots:function(){return bots;},
+window.__wuwei={version:"v31",S:S,getBots:function(){return bots;},player:player,
+  startRound:startRound,assignBotPlans:assignBotPlans,
   findPath:findPath,updateBot:updateBot,resetBotNav:resetBotNav,
   colliders:colliders,nav:function(){return{blocked:navBlocked,height:navHeight};}};
 updateHUD();
