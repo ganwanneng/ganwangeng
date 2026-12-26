@@ -459,12 +459,64 @@
   @media (max-width:1100px){.buy-grid{grid-template-columns:repeat(3,1fr)}}
   @media (max-width:640px){.buy-grid{grid-template-columns:1fr 1fr;gap:9px}.buy-card .bc-name{font-size:14.5px}
     .buy-card .bc-model{height:72px}}
-  /* ===== 狙击开镜遮罩 ===== */
+  /* ===== 狙击开镜（无畏契约式）：镜内圆形放大画面由双通道渲染合成，
+     镜外保留正常视野、只半透明压暗，绝不全黑；黑圈是镜筒边缘 ===== */
   #scopeOverlay{position:fixed;inset:0;z-index:7;pointer-events:none;display:none;
-    background:radial-gradient(circle at 50% 50%,transparent 30vmin,rgba(0,0,0,.62) 31.5vmin,#000 34vmin)}
-  #scopeOverlay::before,#scopeOverlay::after{content:"";position:absolute;background:rgba(10,14,10,.85)}
-  #scopeOverlay::before{left:50%;top:calc(50% - 31vmin);width:1.5px;height:62vmin;transform:translateX(-50%)}
-  #scopeOverlay::after{top:50%;left:calc(50% - 31vmin);height:1.5px;width:62vmin;transform:translateY(-50%)}
+    background:
+      radial-gradient(circle at 50% 50%,rgba(10,14,10,.92) 0 1.7px,transparent 2.4px),
+      radial-gradient(circle at 50% 50%,transparent 32.8vmin,rgba(8,12,10,.9) 33.1vmin,
+        rgba(8,12,10,.9) 33.8vmin,rgba(8,12,10,.30) 34.8vmin,rgba(8,12,10,.42) 100%)}
+  #scopeOverlay::before,#scopeOverlay::after{content:"";position:absolute}
+  #scopeOverlay::before{left:50%;top:calc(50% - 33vmin);width:1.5px;height:66vmin;transform:translateX(-50%);
+    background:linear-gradient(180deg,rgba(10,14,10,.88) 0 45.5%,transparent 45.5% 54.5%,rgba(10,14,10,.88) 54.5% 100%)}
+  #scopeOverlay::after{top:50%;left:calc(50% - 33vmin);height:1.5px;width:66vmin;transform:translateY(-50%);
+    background:linear-gradient(90deg,rgba(10,14,10,.88) 0 45.5%,transparent 45.5% 54.5%,rgba(10,14,10,.88) 54.5% 100%)}
+  /* ===== 击杀反馈徽章（仅玩家击杀时弹，屏幕下方中央，不挡准心） ===== */
+  #killBadge{position:fixed;left:50%;bottom:15%;transform:translateX(-50%);z-index:9;
+    pointer-events:none;text-align:center;opacity:0;visibility:hidden}
+  #killBadge.show{visibility:visible;animation:kbPop .38s cubic-bezier(.2,1.6,.4,1) both}
+  #killBadge.hide{visibility:visible;animation:kbFade .45s ease both}
+  @keyframes kbPop{0%{opacity:0;transform:translateX(-50%) translateY(16px) scale(.55)}
+    60%{opacity:1;transform:translateX(-50%) translateY(-3px) scale(1.1)}
+    100%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
+  @keyframes kbFade{from{opacity:1;transform:translateX(-50%) translateY(0)}
+    to{opacity:0;transform:translateX(-50%) translateY(10px)}}
+  .kb-diamond{position:relative;width:56px;height:56px;margin:0 auto;
+    background:linear-gradient(160deg,rgba(30,24,10,.94),rgba(12,10,6,.94));
+    border:2.5px solid #e8b34b;transform:rotate(45deg);
+    box-shadow:0 0 18px rgba(232,179,75,.55),inset 0 0 12px rgba(232,179,75,.35)}
+  .kb-diamond svg{position:absolute;left:50%;top:50%;width:34px;height:34px;
+    transform:translate(-50%,-50%) rotate(-45deg)}
+  .kb-count{position:absolute;right:-13px;bottom:-13px;width:23px;height:23px;
+    background:#e8b34b;color:#241a0c;font-weight:900;font-size:15px;line-height:23px;
+    transform:rotate(-45deg);box-shadow:0 2px 8px rgba(0,0,0,.55)}
+  .kb-pips{margin-top:15px;display:flex;gap:6px;justify-content:center}
+  .kb-pips i{width:9px;height:9px;transform:rotate(45deg);background:rgba(245,238,221,.22);
+    border:1px solid rgba(232,179,75,.5)}
+  .kb-pips i.on{background:#ffd166;box-shadow:0 0 8px rgba(255,209,102,.9)}
+  .kb-title{margin-top:7px;display:inline-flex;align-items:center;gap:8px;
+    background:rgba(10,12,16,.88);border-bottom:2.5px solid #e8b34b;padding:3px 16px 5px;
+    font-size:21px;font-weight:900;letter-spacing:.14em;color:#fff;text-shadow:0 2px 6px #000}
+  .kb-head{background:#e8b34b;color:#241a0c;font-size:13px;font-weight:900;
+    letter-spacing:.1em;padding:2px 8px;display:none}
+  .kb-sub{margin-top:5px;font-size:14.5px;font-weight:700;color:#ffe9bd;
+    text-shadow:0 1px 5px #000,0 0 12px rgba(0,0,0,.8);letter-spacing:.05em}
+  body.touch #killBadge{bottom:19%}
+  body.touch .kb-diamond{width:44px;height:44px}
+  body.touch .kb-diamond svg{width:27px;height:27px}
+  body.touch .kb-count{width:19px;height:19px;font-size:12.5px;line-height:19px;right:-11px;bottom:-11px}
+  body.touch .kb-pips{margin-top:12px}
+  body.touch .kb-title{font-size:16.5px;padding:2px 12px 4px}
+  body.touch .kb-sub{font-size:12.5px}
+  body.force-landscape #killBadge{bottom:14%}
+  body.force-landscape .kb-diamond{width:40px;height:40px}
+  body.force-landscape .kb-diamond svg{width:24px;height:24px}
+  body.force-landscape .kb-pips{margin-top:11px}
+  body.force-landscape .kb-title{font-size:15px}
+  body.force-landscape .kb-sub{font-size:12px}
+  /* 丢包按钮：只有玩家带着 C4 时才出现（JS 控制显隐） */
+  #btnDrop{right:100px;bottom:calc(312px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:56px;height:56px;font-size:13px;display:none;background:rgba(232,179,75,.55);color:#241a0c;border-color:#ffe9bd}
   #btnBuy{left:14px;top:246px;width:52px;height:52px;font-size:14px;background:rgba(232,179,75,.5);color:#241a0c}
   #btnScope{right:34px;bottom:calc(288px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:60px;height:60px;font-size:13px;display:none}
 
@@ -692,6 +744,7 @@
   body.force-landscape #btnPlant{right:18px;bottom:94px;width:56px;height:56px;font-size:12.5px}
   body.force-landscape #btnCrouch{right:98px;bottom:130px;width:48px;height:48px;font-size:12px}
   body.force-landscape #btnScope{right:18px;bottom:158px;width:52px;height:52px;font-size:12.5px}
+  body.force-landscape #btnDrop{right:84px;bottom:182px;width:52px;height:52px;font-size:12.5px}
   body.force-landscape #hint{bottom:82px;font-size:11.5px;padding:5px 10px;white-space:nowrap;
     max-width:min(520px,62%);overflow:hidden;text-overflow:ellipsis}
   body.force-landscape #spectateBar{bottom:82px;max-width:62%;font-size:12px;padding:6px 12px}
@@ -827,6 +880,15 @@
 <div class="hud" id="hitmarker"></div>
 <div id="crosshair"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><g stroke="#000" stroke-width="4.5"><path d="M17 1v9M17 24v9M1 17h9M24 17h9"/></g><g stroke="#7cfc00" stroke-width="2.2"><path d="M17 1v9M17 24v9M1 17h9M24 17h9"/></g></svg></div>
 <div id="scopeOverlay" aria-hidden="true"></div>
+<div id="killBadge" aria-live="polite">
+  <div class="kb-diamond">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#f5eedd" d="M24 4c9 0 16 7 16 16 0 6-3 10-7 12v6c0 2-1 3-3 3h-2v-5h-3v5h-2v-5h-3v5h-2c-2 0-3-1-3-3v-6c-4-2-7-6-7-12C8 11 15 4 24 4z"/><circle cx="17" cy="21" r="4.4" fill="#14100a"/><circle cx="31" cy="21" r="4.4" fill="#14100a"/><path fill="#14100a" d="M24 26l3 6h-6z"/></svg>
+    <span class="kb-count" id="kbCount">1</span>
+  </div>
+  <div class="kb-pips" id="kbPips"><i></i><i></i><i></i><i></i><i></i></div>
+  <div><span class="kb-title"><span id="kbTitle">击杀</span><span class="kb-head" id="kbHead">爆头</span></span></div>
+  <div class="kb-sub" id="kbSub"></div>
+</div>
 <div id="lockHint">点击锁定鼠标</div>
 <div class="hud" id="banner"><h1 id="bannerTitle"></h1><p id="bannerSub"></p></div>
 <div class="hud" id="countdown"><div id="countNum">5</div><div id="countSub"></div></div>
@@ -857,6 +919,7 @@
   <button class="tbtn" id="btnPause" aria-label="打开菜单">⚙</button>
   <button class="tbtn" id="btnBuy" aria-label="购买武器">买枪</button>
   <button class="tbtn" id="btnScope" aria-label="狙击开镜，点按切换" aria-pressed="false">开镜</button>
+  <button class="tbtn" id="btnDrop" aria-label="丢弃 C4">丢包</button>
   <button class="tbtn" id="btnCrouch" aria-label="蹲下，点按切换" aria-pressed="false">蹲下</button>
 </div>
 <!-- 手机打开网页就是横屏（容器旋转），不再弹「横过来玩」提示挡画面 -->
@@ -925,7 +988,7 @@
         <div class="cover-mark" aria-hidden="true">五</div>
         <div>
           <div class="cover-logo-name">五位契约</div>
-          <div class="cover-logo-sub">FIVE PACT · v31</div>
+          <div class="cover-logo-sub">FIVE PACT · v32</div>
         </div>
       </div>
       <div class="cover-actions">
@@ -958,9 +1021,9 @@
           </button>
         </nav>
         <div id="coverHelp" class="hidden">
-          <b>电脑：</b>WASD 移动 · 鼠标转视角 · 左键开火 · 右键开镜 · R 换弹 · 1/2/3 切枪 · B 买枪 · 按住 F 下包/拆包 · 空格跳 · Ctrl 蹲 · Shift 慢走 · Tab 记分板 · Esc 菜单<br>
-          <b>手机：</b>左摇杆移动 · 右半屏拖动转视角 · 开火/跳/蹲/下包/买枪/开镜按钮 · 点武器槽切枪<br>
-          <b>规则：</b>攻方下包、守方拆包；下包后 28 秒引爆；先赢 5 回合，第 4 回合后换边。死亡后左键（手机点屏幕）切换观战队友。<br>
+          <b>电脑：</b>WASD 移动 · 鼠标转视角 · 左键开火 · 右键开镜 · R 换弹 · 1/2/3 切枪 · B 买枪 · 按住 F 下包/拆包 · G 丢包 · 空格跳 · Ctrl 蹲 · Shift 慢走 · Tab 记分板 · Esc 菜单<br>
+          <b>手机：</b>左摇杆移动 · 右半屏拖动转视角 · 开火/跳/蹲/下包/丢包/买枪/开镜按钮 · 点武器槽切枪<br>
+          <b>规则：</b>每回合只有一个 C4，开局放在攻方出生地，攻方走近捡起、带包者才能下包，带包可丢弃、阵亡掉落；守方拆包，下包后 28 秒引爆；先赢 5 回合，第 4 回合后换边。死亡后左键（手机点屏幕）切换观战队友。<br>
           <b>模型：</b>人物与枪械 "Jungle Scout" / "Paratrooper" / "Assault Rifle" 等 by vinish.dev（https://vinish.dev/free-3d-models/），CC BY 4.0（经贴图压缩与面数简化）。
         </div>
       </section>
@@ -974,7 +1037,7 @@
         <div class="panel-row"><span>模式</span><b>爆破 5v5 · A/B/C 三点</b></div>
         <div class="panel-row"><span>胜利</span><b>先赢 5 回合</b></div>
         <div class="panel-row"><span>换边</span><b>第 4 回合后</b></div>
-        <div class="panel-row"><span>版本</span><b>v31 · 人机自己选点分头打</b></div>
+        <div class="panel-row"><span>版本</span><b>v32 · 开镜周边可见 · C4 单包 · 击杀徽章</b></div>
         <button type="button" class="panel-start" id="panelStartBtn">快速加入对局 →</button>
       </aside>
     </main>
@@ -2601,6 +2664,37 @@ var spikeCore=new THREE.Mesh(new THREE.SphereGeometry(0.17,16,12),
   new THREE.MeshStandardMaterial({color:0xff4655,emissive:0xff2233,emissiveIntensity:2}));
 spikeCore.position.y=0.52; spikeCore.scale.set(0.65,0.65,0.65); spike.add(spikeCore);
 var spikeLight=new THREE.PointLight(0xff4655,0,12); spikeLight.position.y=0.8; spike.add(spikeLight);
+/* C4 在地上时：地面黄色光圈 + 悬浮「💣 C4」标记（隔墙可见，方便全队找包） */
+var bombRing=new THREE.Mesh(new THREE.RingGeometry(0.58,0.86,40),
+  new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,opacity:0.95,side:THREE.DoubleSide,depthWrite:false}));
+bombRing.rotation.x=-Math.PI/2; bombRing.position.y=0.07; bombRing.renderOrder=4; spike.add(bombRing);
+var bombMarkerTex=canvasTex(256,128,function(g){
+  g.clearRect(0,0,256,128);
+  g.beginPath();
+  var x=8,y=18,w=240,h=92,r=26;
+  g.moveTo(x+r,y); g.lineTo(x+w-r,y); g.arcTo(x+w,y,x+w,y+r,r);
+  g.lineTo(x+w,y+h-r); g.arcTo(x+w,y+h,x+w-r,y+h,r);
+  g.lineTo(x+r,y+h); g.arcTo(x,y+h,x,y+h-r,r);
+  g.lineTo(x,y+r); g.arcTo(x,y,x+r,y,r); g.closePath();
+  g.fillStyle="rgba(90,58,0,0.92)"; g.fill();
+  g.lineWidth=7; g.strokeStyle="#ffd166"; g.stroke();
+  g.fillStyle="#ffe9bd"; g.font="900 52px 'PingFang SC','Microsoft YaHei',sans-serif";
+  g.textAlign="center"; g.textBaseline="middle"; g.fillText("💣 C4",128,66);
+});
+var bombMarker=new THREE.Sprite(new THREE.SpriteMaterial({map:bombMarkerTex,transparent:true,depthTest:false,depthWrite:false}));
+bombMarker.scale.set(1.15,0.58,1); bombMarker.position.y=1.45; bombMarker.renderOrder=20; spike.add(bombMarker);
+/* 带包者头顶 💣 标记（跟随带包人机，玩家带包时改走 HUD 提示） */
+var carrierMarkerTex=canvasTex(128,128,function(g){
+  g.clearRect(0,0,128,128);
+  g.beginPath(); g.arc(64,58,46,0,7);
+  g.fillStyle="rgba(90,58,0,0.92)"; g.fill();
+  g.lineWidth=7; g.strokeStyle="#ffd166"; g.stroke();
+  g.beginPath(); g.moveTo(48,100); g.lineTo(80,100); g.lineTo(64,124); g.closePath();
+  g.fillStyle="#ffd166"; g.fill();
+  g.font="58px sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText("💣",64,62);
+});
+var carrierMarker=new THREE.Sprite(new THREE.SpriteMaterial({map:carrierMarkerTex,transparent:true,depthTest:false,depthWrite:false}));
+carrierMarker.scale.set(0.72,0.72,1); carrierMarker.renderOrder=20; carrierMarker.visible=false; scene.add(carrierMarker);
 spike.visible=false; scene.add(spike);
 function collide(pos,r,feetY){
   feetY=feetY||0;
@@ -3941,6 +4035,11 @@ var S={phase:"menu",scoreAtk:0,scoreDef:0,round:1,time:115,planted:false,plantSi
 function enemyTeam(){return S.playerTeam==="atk"?"def":"atk";}
 function teamName(t){return t==="atk"?"攻方":"守方";}
 var player={pos:new THREE.Vector3(0,0,50),yaw:0,pitch:0,vy:0,y:0,grounded:true,groundY:0};
+/* 单包制：每回合只有一个 C4。state: ground 在地上 / carried 被带走 / planted 已安放；
+   carrier: null / "player" / 带包人机对象。只有带包者能下包，可丢弃，阵亡掉落原地。 */
+var bomb={state:"ground",pos:new THREE.Vector3(0,0,50.6),carrier:null,noPickupBy:null,noPickupT:0};
+var playerRoundKills=0,killBadgeTimer=null; /* 本回合玩家击杀数（连杀/ACE 计数），每回合清零 */
+var zoomFov=74; /* 狙击开镜的镜内 FOV（镜外保持 74 正常视野，双通道合成） */
 /* 死亡观战：spectateTarget=当前镜头跟随的队友人机，左键按 bot1→bot4 顺序轮换到下一个存活队友 */
 var spectateTarget=null,spectateBarHtml="",lastSpectateTap=0;
 var keys={},firing=false,plantHeld=false;
@@ -4363,10 +4462,10 @@ function weaponPreviewURL(def){
 var curWeapon=0, switchT=0, swingT=0, swingDur=0.34, triggerPressed=false, playerMoving=false, bobPhase=0;
 /* ===== 键位：主流 FPS 默认，可在 Esc 设置里改键并保存 ===== */
 var DEFAULT_BINDS={forward:"KeyW",back:"KeyS",left:"KeyA",right:"KeyD",jump:"Space",
-  crouch:"ControlLeft",walk:"ShiftLeft",reload:"KeyR",plant:"KeyF",buy:"KeyB",
+  crouch:"ControlLeft",walk:"ShiftLeft",reload:"KeyR",plant:"KeyF",buy:"KeyB",drop:"KeyG",
   weapon1:"Digit1",weapon2:"Digit2",weapon3:"Digit3",scoreboard:"Tab"};
 var ACTION_LABELS={forward:"向前移动",back:"向后移动",left:"向左移动",right:"向右移动",
-  jump:"跳跃",crouch:"蹲下",walk:"慢走 / 静步",reload:"换弹",plant:"下包 / 拆包（按住）",buy:"购买菜单",
+  jump:"跳跃",crouch:"蹲下",walk:"慢走 / 静步",reload:"换弹",plant:"下包 / 拆包（按住）",buy:"购买菜单",drop:"丢弃 C4",
   weapon1:"主武器步枪",weapon2:"副武器手枪",weapon3:"刀",scoreboard:"记分板（按住）"};
 var binds={}, listeningAction=null, savedQuality=bootQuality;
 (function loadSettings(){
@@ -4414,9 +4513,9 @@ function assignAttackerPaths(){
   });
 }
 /* 人机自主选点（与玩家走位完全无关，目标点永远不取玩家位置）：
-   攻方人机自己选主攻点 + 分推点：带包者带一队主打一个点，其余人机分推另一个点，
-   两组从出生就分头走（4 人分 2+2、5 人分 3+2），可与玩家去的点完全不同；
-   带包者阵亡后由下一名攻方人机带包，在他自己所在的点下包，下包后全队守包。
+   攻方人机自己选主攻点 + 分推点：两组从出生就分头走（4 人分 2+2、5 人分 3+2），
+   可与玩家去的点完全不同。单包制：C4 在出生地，离包最近的攻方人机去捡，
+   谁捡到谁在自己分到的点下包；带包者阵亡包掉原地，下一名最近的人机去捡，下包后全队守包。
    守方人机自己分配守点（4 人分 2/1/1、5 人分 2/2/1，哪个点多一人随机）。
    出生站位也按各自路线散开：去 A 点的站西侧、去 C 点的站东侧、去 B 点的站中间，
    开局就分头出发，不围在玩家身边。玩家不弹选点界面，自由行动。 */
@@ -4439,7 +4538,7 @@ function assignBotPlans(){
   var order=shuffleArr(SITE_KEYS.slice());
   var mainSite=order[0],secondSite=order[1];
   S.atkSite=mainSite; S.enemySite=mainSite; S.secondSite=secondSite;
-  /* 攻方：带包者（第一个攻方人机）必在主攻组，其余随机分进主攻/分推两组 */
+  /* 攻方：第一个攻方人机必在主攻组，其余随机分进主攻/分推两组（谁带包由拾取决定） */
   var atks=bots.filter(function(b){return b.team==="atk";});
   var mainCount=atks.length>=5?3:2;
   var rest=shuffleArr(atks.slice(1));
@@ -4473,17 +4572,120 @@ function assignBotPlans(){
     placeAtSpawnLane(b,site,slotInSite);
   });
 }
-/* 下包统一入口：玩家攻方自己下 / 攻方人机带包下，都走这里 */
+/* ===== 单包制 C4：开局在攻方出生地地面，攻方走近捡起，带包者才能下包；
+   带包者可丢弃（G / 手机丢包按钮），阵亡掉落原地，他人走近再捡 ===== */
+function bombCarrierName(){
+  if(bomb.carrier==="player")return PLAYER_NAME;
+  if(bomb.carrier)return bomb.carrier.name;
+  return "";
+}
+function refreshBombTag(){
+  var tag=$("spikeTag"),txt,color="#ffd166";
+  if(S.planted){ txt="💣 "+(S.plantSite||"")+" 点已下包"; color="#ff8b96"; }
+  else if(bomb.carrier==="player"){
+    txt=document.body.classList.contains("touch")?"💣 你带着 C4 · 到点按住「下包」":"💣 你带着 C4 · 到点按住 "+keyLabel(binds.plant)+" 下包 · "+keyLabel(binds.drop)+" 丢包";
+  }else if(bomb.carrier){
+    txt="💣 C4 在 "+bomb.carrier.name+" 身上"+(bomb.carrier.atkSite?" · 主打 "+bomb.carrier.atkSite+" 点":"");
+    color=bomb.carrier.team===S.playerTeam?"#ffd166":"#ff8b96";
+  }else if(S.playerTeam==="atk"){
+    txt="💣 C4 在地上 · 走近捡起";
+  }else{
+    txt="💣 C4 在地上 · 守住它";
+    color="#8fc6ff";
+  }
+  if(tag.textContent!==txt)tag.textContent=txt;
+  tag.style.color=color;
+  var bd=$("btnDrop");
+  if(bd)bd.style.display=(bomb.carrier==="player"&&S.playerAlive&&!S.planted)?"block":"none";
+  $("btnPlant").textContent=S.playerTeam!=="atk"?"拆包":(bomb.carrier==="player"||S.planted?"下包":"没包");
+}
+function syncBombMesh(){
+  if(bomb.state==="ground"){
+    spike.position.set(bomb.pos.x,bomb.pos.y||0,bomb.pos.z);
+    spike.visible=true; bombMarker.visible=true; bombRing.visible=true;
+  }else if(bomb.state==="planted"){
+    spike.visible=true; bombMarker.visible=false; bombRing.visible=false;
+  }else{
+    spike.visible=false; spikeLight.intensity=0;
+  }
+  carrierMarker.visible=!!(bomb.state==="carried"&&bomb.carrier&&bomb.carrier!=="player"&&bomb.carrier.alive);
+}
+function resetBomb(){
+  bomb.state="ground"; bomb.carrier=null; bomb.noPickupBy=null; bomb.noPickupT=0;
+  bomb.pos.set(ATK_HOME.x,0,ATK_HOME.z+0.6); /* 攻方出生地地面，玩家正前方 */
+  syncBombMesh(); refreshBombTag();
+}
+function pickupBomb(who){
+  if(bomb.state!=="ground")return;
+  bomb.state="carried"; bomb.carrier=who; bomb.noPickupBy=null; bomb.noPickupT=0;
+  syncBombMesh(); refreshBombTag();
+  if(who==="player"){
+    killFeed("💣 你捡起了 C4","#ffd166");
+    beep(880,0.09,"square",0.07); setTimeout(function(){beep(1320,0.1,"square",0.06);},90);
+  }else{
+    killFeed("💣 "+who.name+" 捡起了 C4",who.team===S.playerTeam?"#ffd166":"#ff8b96");
+    if(who.team===S.playerTeam)beep(760,0.07,"square",0.045);
+  }
+}
+function dropBombAt(x,z,feetY,byWho){
+  if(bomb.state!=="carried")return;
+  var p={x:x,z:z};
+  collide(p,0.45,feetY||0); /* 别把包丢进墙里 */
+  bomb.state="ground"; bomb.carrier=null;
+  bomb.pos.set(p.x,groundHeightAt(p,feetY||0),p.z);
+  bomb.noPickupBy=byWho||null; bomb.noPickupT=byWho?2.5:0; /* 丢包者短时间不能立刻捡回 */
+  syncBombMesh(); refreshBombTag();
+  killFeed("💣 C4 掉在地上了","#ffd166");
+}
+function dropBombByPlayer(){
+  if(bomb.carrier!=="player"||!S.playerAlive||S.planted)return;
+  if(S.phase!=="playing"&&S.phase!=="countdown")return;
+  var fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);
+  dropBombAt(player.pos.x+fx*1.3,player.pos.z+fz*1.3,player.y,"player");
+  plantProgress=0; plantingNow=false;
+  beep(520,0.08,"square",0.06,-120);
+}
+/* 包在地上时：离包最近的存活攻方人机负责去捡（其余人机照常分头推进） */
+function bombFetcher(){
+  if(bomb.state!=="ground")return null;
+  var best=null,bd=1e9;
+  bots.forEach(function(b){
+    if(b.team!=="atk"||!b.alive)return;
+    var d=Math.hypot(b.pos.x-bomb.pos.x,b.pos.z-bomb.pos.z);
+    if(d<bd){bd=d;best=b;}
+  });
+  return best;
+}
+/* 每帧拾取判定：攻方玩家/人机走近地上的 C4 自动捡起（最近者得） */
+function updateBombPickup(dt){
+  if(bomb.noPickupT>0){
+    bomb.noPickupT-=dt;
+    if(bomb.noPickupT<=0)bomb.noPickupBy=null;
+  }
+  if(bomb.state!=="ground"||S.planted||S.phase!=="playing")return;
+  var best=null,bd=1.7;
+  if(S.playerTeam==="atk"&&S.playerAlive&&bomb.noPickupBy!=="player"){
+    var pd=Math.hypot(player.pos.x-bomb.pos.x,player.pos.z-bomb.pos.z);
+    if(pd<bd&&Math.abs((player.y||0)-(bomb.pos.y||0))<2.2){bd=pd;best="player";}
+  }
+  bots.forEach(function(b){
+    if(b.team!=="atk"||!b.alive||bomb.noPickupBy===b)return;
+    var d=Math.hypot(b.pos.x-bomb.pos.x,b.pos.z-bomb.pos.z);
+    if(d<bd&&Math.abs((b.y||0)-(bomb.pos.y||0))<2.2){bd=d;best=b;}
+  });
+  if(best)pickupBomb(best);
+}
+/* 下包统一入口：带包的玩家 / 带包的攻方人机，都走这里 */
 function plantSpike(site,pos,byPlayer){
   S.planted=true; S.plantSite=site; S.time=28; S.defuseProgress=0;
   S.spikePos=new THREE.Vector3(pos.x,0,pos.z);
-  spike.position.set(pos.x,0,pos.z); spike.visible=true;
+  bomb.state="planted"; bomb.carrier=null; bomb.pos.copy(S.spikePos);
+  spike.position.set(pos.x,0,pos.z);
+  syncBombMesh(); refreshBombTag();
   bots.forEach(function(b){resetBotNav(b);b.defusing=0;});
   if(S.playerTeam==="atk"){
-    $("spikeTag").textContent="💣 "+site+" 点已下包";
     showBanner("💣 C4已安放",site+" 点 · 28 秒",2200);
   }else{
-    $("spikeTag").textContent="💣 "+site+" 点已下包";
     showBanner("💣 攻方已下包",site+" 点 · 28 秒",2600);
   }
   beep(520,0.15,"square",0.09); setTimeout(function(){beep(780,0.2,"square",0.09);},160);
@@ -4512,30 +4714,28 @@ function startRound(){
   if(buyOpen)closeBuy(true);
   WEAPONS[0].ammo=WEAPONS[0].mag; WEAPONS[0].reserve=WEAPONS[0].reserveMax; /* 回合间保留已购武器，弹药补满 */
   WEAPONS[1].ammo=WEAPONS[1].mag; WEAPONS[1].reserve=WEAPONS[1].reserveMax;
-  scopeHeld=false; scopeTouch=false; scoped=false; crouchTouch=false;
+  scopeHeld=false; scopeTouch=false; scoped=false; crouchTouch=false; zoomFov=74;
   applyWeaponLook();
   curWeapon=0; switchT=0; swingT=0; triggerPressed=false;
   S.time=115; S.planted=false; /* 地图扩大：回合 115 秒 */ S.plantSite=null; S.spikePos=null; S.defuseProgress=0;
   plantProgress=0; defuseProgress=0; reloadT=0; firing=false; plantHeld=false;
   crouch=0; plantingNow=false; crouchTouch=false; syncTouchToggles();
-  spike.visible=false;
   S.phase="countdown"; S.countdown=5; S.lastCount=6;
+  playerRoundKills=0; /* 连杀计数每回合清零 */
+  $("killBadge").classList.remove("show","hide");
   $("overlay").classList.add("hidden");
   $("spikeTag").style.display="block";
-  $("btnPlant").textContent=isAtk?"下包":"拆包";
+  resetBomb(); /* 单包制：C4 放回攻方出生地地面，等攻方来捡 */
   var mateSites=SITE_KEYS.filter(function(k){
     return bots.some(function(b){return b.team===S.playerTeam&&(isAtk?b.atkSite:b.guardSite)===k;});
   }).join("/");
   if(isAtk){
-    $("spikeTag").textContent="◆ 队友带包主打 "+S.atkSite+" 点";
-    $("countSub").textContent="第 "+S.round+" 回合 · 🔴 攻方 · 队友分头打 "+mateSites+" 点";
+    $("countSub").textContent="第 "+S.round+" 回合 · 🔴 攻方 · 队友分头打 "+mateSites+" 点 · C4 在出生地，走近捡起";
   }else{
-    $("spikeTag").textContent="◆ 队友分守 "+mateSites+" 点";
     $("countSub").textContent="第 "+S.round+" 回合 · 🔵 守方 · 队友分守 "+mateSites+" 点";
   }
   $("countNum").textContent="5";
   $("countSub").style.color=isAtk?"#ff8b96":"#8fc6ff";
-  $("spikeTag").style.color=isAtk?"#ff8b96":"#8fc6ff";
   $("countdown").style.display="block";
   updateHUD();
   if(swappedNow){ /* 换边大字提示：抬到倒计时大数字上方不重叠，先赢 5 回合不变 */
@@ -4628,7 +4828,7 @@ function updateHUD(){
   $("wlabel1").textContent=WEAPONS[1].short;
   $("wlabel2").textContent=WEAPONS[2].short;
   $("btnFire").textContent=w.cat==="近战"||w.cat==="近战刀"?"挥砍":"开火";
-  $("btnPlant").textContent=S.playerTeam==="atk"?"下包":"拆包";
+  refreshBombTag(); /* 下包/没包/拆包按钮与 C4 状态提示随带包情况走 */
   var tst=TEAM_STYLE[S.playerTeam];
   teamBandMats.forEach(function(m){m.color.setHex(tst.main);});
   refreshAvatars();
@@ -4672,6 +4872,7 @@ function damageBot(bot,dmg,attackerName,attackerTeam,isPlayer,part){
   bot.hp-=dmg; /* 人机没有护甲：按武器部位伤害全额结算 */
   if(bot.hp<=0){
     bot.alive=false; bot.hp=0; bot.deaths++; bot.planting=0; bot.defusing=0;
+    if(bomb.carrier===bot)dropBombAt(bot.pos.x,bot.pos.z,bot.y||0,null); /* 带包者阵亡：C4 掉落原地 */
     bot.deathT=0; bot.deathRoll=Math.random()<0.5?-1:1;
     bot.mesh.scale.y=1;
     bots.forEach(function(x){if(x.name===attackerName)x.kills++;});
@@ -4684,7 +4885,8 @@ function damageBot(bot,dmg,attackerName,attackerTeam,isPlayer,part){
     bu.plate.visible=false; bu.marker.visible=false; bu.ring.visible=false; bu.disc.visible=false;
     killFeed(attackerName+(part==="head"?" 💥爆头":"")+" 击杀 "+bot.name,attackerTeam==="atk"?"#ff8b96":"#8fc6ff");
     updateHUD();
-    if(isPlayer){S.kills++; S.money+=300; updateHUD(); hitmark(true); beep(part==="head"?1240:980,0.12,"square",0.07);}
+    if(isPlayer){S.kills++; S.money+=300; updateHUD(); hitmark(true);
+      showKillBadge(bot.name,part==="head",WEAPONS[curWeapon].short);}
     checkElimination();
     ensureSpectateTarget(); /* 被观战的队友阵亡：镜头自动顺延到下一名存活队友 */
   }else if(isPlayer){ hitmark(part==="head"); beep(part==="head"?1040:720,0.05,"square",0.04); }
@@ -4698,6 +4900,7 @@ function damagePlayer(dmg,attackerName,part){
   beep(part==="head"?220:140,0.1,"sawtooth",0.07,-60);
   if(S.playerHp<=0){
     S.playerHp=0; S.playerAlive=false;
+    if(bomb.carrier==="player")dropBombAt(player.pos.x,player.pos.z,player.y||0,null); /* 带包阵亡：C4 掉落原地 */
     firing=false; triggerPressed=false; scopeHeld=false; scopeTouch=false; crouchTouch=false; syncTouchToggles(); /* 死亡停火退镜，左键改作切换观战队友 */
     killFeed(attackerName+(part==="head"?" 💥爆头":"")+" 击杀 "+PLAYER_NAME,"#ff8b96");
     resetLoadout(true); /* 死亡掉枪：下一回合回默认步枪+手枪，刀不掉 */
@@ -4771,6 +4974,32 @@ function checkElimination(){
   if(teamAlive("def")===0){ endRound(true,S.planted?"守方团灭，C4引爆":"守方团灭"); return; }
   if(teamAlive("atk")===0&&!S.planted){ endRound(false,"攻方团灭"); }
   /* 已下包且攻方团灭：守方仍要把包拆掉才赢（和 FPS 一致） */
+}
+/* 击杀反馈徽章：仅玩家击杀时弹（人机击杀不弹），连杀计数+爆头标注+已击败信息，
+   动画弹出、音调随连杀升高，2.6 秒后淡出；连杀时刷新计时 */
+function showKillBadge(victimName,headshot,weaponName){
+  playerRoundKills++;
+  var n=playerRoundKills;
+  var titles=["击杀","双杀","三杀","四杀","五杀 · ACE"];
+  $("kbCount").textContent=n;
+  $("kbTitle").textContent=titles[Math.min(n,5)-1];
+  $("kbHead").style.display=headshot?"inline-block":"none";
+  $("kbSub").textContent="已击败 "+victimName+" · "+weaponName;
+  var pips=$("kbPips").children;
+  for(var i=0;i<pips.length;i++)pips[i].className=i<Math.min(n,5)?"on":"";
+  var el=$("killBadge");
+  el.classList.remove("show","hide"); void el.offsetWidth;
+  el.classList.add("show");
+  var base=740+n*110;
+  beep(base,0.09,"square",0.07);
+  setTimeout(function(){beep(base*1.335,0.12,"square",0.07);},75);
+  if(headshot)setTimeout(function(){beep(1760,0.1,"sine",0.08);},150);
+  if(n>=5)setTimeout(function(){beep(1318,0.16,"square",0.08);},170);
+  if(killBadgeTimer)clearTimeout(killBadgeTimer);
+  killBadgeTimer=setTimeout(function(){
+    el.classList.remove("show"); el.classList.add("hide");
+    setTimeout(function(){el.classList.remove("hide");},480);
+  },2600);
 }
 function hitmark(kill){
   var h=$("hitmarker");
@@ -5252,10 +5481,9 @@ function botEscape(bot,hardStuck){
   resetBotNav(bot);
   bot.stuckT=0; bot.stuckAnchor=null;
 }
-/* 玩家守方时：攻方带包人机（第一个活着的攻方人机，死了自动换人带包） */
+/* 当前带包的人机（玩家带包或包在地上时为 null） */
 function carrierBot(){
-  var atk=bots.filter(function(b){return b.team==="atk"&&b.alive;});
-  return atk.length?atk[0]:null;
+  return (bomb.state==="carried"&&bomb.carrier&&bomb.carrier!=="player")?bomb.carrier:null;
 }
 function botSupportY(bot){
   var best=0,by=bot.y||0;
@@ -5314,8 +5542,8 @@ function updateBot(bot,dt){
   }else if(!escaping){
     bot.reaction=0; bot.burst=0;
     if(bot.team==="atk"){
-      /* 攻方人机（队友或敌方都一样）：按自己分到的点独立推进（主攻组/分推组），
-         带包者在自己所在的点下包、其余掩护；下包后守包。目标与玩家位置无关。 */
+      /* 攻方人机（队友或敌方都一样）：按自己分到的点独立推进（主攻组/分推组）；
+         包在地上时最近的人机去捡，带包者在自己所在的点下包、其余掩护；下包后守包。 */
       var atkSiteKey=bot.atkSite||S.atkSite||S.enemySite||"B";
       var sitePos=SITES[atkSiteKey],siteX=sitePos.x,siteZ=sitePos.z;
       if(S.planted&&S.spikePos){
@@ -5323,9 +5551,15 @@ function updateBot(bot,dt){
         var gt=new THREE.Vector3(S.spikePos.x+guardOff[0],0,S.spikePos.z+guardOff[1]);
         if(Math.hypot(gt.x-bot.pos.x,gt.z-bot.pos.z)>1.6)moveBotAlong(bot,gt,bot.pushSpeed||5.0,dt);
         else bot.yaw=lerpAngle(bot.yaw,Math.PI,Math.min(1,dt*4)); /* 面朝来路守包 */
+      }else if(bomb.state==="ground"&&bot===bombFetcher()){
+        /* 包在地上：离包最近的攻方人机去捡（开局出生地 / 带包者阵亡掉落都一样） */
+        bot.planting=0;
+        if(Math.hypot(bomb.pos.x-bot.pos.x,bomb.pos.z-bot.pos.z)>1.2)
+          moveBotAlong(bot,bomb.pos,bot.pushSpeed||5.2,dt);
+        else bot.yaw=lerpAngle(bot.yaw,Math.atan2(-(bomb.pos.x-bot.pos.x),-(bomb.pos.z-bot.pos.z)),Math.min(1,dt*6));
       }else{
-        var carrier=carrierBot();
-        if(bot===carrier){
+        if(bot===carrierBot()){
+          /* 只有真正带包的人机才能下包，在自己分到的点下 */
           var plantSpot=new THREE.Vector3(siteX,0,siteZ);
           if(Math.hypot(plantSpot.x-bot.pos.x,plantSpot.z-bot.pos.z)<1.8){
             channeling=true;
@@ -5446,6 +5680,7 @@ addEventListener("keydown",function(e){
   keys[e.code]=true;
   if(e.code==="Tab")e.preventDefault();
   if(e.code===binds.reload)startReload();
+  if(e.code===binds.drop&&!e.repeat)dropBombByPlayer(); /* G 丢弃 C4 */
   if(e.code===binds.weapon1||e.code==="Numpad1")switchWeapon(0);   /* 主武器步枪 */
   if(e.code===binds.weapon2||e.code==="Numpad2")switchWeapon(1);   /* 副武器手枪 */
   if(e.code===binds.weapon3||e.code==="Numpad3")switchWeapon(2);   /* 刀 */
@@ -5473,8 +5708,8 @@ function renderScoreboard(){
     '<p class="sb-sub">第 '+S.round+' 回合 · 你是'+teamName(S.playerTeam)+'</p>';
   ["atk","def"].forEach(function(team){
     html+='<div class="sb-team '+team+'">'+teamName(team)+(team==="atk"?" ATTACK":" DEFENSE")+(S.playerTeam===team?"（你在这边）":"")+'</div>'+head;
-    if(S.playerTeam===team)html+=row(PLAYER_NAME+"「"+playerAgent.name+"」",S.playerAlive,S.playerHp,S.kills,S.deaths,true);
-    bots.filter(function(b){return b.team===team;}).forEach(function(b){html+=row(b.name+"「"+b.variantLabel+"」",b.alive,b.hp,b.kills,b.deaths,false);});
+    if(S.playerTeam===team)html+=row(PLAYER_NAME+"「"+playerAgent.name+"」"+(bomb.carrier==="player"?" 💣":""),S.playerAlive,S.playerHp,S.kills,S.deaths,true);
+    bots.filter(function(b){return b.team===team;}).forEach(function(b){html+=row(b.name+"「"+b.variantLabel+"」"+(bomb.carrier===b?" 💣":""),b.alive,b.hp,b.kills,b.deaths,false);});
   });
   $("sbPanel").innerHTML=html;
 }
@@ -5658,6 +5893,7 @@ bindTap("btnScope",function(){
   scopeTouch=!scopeTouch; syncTouchToggles();
   beep(scopeTouch?980:620,0.06,"square",0.05);
 });
+bindTap("btnDrop",function(){dropBombByPlayer();}); /* 手机丢包按钮（带包时才显示） */
 bindHold("btnFire",function(){
   if(!S.playerAlive&&(S.phase==="playing"||S.phase==="roundEnd"))cycleSpectate(); /* 死亡后开火键变切换队友 */
   else{firing=true;triggerPressed=true;}
@@ -5856,7 +6092,7 @@ function renderBinds(){
     ["鼠标","转视角"],["左键","攻击"],
     [keyLabel(binds.weapon1)+"/"+keyLabel(binds.weapon2)+"/"+keyLabel(binds.weapon3),"切步枪·手枪·刀"],
     ["滚轮","切武器"],[keyLabel(binds.reload),"换弹"],
-    [keyLabel(binds.plant)+" 按住","下包/拆包（自动蹲下）"],
+    [keyLabel(binds.plant)+" 按住","下包/拆包（自动蹲下）"],[keyLabel(binds.drop),"丢弃 C4"],
     [keyLabel(binds.crouch),"蹲下"],[keyLabel(binds.walk),"慢走"],
     [keyLabel(binds.jump),"跳"],[keyLabel(binds.buy),"买枪"],["右键","狙击开镜"],
     [keyLabel(binds.scoreboard),"记分板"],["ESC","退出全屏 / 菜单"]
@@ -6030,6 +6266,7 @@ $("backCoverBtn").addEventListener("click",function(){
   exitGameFullscreen();
   rollPlayerAgent();
   spawnBots();
+  S.planted=false; S.spikePos=null; resetBomb();
 });
 var mm=$("minimap").getContext("2d");
 function drawMinimap(){
@@ -6100,10 +6337,23 @@ function drawMinimap(){
       mm.beginPath(); mm.arc(X(b.pos.x),Y(b.pos.z),12,0,7); mm.stroke();
     }
   });
-  if(S.planted&&S.spikePos){
-    mm.fillStyle=(performance.now()/300|0)%2?"#ff4655":"#ffffff";
-    mm.beginPath(); mm.arc(X(S.spikePos.x),Y(S.spikePos.z),8,0,7); mm.fill();
-  }
+  /* C4 小地图标记：地上=黄色菱形脉冲，带包=菱形贴在带包者身上，已下包=红白闪烁 */
+  (function(){
+    var bx=null,bz=null;
+    if(S.planted&&S.spikePos){bx=S.spikePos.x;bz=S.spikePos.z;}
+    else if(bomb.state==="ground"){bx=bomb.pos.x;bz=bomb.pos.z;}
+    else if(bomb.carrier==="player"){bx=player.pos.x;bz=player.pos.z;}
+    else if(bomb.carrier&&bomb.carrier.alive){bx=bomb.carrier.pos.x;bz=bomb.carrier.pos.z;}
+    if(bx==null)return;
+    var px=X(bx),py=Y(bz),r=S.planted?9:10+Math.sin(performance.now()/220)*2;
+    mm.save(); mm.translate(px,py); mm.rotate(-viewYaw); /* 菱形不随地图旋转，保持正向 */
+    mm.beginPath(); mm.moveTo(0,-r); mm.lineTo(r*0.78,0); mm.lineTo(0,r); mm.lineTo(-r*0.78,0); mm.closePath();
+    mm.fillStyle=S.planted?((performance.now()/300|0)%2?"#ff4655":"#ffffff"):"#ffd166";
+    mm.fill(); mm.strokeStyle="#5a3a00"; mm.lineWidth=2.5; mm.stroke();
+    mm.fillStyle="#5a3a00"; mm.font="900 11px Arial"; mm.textAlign="center"; mm.textBaseline="middle";
+    mm.fillText("C4",0,0.5);
+    mm.restore();
+  })();
   mm.restore();
   if(S.playerAlive||spectating){
     mm.save();
@@ -6132,6 +6382,96 @@ function siteAt(pos){
   }
   return null;
 }
+/* ===== 狙击开镜双通道渲染（无畏契约式）：
+   先把放大画面（zoomFov）渲到离屏纹理，再渲正常视野（74°），
+   最后把放大画面以圆形贴回屏幕中央；镜外是真实的正常视野，只被遮罩半透明压暗。
+   离屏通道失败时自动退回单通道放大 + 半透明遮罩，镜外同样不全黑。 ===== */
+var scopeRT=null,scopeQuadScene=null,scopeQuadCam=null,scopeQuadMat=null,scopeCompositeOK=true;
+function ensureScopeComposite(){
+  var size=new THREE.Vector2();
+  renderer.getDrawingBufferSize(size);
+  /* 离屏只渲镜内画面：降到 0.65 倍分辨率足够清晰，省一半以上开销 */
+  var rtW=Math.max(2,Math.round(size.x*0.65)),rtH=Math.max(2,Math.round(size.y*0.65));
+  if(!scopeRT){
+    /* 离屏通道是线性 HDR（Three 不对离屏做色调映射），用半浮点保住高光，
+       合成着色器里手动做与主画面相同的 ACES + sRGB，镜内外颜色对齐 */
+    var rtType=(renderer.extensions&&renderer.extensions.has("OES_texture_half_float_linear"))
+      ?THREE.HalfFloatType:THREE.UnsignedByteType;
+    scopeRT=new THREE.WebGLRenderTarget(rtW,rtH,{type:rtType});
+    scopeQuadMat=new THREE.ShaderMaterial({
+      uniforms:{tMap:{value:scopeRT.texture},uRes:{value:new THREE.Vector2(size.x,size.y)},
+        uRadius:{value:100},uAlpha:{value:1}},
+      vertexShader:"void main(){gl_Position=vec4(position.xy,0.0,1.0);}",
+      fragmentShader:[
+        "uniform sampler2D tMap;uniform vec2 uRes;uniform float uRadius;uniform float uAlpha;",
+        "void main(){",
+        "  vec2 p=gl_FragCoord.xy-uRes*0.5;",
+        "  float d=length(p);",
+        "  if(d>uRadius)discard;",
+        "  vec3 c=texture2D(tMap,gl_FragCoord.xy/uRes).rgb*1.12;",
+        "  c=clamp((c*(2.51*c+0.03))/(c*(2.43*c+0.59)+0.14),0.0,1.0);",
+        "  c=mix(c*12.92,1.055*pow(c,vec3(1.0/2.4))-0.055,step(vec3(0.0031308),c));",
+        "  float edge=smoothstep(uRadius,uRadius-2.0,d);",
+        "  gl_FragColor=vec4(c,uAlpha*edge);",
+        "}"
+      ].join("\n"),
+      transparent:true,depthTest:false,depthWrite:false});
+    scopeQuadScene=new THREE.Scene();
+    scopeQuadScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),scopeQuadMat));
+    scopeQuadCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+  }else if(scopeRT.width!==rtW||scopeRT.height!==rtH){
+    scopeRT.setSize(rtW,rtH);
+    scopeQuadMat.uniforms.uRes.value.set(size.x,size.y);
+  }
+  return size;
+}
+function renderScene(){
+  var zooming=zoomFov<72&&S.playerAlive&&
+    (S.phase==="playing"||S.phase==="countdown"||S.phase==="roundEnd")&&!pauseOpen&&!buyOpen;
+  var alpha=zooming?Math.max(0,Math.min(1,(70-zoomFov)/10)):0;
+  var ov=$("scopeOverlay");
+  ov.style.display=alpha>0.02?"block":"none";
+  if(alpha>0.02)ov.style.opacity=alpha;
+  if(!zooming){
+    if(camera.fov!==74){camera.fov=74;camera.updateProjectionMatrix();}
+    renderer.render(scene,camera);
+    return;
+  }
+  if(scopeCompositeOK&&!SOFTWARE_GL){ /* 软件渲染扛不住双通道，走下方单通道兜底 */
+    try{
+      var size=ensureScopeComposite();
+      /* 通道一：镜内放大画面（枪模不进镜面；阴影贴图这一遍更新） */
+      var vmVis=viewModels.map(function(vm){return vm.visible;});
+      viewModels.forEach(function(vm){vm.visible=false;});
+      camera.fov=zoomFov; camera.updateProjectionMatrix();
+      renderer.shadowMap.autoUpdate=true;
+      renderer.setRenderTarget(scopeRT);
+      renderer.render(scene,camera);
+      renderer.setRenderTarget(null);
+      viewModels.forEach(function(vm,i){vm.visible=vmVis[i];});
+      /* 通道二：镜外正常视野（复用刚更新的阴影贴图，不重复渲） */
+      renderer.shadowMap.autoUpdate=false;
+      camera.fov=74; camera.updateProjectionMatrix();
+      renderer.render(scene,camera);
+      /* 合成：放大画面圆形贴回中央（半径与遮罩透明圆 33vmin 对齐） */
+      scopeQuadMat.uniforms.uRadius.value=0.33*Math.min(size.x,size.y);
+      scopeQuadMat.uniforms.uAlpha.value=alpha;
+      renderer.autoClear=false;
+      renderer.render(scopeQuadScene,scopeQuadCam);
+      renderer.autoClear=true;
+      renderer.shadowMap.autoUpdate=true;
+      return;
+    }catch(err){
+      scopeCompositeOK=false;
+      renderer.setRenderTarget(null); renderer.autoClear=true;
+      renderer.shadowMap.autoUpdate=true;
+      if(window.console)console.warn("scope composite fallback",err);
+    }
+  }
+  /* 兜底：单通道放大 + 半透明遮罩（镜外可见、压暗，不全黑） */
+  camera.fov=zoomFov; camera.updateProjectionMatrix();
+  renderer.render(scene,camera);
+}
 var tickFrame=0;
 function tick(){
   requestAnimationFrame(tick);
@@ -6148,18 +6488,32 @@ function tick(){
     }
     if(pollenPts){pollenPts.position.y=Math.sin(_at*0.35)*0.16;
       pollenPts.rotation.y=Math.sin(_at*0.05)*0.012;}
-    /* 狙击开镜：FOV 平滑拉近，镜内十字线替代普通准心 */
+    /* 狙击开镜：镜内 FOV 平滑拉近，镜外保持正常视野（renderScene 双通道合成），
+       镜内十字线替代普通准心 */
     scoped=!!((scopeHeld||scopeTouch)&&S.playerAlive&&WEAPONS[curWeapon].scopeFov&&
       (S.phase==="playing"||S.phase==="countdown")&&!pauseOpen&&!buyOpen);
     var targetFov=scoped?WEAPONS[curWeapon].scopeFov:74;
-    if(Math.abs(camera.fov-targetFov)>0.05){
-      camera.fov+=(targetFov-camera.fov)*Math.min(1,dt*14);
-      camera.updateProjectionMatrix();
+    if(Math.abs(zoomFov-targetFov)>0.05){
+      zoomFov+=(targetFov-zoomFov)*Math.min(1,dt*14);
+    }else zoomFov=targetFov;
+    /* C4 标记动画：地上悬浮标记上下浮动+光圈脉冲，带包标记跟随带包人机头顶 */
+    if(bomb.state==="ground"){
+      bombMarker.position.y=1.45+Math.sin(_at*3.2)*0.08;
+      var bp=1+Math.sin(_at*3.2)*0.10;
+      bombRing.scale.set(bp,bp,1);
+      spikeLight.intensity=2.2+Math.sin(_at*4.5)*1.1;
+      spikeCore.material.emissiveIntensity=1.6+Math.sin(_at*4.5)*0.8;
+      /* 靠近时标记淡出，不挡拾取时的视野 */
+      var bdCam=camera.position.distanceTo(bomb.pos);
+      bombMarker.material.opacity=Math.max(0.12,Math.min(1,(bdCam-2.4)/3.2));
     }
-    $("scopeOverlay").style.display=(scoped&&camera.fov<62)?"block":"none";
+    if(carrierMarker.visible&&bomb.carrier&&bomb.carrier!=="player"){
+      carrierMarker.position.set(bomb.carrier.pos.x,
+        3.05+(bomb.carrier.y||0)+Math.sin(_at*3.2)*0.06,bomb.carrier.pos.z);
+    }
     /* 结算弹窗出现时才放回系统光标点按钮；游戏里光标永远隐藏，只剩中央准心 */
     document.body.classList.toggle("show-cursor",pauseOpen||buyOpen||!overlayEl.classList.contains("hidden")||!coverEl.classList.contains("hidden"));
-    if(pauseOpen||buyOpen){ renderer.render(scene,camera); return; } /* 菜单打开：对局暂停，画面冻结 */
+    if(pauseOpen||buyOpen){ renderScene(); return; } /* 菜单打开：对局暂停，画面冻结 */
     if(S.phase==="menu"&&!coverEl.classList.contains("hidden"))return; /* 封面盖住画面时不渲染3D，省电不卡 */
     ensureSpectateTarget(); /* 每帧对齐观战状态：复活/结算隐藏观战条，目标阵亡自动顺延 */
     if(S.phase==="menu"||S.phase==="matchEnd"){
@@ -6206,7 +6560,7 @@ function tick(){
         if(S.playerAlive){
           /* 先判定是否正在下包/拆包：自动蹲下且不能移动（视角仍可转动） */
           var holdChannel=keys[binds.plant]||plantHeld;
-          var canPlant=S.playerTeam==="atk"&&!S.planted&&!!siteAt(player.pos);
+          var canPlant=S.playerTeam==="atk"&&bomb.carrier==="player"&&!S.planted&&!!siteAt(player.pos); /* 只有带包者能下包 */
           var canDefuse=S.playerTeam==="def"&&S.planted&&S.spikePos&&player.pos.distanceTo(S.spikePos)<2.6;
           plantingNow=!!(holdChannel&&(canPlant||canDefuse));
           var walkHeld=keys[binds.walk]||(binds.walk==="ShiftLeft"&&keys.ShiftRight);
@@ -6250,10 +6604,16 @@ function tick(){
           /* 人机自己选点，玩家走哪条路都不指挥队友 */
           var site=siteAt(player.pos);
           var nearSpike=S.planted&&S.spikePos&&player.pos.distanceTo(S.spikePos)<2.6;
-          if(S.playerTeam==="atk"&&site&&!S.planted){
+          var nearGroundBomb=bomb.state==="ground"&&
+            Math.hypot(player.pos.x-bomb.pos.x,player.pos.z-bomb.pos.z)<5;
+          if(S.playerTeam==="atk"&&nearGroundBomb&&!S.planted){
             $("hint").style.display="block";
-            $("hint").textContent=document.body.classList.contains("touch")?
-              "按住「下包」":"按住 "+keyLabel(binds.plant)+" 下包";
+            $("hint").textContent="💣 C4 在地上 · 走近捡起";
+          }else if(S.playerTeam==="atk"&&site&&!S.planted){
+            $("hint").style.display="block";
+            $("hint").textContent=bomb.carrier==="player"
+              ?(document.body.classList.contains("touch")?"按住「下包」":"按住 "+keyLabel(binds.plant)+" 下包")
+              :(bomb.state==="ground"?"💣 先去捡 C4 才能下包":"💣 C4 在 "+bombCarrierName()+" 身上");
           }else if(S.playerTeam==="def"&&S.planted&&nearSpike){
             $("hint").style.display="block";
             $("hint").textContent=document.body.classList.contains("touch")?
@@ -6275,7 +6635,10 @@ function tick(){
           plantingNow=false; playerMoving=false;
           $("hint").style.display="none";
         }
-        if(S.phase==="playing")bots.forEach(function(b){updateBot(b,dt);});
+        if(S.phase==="playing"){
+          bots.forEach(function(b){updateBot(b,dt);});
+          updateBombPickup(dt); /* 攻方走近地上的 C4 自动捡起 */
+        }
         /* 拆包总进度 = 玩家或任一守方人机进度（并行拆不加速，和 FPS 一致） */
         S.defuseProgress=defuseProgress;
         bots.forEach(function(b){if(b.team==="def")S.defuseProgress=Math.max(S.defuseProgress,b.defusing/7);});
@@ -6353,7 +6716,7 @@ function tick(){
       tracers[i].line.material.opacity=Math.max(0,tracers[i].t/0.07)*0.9;
       if(tracers[i].t<=0){scene.remove(tracers[i].line);tracers.splice(i,1);}
     }
-    renderer.render(scene,camera);
+    renderScene();
   }catch(err){
     if(window.console)console.error(err);
   }
@@ -6362,9 +6725,11 @@ function tick(){
 S.phase="menu";
 buildNav(); /* 预建导航网格，避免开局第一帧寻路卡顿 */
 spawnBots();
+resetBomb(); /* 封面阶段 C4 先摆在攻方出生地，开局每回合重置 */
 /* 调试/自测钩子：控制台可查人机寻路与卡住状态 */
-window.__wuwei={version:"v31",S:S,getBots:function(){return bots;},player:player,
-  startRound:startRound,assignBotPlans:assignBotPlans,
+window.__wuwei={version:"v32",S:S,getBots:function(){return bots;},player:player,bomb:bomb,
+  startRound:startRound,assignBotPlans:assignBotPlans,dropBomb:dropBombByPlayer,
+  getScoped:function(){return scoped;},getZoomFov:function(){return zoomFov;},
   findPath:findPath,updateBot:updateBot,resetBotNav:resetBotNav,
   colliders:colliders,nav:function(){return{blocked:navBlocked,height:navHeight};}};
 updateHUD();
