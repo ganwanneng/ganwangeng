@@ -7099,7 +7099,7 @@ function pump54(){
     if(!loader||!url){_v54Busy=false;job.reject(new Error("loader/url"));pump54();return;}
     var t0=performance.now();
     try{
-      fetch(url+".b64.txt").then(function(r){if(!r.ok)throw new Error("b64 "+r.status);return r.text();}).then(function(t){var bin=atob(t.trim()),buf=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);loader.parse(buf.buffer,"",function(gltf){
+      fetch(url+".b64.txt").then(function(r){if(r.ok)return r.text();var ps=[],chain=Promise.resolve("");for(var pi=0;pi<8;pi++){(function(pi){chain=chain.then(function(acc){return fetch(url+".b64."+pi+".txt").then(function(rr){return rr.ok?rr.text():"";}).then(function(tt){return acc+tt;});});})(pi);}return chain;}).then(function(t){var bin=atob(t.trim()),buf=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);loader.parse(buf.buffer,"",function(gltf){
         perfRecord(PERF.resources,"v54:"+job.key,performance.now()-t0);
         _v54Busy=false;
         job.resolve(gltf);
