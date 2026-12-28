@@ -1369,7 +1369,7 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
   </div>
 </div>
 <div id="selfTestPanel" class="hidden" role="dialog" aria-label="性能与玩法自检">
-  <h2>性能与玩法自检 · v62</h2>
+  <h2>性能与玩法自检 · v63</h2>
   <p id="selfTestSummary">尚未运行</p>
   <ul id="selfTestList"></ul>
   <button type="button" id="selfTestClose">关闭自检面板</button>
@@ -1448,7 +1448,7 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
         <div class="cover-mark" aria-hidden="true">五</div>
         <div>
           <div class="cover-logo-name">五位契约</div>
-          <div class="cover-logo-sub">FIVE PACT · v62</div>
+          <div class="cover-logo-sub">FIVE PACT · v63</div>
         </div>
       </div>
       <div class="cover-actions">
@@ -1511,14 +1511,14 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
         <div class="panel-row"><span>当前模式</span><b id="panelMode">竞技 5v5 人机</b></div>
         <div class="panel-row"><span>地图</span><b id="panelMap">青蓝校园 · A/B/C 三点</b></div>
         <div class="panel-row"><span>胜利 / 换边</span><b>先赢 5 回合 · 第 4 回合后</b></div>
-        <div class="panel-row"><span>版本</span><b>v62 · 手部与枪械手感</b></div>
+        <div class="panel-row"><span>版本</span><b>v63 · AI 战术包抄配合</b></div>
         <section class="lobby-section" aria-label="当前装备">
           <h3>当前装备 · 主题皮肤</h3>
           <div id="lobbyLoadout"></div>
         </section>
         <section class="lobby-section update-note" aria-label="更新说明">
           <h3>更新说明</h3>
-          <b>v62</b> 手第一优先 + 枪械手感：第一人称手枪一体 viewmodel 挂摄像机（枪大占右下、准心空），少女手五指三节骨骼真实握枪（右手包握把食指扣扳机、左手包护木、拿刀左手张开），白夹克袖口真实过渡，Idle 呼吸微晃 / Fire 扣扳机随枪后坐 / Reload 左手离枪换弹匣 / Draw 切枪手指握紧落位。射击手感按参数表：前 5 发固定后坐轨迹可压枪、松手快速回中，移动/跳跃扩散惩罚、蹲下/机瞄（右键）收益、首发最准；步枪/冲锋/精确射手/手枪射速伤害全部进表（买枪菜单小字同步）；十字枪口火焰、黄铜弹壳抛出落地弹跳、命中标记弹跳+伤害数字、击杀红字反馈。保留 v61 少女高清、双地图、15 武器、紫曜金纹、倒计时买枪、WebGL 恢复、手机电脑同画质。</section>
+          <b>v63</b> AI 战术包抄配合：人机自己选点分工、不跟玩家。攻方分三路——主攻直扑主攻点、包抄绕侧翼后路切入、佯攻到假点外围开火造势引守方转点，主攻接火/下包/超时后佯攻转点汇合；带包人跟主攻走（佯攻/包抄捡到包立刻转主攻路线），主攻一人贴身护包掩护，队友阵亡附近人机补枪压上、集火同一敌人。守方分点交叉火力站位，听见某点持续枪声或点内队友阵亡就转点回防（一路直扑、一路绕后包抄），拆包一人拆、其余外围架枪看入口，接力拆包不从零开始。人机开枪前必查视线不穿墙透视，反应时间逐次随机像人（预瞄对了更快，50% 锁头保留），寻路+卡住自救不卡墙。保留 v62 手部与枪械手感、v61 少女高清、双地图（烈日砂城重做留 v64）、15 武器、紫曜金纹、倒计时买枪、WebGL 恢复、手机电脑同画质。</section>
         <button type="button" class="panel-start" id="panelStartBtn">开始对局 →</button>
       </aside>
     </main>
@@ -9755,6 +9755,176 @@ function switchPose(dt){ /* 返回当前视觉武器的切枪姿态偏移，并�
 }
 var tracers=[];
 var stickVec=new THREE.Vector2(0,0);
+/* ===== v63 AI 战术包抄配合 =====
+   分工自己选、不跟玩家：攻方 主攻/佯攻/包抄 三路，带包人跟主攻、主攻一人护包掩护；
+   佯攻组到假点外围开火造势引守方转点，主攻接火/下包/超时后佯攻转点汇合；
+   守方分点交叉火力站位，听见某点持续枪声或队友在点内阵亡就转点回防
+   （一路直扑、一路绕后包抄），拆包一人拆、其余架枪看入口。
+   队友阵亡附近的人机补枪压上；开枪前必查视线，不穿墙透视；反应时间逐次随机像人。 */
+var TAC={noise:[],mainSite:null,feintSite:null,feintDone:false,
+  defRotateSite:null,defRotateT:-99};
+function tacNow(){return performance.now()/1000;}
+function tacElapsed(){return Math.max(0,115-(S.time||115));} /* 开打后秒数（下包后 S.time=28，恒大于包抄延迟） */
+/* 守方交叉火力朝向：同点两人各看一条来路（yaw 约定 forward=(-sin,-cos)） */
+var TAC_GUARD_YAW={
+  campus:{A:[-2.36,1.91],B:[2.50,-2.56],C:[2.36,-1.91]},
+  desert:{A:[-2.50,2.36],B:[1.79,1.11]}
+};
+function tacFlankRoute(site){ /* 包抄路线：绕侧翼/北侧后路切入主攻点，不和主攻走同一条道 */
+  if(MAP_ID==="desert"){
+    return site==="A"?[[-8,24],[-6,-12],[-22,-24]]:[[-10,6],[12,-16],[30,8],[36,20]];
+  }
+  if(site==="A")return [[-14,18],[-18,-40],[-42,-37]];
+  if(site==="C")return [[14,18],[18,-40],[42,-37]];
+  return Math.random()<0.5?[[-26,12],[-24,-41],[-9,-41]]:[[26,12],[24,-41],[9,-41]];
+}
+function tacRotateVia(site){ /* 回防包抄：从侧后切入，不正对攻方枪口直冲 */
+  if(MAP_ID==="desert")return site==="A"?[[-6,-30],[-24,-34]]:[[6,28],[24,34]];
+  if(site==="A")return [[-22,-44],[-42,-36]];
+  if(site==="C")return [[22,-44],[42,-36]];
+  return Math.random()<0.5?[[-22,-44],[-9,-40]]:[[22,-44],[9,-40]];
+}
+function tacConvergeVia(){ /* 佯攻转汇合：经中路切向主攻点侧面 */
+  var a=SITES[TAC.feintSite],b=SITES[TAC.mainSite];
+  if(!a||!b)return [];
+  return [[(a.x+b.x)/2,(a.z+b.z)/2+(MAP_ID==="desert"?0:14)]];
+}
+function tacFeintPos(bot){ /* 佯攻位：假点外围朝攻方家一侧，不进点送死 */
+  var site=SITES[TAC.feintSite],home=mapConfig().atkHome;
+  var dx=home.x-site.x,dz=home.z-site.z,l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;
+  var side=(bot.siteSlot%2===0)?1:-1;
+  return new THREE.Vector3(site.x+dx*11-dz*side*3.2,0,site.z+dz*11+dx*side*3.2);
+}
+function tacFollowVia(bot,speed,dt){ /* 沿包抄/回防路线逐点推进，true=还在路上 */
+  if(!bot.via||bot.viaI>=bot.via.length)return false;
+  var p=bot.via[bot.viaI];
+  var t=new THREE.Vector3(p[0],0,p[1]);
+  if(Math.hypot(t.x-bot.pos.x,t.z-bot.pos.z)<2.4){
+    bot.viaI++;resetBotNav(bot);
+    return tacFollowVia(bot,speed,dt);
+  }
+  moveBotAlong(bot,t,speed,dt);
+  return true;
+}
+function emitNoise(x,z,team){ /* 枪声事件：听声预瞄 + 持续交火触发转点 */
+  var now=tacNow();
+  TAC.noise.push({x:x,z:z,team:team,t:now});
+  while(TAC.noise.length&&now-TAC.noise[0].t>9)TAC.noise.shift();
+  bots.forEach(function(b){
+    if(!b.alive||b.team===team)return;
+    if(Math.hypot(b.pos.x-x,b.pos.z-z)<58){b.heardX=x;b.heardZ=z;b.heardT=now;}
+  });
+  SITE_KEYS.forEach(function(k){
+    var s=SITES[k];
+    if(Math.hypot(x-s.x,z-s.z)>21)return;
+    var recent=0;
+    TAC.noise.forEach(function(n){
+      if(n.team===team&&now-n.t<5&&Math.hypot(n.x-s.x,n.z-s.z)<21)recent++;
+    });
+    if(team==="atk"&&recent>=4)triggerDefRotate(k,false); /* 点被打，守方转点回防 */
+    if(team==="def"&&k===TAC.mainSite&&recent>=3)TAC.feintDone=true; /* 主攻接火，佯攻汇合 */
+  });
+}
+function triggerDefRotate(site,urgent){
+  if(S.planted||S.phase!=="playing")return; /* 已下包全员按拆包分工走 */
+  var now=tacNow();
+  if(!urgent&&TAC.defRotateSite===site&&now-TAC.defRotateT<10)return;
+  var defs=bots.filter(function(b){
+    return b.team==="def"&&b.alive&&b.guardSite!==site&&b.tacRole!=="rotate";});
+  var bySite={};
+  defs.forEach(function(b){(bySite[b.guardSite]=bySite[b.guardSite]||[]).push(b);});
+  var cands=[];
+  Object.keys(bySite).forEach(function(k){
+    cands=cands.concat(bySite[k].slice(1)); /* 每点至少留一人，只抽多出来的人 */
+  });
+  if(!cands.length&&urgent){
+    var aliveDef=bots.filter(function(b){return b.team==="def"&&b.alive;}).length;
+    if(aliveDef>=3&&defs.length){ /* 点内队友阵亡：抽空最远的点也要回防 */
+      var s=SITES[site];
+      defs.sort(function(a,b){
+        return Math.hypot(b.pos.x-s.x,b.pos.z-s.z)-Math.hypot(a.pos.x-s.x,a.pos.z-s.z);});
+      cands=[defs[0]];
+    }
+  }
+  if(!cands.length)return;
+  TAC.defRotateSite=site;TAC.defRotateT=now;
+  cands.slice(0,2).forEach(function(b,i){
+    b.tacRole="rotate";b.rotateSite=site;
+    b.via=(i===1)?tacRotateVia(site):[]; /* 一路直扑、一路绕后包抄 */
+    b.viaI=0;resetBotNav(b);
+  });
+}
+function tacAttackerPos(name){
+  if(name===PLAYER_NAME)return{x:player.pos.x,z:player.pos.z};
+  var ab=bots.filter(function(b){return b.name===name;})[0];
+  return ab?{x:ab.pos.x,z:ab.pos.z}:null;
+}
+function tacOnBotDeath(bot,attackerName){
+  var now=tacNow(),ap=tacAttackerPos(attackerName);
+  bots.forEach(function(b){
+    if(!b.alive||b===bot||b.team!==bot.team)return;
+    if(Math.hypot(b.pos.x-bot.pos.x,b.pos.z-bot.pos.z)<27)
+      b.trade={x:bot.pos.x,z:bot.pos.z,ax:ap?ap.x:null,az:ap?ap.z:null,t:now}; /* 补枪 */
+  });
+  if(bot.team==="def"&&bot.guardSite&&!S.planted){
+    var s=SITES[bot.guardSite];
+    if(s&&Math.hypot(bot.pos.x-s.x,bot.pos.z-s.z)<24)
+      triggerDefRotate(bot.guardSite,true);
+  }
+  if(bot.team==="atk"&&bot.tacRole==="main"){
+    var mainAlive=bots.some(function(b){
+      return b.team==="atk"&&b.alive&&b.tacRole==="main";});
+    if(!mainAlive)TAC.feintDone=true; /* 主攻打没了，佯攻/包抄转正汇合 */
+  }
+}
+function tacOnBotHurt(bot,attackerName){ /* 被打先转头看枪口方向（只预瞄，不隔墙开枪） */
+  var ap=tacAttackerPos(attackerName);
+  if(ap){bot.heardX=ap.x;bot.heardZ=ap.z;bot.heardT=tacNow();}
+}
+function tacCarrierCheck(bot){ /* 带包人跟主攻：佯攻/包抄捡到包立刻转主攻路线 */
+  if(bot.tacRole!=="main"){
+    bot.tacRole="main";bot.atkSite=TAC.mainSite||bot.atkSite;
+    bot.via=[];bot.viaI=0;resetBotNav(bot);
+  }
+}
+function tacDefuseRoles(){ /* 拆包分工：一人拆（时间紧且人多时两人）、其余架枪 */
+  var defs=bots.filter(function(b){return b.team==="def"&&b.alive;});
+  if(!S.spikePos)return{defusers:[],cover:[]};
+  defs.sort(function(a,b){
+    return Math.hypot(a.pos.x-S.spikePos.x,a.pos.z-S.spikePos.z)-
+           Math.hypot(b.pos.x-S.spikePos.x,b.pos.z-S.spikePos.z);});
+  var nDef=(S.time<11&&defs.length>=3)?2:1;
+  return{defusers:defs.slice(0,nDef),cover:defs.slice(nDef)};
+}
+function tacCoverSpot(i){ /* 架枪位：包点外围散开，面朝攻方来路 */
+  var home=mapConfig().atkHome;
+  var base=Math.atan2(home.x-S.spikePos.x,home.z-S.spikePos.z);
+  var ang=base+[-0.85,0.85,-1.7,1.7,0][i%5];
+  var r=6.5+(i%2)*1.6;
+  return{x:S.spikePos.x+Math.sin(ang)*r,z:S.spikePos.z+Math.cos(ang)*r,
+    yaw:Math.atan2(-Math.sin(ang),-Math.cos(ang))};
+}
+function tacFeintShot(bot){ /* 佯攻造势：朝假点开火引守方转点（不打人，只造动静） */
+  var site=SITES[TAC.feintSite];if(!site)return;
+  var from=new THREE.Vector3(bot.pos.x,1.35+(bot.y||0),bot.pos.z);
+  var end=new THREE.Vector3(site.x+(Math.random()-0.5)*7,
+    1.1+Math.random()*1.4,site.z+(Math.random()-0.5)*7);
+  addTracer(from,end,0xff8b96);
+  if(Math.hypot(player.pos.x-bot.pos.x,player.pos.z-bot.pos.z)<46)shotSound(true);
+  bot.lastShot=tacNow();
+  emitNoise(bot.pos.x,bot.pos.z,"atk");
+}
+function tryBotShoot(bot,target){ /* 开枪前必查视线：不穿墙透视开枪 */
+  var eye=new THREE.Vector3(bot.pos.x,1.55+(bot.y||0),bot.pos.z);
+  var chest=new THREE.Vector3(target.pos.x,1.26+(target.y||0),target.pos.z);
+  if(!hasLOS(eye,chest))return false;
+  botShoot(bot,target);
+  return true;
+}
+function updateTactics(dt){
+  if(S.planted)TAC.feintDone=true; /* 已下包，佯攻收队守包 */
+  else if(S.time<38)TAC.feintDone=true; /* 时间不够，佯攻转汇合打主攻点 */
+}
 function assignAttackerPaths(){
   var counters={atk:0,def:0};
   bots.forEach(function(b){
@@ -9763,12 +9933,13 @@ function assignAttackerPaths(){
   });
 }
 /* 人机自主选点（与玩家走位完全无关，目标点永远不取玩家位置）：
-   攻方人机自己选主攻点 + 分推点：两组从出生就分头走（4 人分 2+2、5 人分 3+2），
-   可与玩家去的点完全不同。单包制：C4 在出生地，离包最近的攻方人机去捡，
-   谁捡到谁在自己分到的点下包；带包者阵亡包掉原地，下一名最近的人机去捡，下包后全队守包。
-   守方人机自己分配守点（4 人分 2/1/1、5 人分 2/2/1，哪个点多一人随机）。
-   出生站位也按各自路线散开：去 A 点的站西侧、去 C 点的站东侧、去 B 点的站中间，
-   开局就分头出发，不围在玩家身边。玩家不弹选点界面，自由行动。 */
+   v63 攻方三路分工：主攻 2 人直扑主攻点、包抄 1 人绕侧翼后路切入、
+   佯攻 1~2 人到假点外围开火造势引守方转点，主攻接火/下包/超时后转点汇合。
+   单包制：C4 在出生地，主攻组优先去捡，带包人跟主攻走（佯攻/包抄捡到自动转主攻），
+   带包者阵亡包掉原地，下一名主攻人机去捡，下包后全队守包。
+   守方人机自己分配守点（4 人分 2/1/1、5 人分 2/2/1）并交叉火力站位，
+   听见某点持续枪声或点内队友阵亡就转点回防（一路直扑、一路绕后包抄）。
+   出生站位按各自路线散开，开局就分头出发，不围在玩家身边。玩家自由行动。 */
 function shuffleArr(a){
   for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));
     var tmp=a[i];a[i]=a[j];a[j]=tmp;}
@@ -9794,23 +9965,33 @@ function placeAtSpawnLane(bot,site,slotInSite){
 }
 function assignBotPlans(){
   var order=shuffleArr(SITE_KEYS.slice());
-  var mainSite=order[0],secondSite=order[1];
-  S.atkSite=mainSite; S.enemySite=mainSite; S.secondSite=secondSite;
-  /* 攻方：第一个攻方人机必在主攻组，其余随机分进主攻/分推两组（谁带包由拾取决定） */
+  var mainSite=order[0],feintSite=order[1];
+  S.atkSite=mainSite; S.enemySite=mainSite; S.secondSite=feintSite;
+  TAC.mainSite=mainSite; TAC.feintSite=feintSite; TAC.feintDone=false;
+  TAC.noise=[]; TAC.defRotateSite=null; TAC.defRotateT=-99;
+  TAC.defusePeak=0;
+  /* 攻方三路分工（与玩家走位无关）：主攻 2 人直扑、包抄 1 人绕后、佯攻 1~2 人假点造势；
+     谁捡到包谁跟主攻走，佯攻/包抄带包自动转主攻路线 */
   var atks=bots.filter(function(b){return b.team==="atk";});
-  var mainCount=atks.length>=5?3:2;
   var rest=shuffleArr(atks.slice(1));
-  var groups=[[mainSite,"main",[atks[0]].concat(rest.slice(0,mainCount-1))],
-              [secondSite,"second",rest.slice(mainCount-1)]];
+  var mainGroup=[atks[0]].concat(rest.slice(0,1));
+  var flankGroup=rest.slice(1,2);
+  var feintGroup=rest.slice(2);
   S.atkPlan={}; SITE_KEYS.forEach(function(k){S.atkPlan[k]=0;});
-  groups.forEach(function(g){
-    g[2].forEach(function(b,i){
-      b.atkSite=g[0]; b.guardSite=null; b.home=null; b.role=g[1]; b.siteSlot=i;
-      b.pushSpeed=(b===atks[0])?5.05:5.1+Math.random()*0.45; /* 速度略有差别，队伍自然拉开不抱团 */
-      S.atkPlan[g[0]]++;
-      placeAtSpawnLane(b,g[0],i);
-    });
-  });
+  function setAtk(b,role,site,i){
+    b.atkSite=site; b.guardSite=null; b.home=null; b.role=role; b.tacRole=role;
+    b.siteSlot=i;
+    b.pushSpeed=(b===atks[0])?5.05:5.1+Math.random()*0.45; /* 速度略有差别，队伍自然拉开不抱团 */
+    b.via=(role==="flank")?tacFlankRoute(mainSite):[]; b.viaI=0;
+    b.feintT=0; b.feintShotT=1+Math.random()*1.5;
+    b.trade=null; b.heardT=-99; b.rotateSite=null; b.reactionNeed=0.42;
+    b.seenKey=null; b.lastSeenKey=null; b.visibleTarget=null;
+    S.atkPlan[site]++;
+    placeAtSpawnLane(b,site,i);
+  }
+  mainGroup.forEach(function(b,i){setAtk(b,"main",mainSite,i);});
+  flankGroup.forEach(function(b,i){setAtk(b,"flank",mainSite,i);});
+  feintGroup.forEach(function(b,i){setAtk(b,"feint",feintSite,i);});
   /* 守方：每个点都有人守，多出的人随机加到某个点（校园三点/砂城两点） */
   var defs=bots.filter(function(b){return b.team==="def";});
   var counts={},extra=defs.length-SITE_KEYS.length,oi=0;
@@ -9825,8 +10006,14 @@ function assignBotPlans(){
     var spots=DEF_GUARD_SPOTS[site];
     var slotInSite=used[site]++;
     var sp=spots[Math.min(slotInSite,spots.length-1)];
-    b.guardSite=site; b.atkSite=null; b.role="guard"; b.siteSlot=slotInSite;
+    b.guardSite=site; b.atkSite=null; b.role="guard"; b.tacRole="guard";
+    b.siteSlot=slotInSite;
     b.pushSpeed=5.1+Math.random()*0.45;
+    b.via=[]; b.viaI=0; b.trade=null; b.heardT=-99; b.rotateSite=null;
+    b.reactionNeed=0.42; b.seenKey=null; b.lastSeenKey=null;
+    b.visibleTarget=null;
+    var gyaws=TAC_GUARD_YAW[MAP_ID]&&TAC_GUARD_YAW[MAP_ID][site];
+    b.guardYaw=gyaws?gyaws[Math.min(slotInSite,gyaws.length-1)]:Math.PI; /* 交叉火力朝向 */
     b.home=new THREE.Vector3(sp[0],0,sp[1]);
     placeAtSpawnLane(b,site,slotInSite);
   });
@@ -9905,14 +10092,18 @@ function dropBombByPlayer(){
   plantProgress=0; plantingNow=false;
   beep(520,0.08,"square",0.06,-120);
 }
-/* 包在地上时：离包最近的存活攻方人机负责去捡（其余人机照常分头推进） */
+/* 包在地上时：主攻组离包最近的人机负责去捡（带包跟主攻），主攻全灭才轮到其他路 */
 function bombFetcher(){
   if(bomb.state!=="ground")return null;
   var best=null,bd=1e9;
-  bots.forEach(function(b){
-    if(b.team!=="atk"||!b.alive)return;
-    var d=Math.hypot(b.pos.x-bomb.pos.x,b.pos.z-bomb.pos.z);
-    if(d<bd){bd=d;best=b;}
+  [true,false].forEach(function(mainOnly){
+    if(best)return;
+    bots.forEach(function(b){
+      if(b.team!=="atk"||!b.alive)return;
+      if(mainOnly&&b.tacRole!=="main")return;
+      var d=Math.hypot(b.pos.x-bomb.pos.x,b.pos.z-bomb.pos.z);
+      if(d<bd){bd=d;best=b;}
+    });
   });
   return best;
 }
@@ -9995,9 +10186,9 @@ function startRoundInner(opts){
     return bots.some(function(b){return b.team===S.playerTeam&&(isAtk?b.atkSite:b.guardSite)===k;});
   }).join("/");
   if(isAtk){
-    $("countSub").textContent=modeConfig().short+" · 第 "+S.round+" 回合 · 攻方 · 队友分头打 "+mateSites+" 点 · C4 在出生地 · 按 B 买枪（倒计时结束关闭）";
+    $("countSub").textContent=modeConfig().short+" · 第 "+S.round+" 回合 · 攻方 · 队友主攻/佯攻/包抄分头打 "+mateSites+" 点 · C4 在出生地 · 按 B 买枪（倒计时结束关闭）";
   }else{
-    $("countSub").textContent=modeConfig().short+" · 第 "+S.round+" 回合 · 守方 · 队友分守 "+mateSites+" 点 · 按 B 买枪（倒计时结束关闭）";
+    $("countSub").textContent=modeConfig().short+" · 第 "+S.round+" 回合 · 守方 · 队友分守 "+mateSites+" 点交叉火力 · 按 B 买枪（倒计时结束关闭）";
   }
   $("countNum").textContent="7";
   $("countSub").style.color=isAtk?"#ff8b96":"#8fc6ff";
@@ -10342,13 +10533,14 @@ function damageBot(bot,dmg,attackerName,attackerTeam,isPlayer,part,weaponName){
     /* 无 Death 动画时由 updateDeadBot 每帧缓动倒地，不再瞬间躺平 */
     bu.plate.visible=false; bu.marker.visible=false; bu.ring.visible=false; bu.disc.visible=false;
     if(bu.rifle)bu.rifle.visible=false;
+    tacOnBotDeath(bot,attackerName); /* v63 附近队友补枪 / 守方转点回防 */
     killFeed(attackerName+" 击杀 "+bot.name,attackerTeam==="atk"?"#ff8b96":"#8fc6ff",weaponName||"突击步枪",part==="head");
     updateHUD();
     if(isPlayer){S.kills++; S.money+=300; updateHUD(); hitmark(part==="head"?"head":"kill",dmg);
       showKillBadge(bot.name,part==="head",WEAPONS[curWeapon].short);}
     checkElimination();
     ensureSpectateTarget(); /* 被观战的队友阵亡：镜头自动顺延到下一名存活队友 */
-  }else if(isPlayer){ hitmark(part==="head"?"head":"hit",dmg); beep(part==="head"?1180:760,0.05,"square",0.045); if(part==="head")setTimeout(function(){beep(1560,0.06,"sine",0.05);},45); }
+  }else{ tacOnBotHurt(bot,attackerName); if(isPlayer){ hitmark(part==="head"?"head":"hit",dmg); beep(part==="head"?1180:760,0.05,"square",0.045); if(part==="head")setTimeout(function(){beep(1560,0.06,"sine",0.05);},45); } }
 }
 function damagePlayer(dmg,attackerName,part,sourcePos,weaponName){
   if(!S.playerAlive||S.phase!=="playing")return;
@@ -10499,6 +10691,7 @@ function playerShoot(){
   triggerPull=1; inspectT=0; /* 食指扣扳机；开火取消检视 */
   if(w.ammo<=0){ beep(300,0.06,"square",0.05); startReload(); return; }
   w.ammo--; fireCd=w.cd;
+  emitNoise(player.pos.x,player.pos.z,S.playerTeam); /* v63 枪声：人机听声预瞄/转点 */
   var feel=feelOf(w);
   crosshairBloom=Math.min(18,crosshairBloom+3+feel.vert*4);
   shotSound(false,w.sound); muzzle.intensity=w.scopeFov?44:30;
@@ -10596,6 +10789,7 @@ function startReload(){
 function botShoot(bot,target){
   bot.lastShot=performance.now()/1000;
   shotSound(true);
+  emitNoise(bot.pos.x,bot.pos.z,bot.team); /* v63 枪声事件 */
   var from=new THREE.Vector3(bot.pos.x,1.35+(bot.y||0),bot.pos.z);
   /* 人机枪法：50% 概率锁头，其余 35% 打身体、15% 打腿；命中后按步枪部位伤害结算 */
   var roll=Math.random();
@@ -11033,11 +11227,43 @@ function updateBot(bot,dt){
   var visible=null,visDist=1e9;
   if(bot.losT<=0){
     bot.losT=0.085+(bot.slot||0)*0.016;
+    var cands=[];
     botTargets(bot).forEach(function(t){
       var tp=new THREE.Vector3(t.pos.x,1.3+(t.y||0),t.pos.z);
       var d=eye.distanceTo(tp);
-      if(d<46&&d<visDist&&hasLOS(eye,tp)){visible=t;visDist=d;}
+      if(d<46&&hasLOS(eye,tp))cands.push({t:t,d:d});
     });
+    cands.sort(function(a,b){return a.d-b.d;});
+    visible=cands.length?cands[0].t:null;
+    visDist=cands.length?cands[0].d:1e9;
+    /* 集火补枪：队友正在打的敌人优先（距离别差太多） */
+    for(var ci=0;ci<cands.length;ci++){
+      var ct=cands[ci];
+      var focused=bots.some(function(m){
+        return m!==bot&&m.alive&&m.team===bot.team&&m.visibleTarget&&
+          ((ct.t.isPlayer&&m.visibleTarget.isPlayer)||
+           (!ct.t.isPlayer&&m.visibleTarget.ref===ct.t.ref));});
+      if(focused&&ct.d<visDist*1.45+4){visible=ct.t;visDist=ct.d;break;}
+    }
+    var newKey=visible?(visible.isPlayer?"player":visible.ref):null;
+    if(newKey&&newKey!==bot.seenKey){
+      /* 反应时间像人：每次重新发现敌人 0.34~0.58 秒；
+         刚听见那个方向枪声预瞄对了、或同一敌人短暂脱视又出现，反应更快 */
+      var base=(GAME_MODE==="practice"&&bot.team!==S.playerTeam)?
+        modeConfig().enemyReaction:0.34;
+      bot.reactionNeed=base+Math.random()*0.24;
+      if(bot.heardT&&tacNow()-bot.heardT<4){
+        var hd=Math.atan2(-(bot.heardX-bot.pos.x),-(bot.heardZ-bot.pos.z));
+        var td=Math.atan2(-(visible.pos.x-bot.pos.x),-(visible.pos.z-bot.pos.z));
+        var dd=Math.abs(((hd-td)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI);
+        if(dd<0.45)bot.reactionNeed*=0.55;
+      }
+      if(bot.lastSeenKey===newKey&&tacNow()-(bot.lastSeenT||0)<1.4)
+        bot.reactionNeed*=0.45;
+      bot.reaction=0;
+    }
+    if(newKey){bot.lastSeenKey=newKey;bot.lastSeenT=tacNow();}
+    bot.seenKey=newKey;
     bot.visibleTarget=visible; bot.visibleDist=visDist;
   }else if(bot.visibleTarget){
     var vt=bot.visibleTarget;
@@ -11069,35 +11295,77 @@ function updateBot(bot,dt){
         bot.pos.x+=mv2.x*vl*dt; bot.pos.z+=mv2.z*vl*dt;
       }
     }
-    var reactionNeed=(GAME_MODE==="practice"&&bot.team!==S.playerTeam)?modeConfig().enemyReaction:0.42;
+    var reactionNeed=bot.reactionNeed||0.42;
     if(bot.reaction>reactionNeed&&bot.shootCd<=0){
-      botShoot(bot,visible);
-      bot.burst++;
-      if(bot.burst>=3){bot.burst=0;bot.shootCd=(GAME_MODE==="practice"&&bot.team!==S.playerTeam)?modeConfig().enemyBurstCd:1.0;}else bot.shootCd=0.2;
+      if(tryBotShoot(bot,visible)){ /* 开枪前必查视线，不穿墙透视 */
+        bot.burst++;
+        if(bot.burst>=3){bot.burst=0;bot.shootCd=(GAME_MODE==="practice"&&bot.team!==S.playerTeam)?modeConfig().enemyBurstCd:1.0;}else bot.shootCd=0.2;
+      }else{bot.visibleTarget=null;bot.seenKey=null;bot.reaction*=0.4;}
     }
   }else if(!escaping){
     bot.reaction=0; bot.burst=0;
-    if(bot.team==="atk"){
+    var nowS=tacNow();
+    if(bot.trade&&nowS-bot.trade.t<6&&bot!==carrierBot()&&
+       !(S.planted&&bot.team==="def")){
+      /* 补枪：压到队友倒下处前一步，架住凶手方向 */
+      var tr=bot.trade;
+      var tdx=tr.x-bot.pos.x,tdz=tr.z-bot.pos.z,tdl=Math.hypot(tdx,tdz)||1;
+      var peek=new THREE.Vector3(tr.x-tdx/tdl*2.6,0,tr.z-tdz/tdl*2.6);
+      if(tdl>3.4&&Math.hypot(peek.x-bot.pos.x,peek.z-bot.pos.z)>1.3)
+        moveBotAlong(bot,peek,5.9,dt);
+      else if(tr.ax!=null)
+        bot.yaw=lerpAngle(bot.yaw,
+          Math.atan2(-(tr.ax-bot.pos.x),-(tr.az-bot.pos.z)),Math.min(1,dt*7));
+      else
+        bot.yaw=lerpAngle(bot.yaw,Math.atan2(-tdx,-tdz),Math.min(1,dt*7));
+    }else if(bot.team==="atk"){
       /* 攻方人机（队友或敌方都一样）：按自己分到的点独立推进（主攻组/分推组）；
          包在地上时最近的人机去捡，带包者在自己所在的点下包、其余掩护；下包后守包。 */
       var atkSiteKey=bot.atkSite||S.atkSite||S.enemySite||"B";
       var sitePos=SITES[atkSiteKey],siteX=sitePos.x,siteZ=sitePos.z;
       if(S.planted&&S.spikePos){
+        /* 守包：外围散开面朝守方来路交叉架枪，听见枪声转头预瞄 */
         var guardOff=[[-4.5,3.5],[4.5,3.5],[-4.5,-3.5],[4.5,-3.5],[0,5.5]][bot.slot%5];
         var gt=new THREE.Vector3(S.spikePos.x+guardOff[0],0,S.spikePos.z+guardOff[1]);
         if(Math.hypot(gt.x-bot.pos.x,gt.z-bot.pos.z)>1.6)moveBotAlong(bot,gt,bot.pushSpeed||5.0,dt);
-        else bot.yaw=lerpAngle(bot.yaw,Math.PI,Math.min(1,dt*4)); /* 面朝来路守包 */
+        else{
+          var dh=mapConfig().defHome;
+          var gy=(bot.heardT&&nowS-bot.heardT<4)?
+            Math.atan2(-(bot.heardX-bot.pos.x),-(bot.heardZ-bot.pos.z)):
+            Math.atan2(-(dh.x-bot.pos.x),-(dh.z-bot.pos.z))+
+              Math.sin(nowS/1.7+bot.bob)*0.4;
+          bot.yaw=lerpAngle(bot.yaw,gy,Math.min(1,dt*4));
+        }
       }else if(bomb.state==="ground"&&bot===bombFetcher()){
         /* 包在地上：离包最近的攻方人机去捡（开局出生地 / 带包者阵亡掉落都一样） */
         bot.planting=0;
         if(Math.hypot(bomb.pos.x-bot.pos.x,bomb.pos.z-bot.pos.z)>1.2)
           moveBotAlong(bot,bomb.pos,bot.pushSpeed||5.2,dt);
         else bot.yaw=lerpAngle(bot.yaw,Math.atan2(-(bomb.pos.x-bot.pos.x),-(bomb.pos.z-bot.pos.z)),Math.min(1,dt*6));
-      }else{
-        if(bot===carrierBot()){
-          /* 只有真正带包的人机才能下包，在自己分到的点下 */
+      }else if(bot===carrierBot()){
+        tacCarrierCheck(bot); /* 带包人跟主攻：佯攻/包抄捡到包转主攻路线 */
+        atkSiteKey=bot.atkSite; sitePos=SITES[atkSiteKey];
+        siteX=sitePos.x; siteZ=sitePos.z;
+        /* 主攻还没进点时跟在主攻身后，不自己先冲点送包 */
+        var lead=null,leadD=1e9;
+        bots.forEach(function(m){
+          if(m!==bot&&m.alive&&m.team==="atk"&&m.tacRole==="main"){
+            var d=Math.hypot(m.pos.x-siteX,m.pos.z-siteZ);
+            if(d<leadD){leadD=d;lead=m;}
+          }});
+        var mySiteD=Math.hypot(bot.pos.x-siteX,bot.pos.z-siteZ);
+        if(lead&&leadD>11&&mySiteD>13){
+          var home=mapConfig().atkHome;
+          var hx=home.x-lead.pos.x,hz=home.z-lead.pos.z,hl=Math.hypot(hx,hz)||1;
+          var follow=new THREE.Vector3(lead.pos.x+hx/hl*4.6,0,lead.pos.z+hz/hl*4.6);
+          bot.planting=0;
+          if(Math.hypot(follow.x-bot.pos.x,follow.z-bot.pos.z)>1.4)
+            moveBotAlong(bot,follow,bot.pushSpeed||5.2,dt);
+          else bot.yaw=lerpAngle(bot.yaw,
+            Math.atan2(-(siteX-bot.pos.x),-(siteZ-bot.pos.z)),Math.min(1,dt*5));
+        }else{
           var plantSpot=new THREE.Vector3(siteX,0,siteZ);
-          if(Math.hypot(plantSpot.x-bot.pos.x,plantSpot.z-bot.pos.z)<1.8){
+          if(mySiteD<1.8){
             channeling=true;
             bot.planting+=dt;
             bot.yaw=lerpAngle(bot.yaw,Math.PI,Math.min(1,dt*5));
@@ -11106,41 +11374,149 @@ function updateBot(bot,dt){
             bot.planting=0;
             moveBotAlong(bot,plantSpot,bot.pushSpeed||5.2,dt);
           }
+        }
+      }else if(bot.tacRole==="feint"&&!TAC.feintDone){
+        /* 佯攻：假点外围探头拉扯 + 开火造势，引守方转点 */
+        var fp=tacFeintPos(bot);
+        if(Math.hypot(fp.x-bot.pos.x,fp.z-bot.pos.z)>2.0){
+          moveBotAlong(bot,fp,bot.pushSpeed||5.2,dt);
         }else{
-          var pushOff=[[-4,4],[4,4],[0,7],[-5,-1],[5,-1]][(bot.siteSlot||0)%5];
+          bot.feintT=(bot.feintT||0)+dt;
+          bot.feintShotT-=dt;
+          bot.yaw=lerpAngle(bot.yaw,
+            Math.atan2(-(siteX-bot.pos.x),-(siteZ-bot.pos.z)),Math.min(1,dt*6));
+          var px2=-(siteZ-bot.pos.z),pz2=(siteX-bot.pos.x);
+          var pl=Math.hypot(px2,pz2)||1;
+          var swayDir=Math.cos(nowS*0.9+bot.bob)>=0?1:-1;
+          bot.wantMove=true;
+          bot.wantDirX=px2/pl*swayDir; bot.wantDirZ=pz2/pl*swayDir;
+          bot.wantSpeed=1.4;
+          var mvF=botSlideDir(bot,bot.wantDirX,bot.wantDirZ);
+          bot.pos.x+=mvF.x*1.4*dt; bot.pos.z+=mvF.z*1.4*dt;
+          if(bot.feintShotT<=0){
+            bot.feintShotT=2.1+Math.random()*1.6;
+            tacFeintShot(bot);
+          }
+          if(bot.feintT>15)TAC.feintDone=true; /* 造势够久，收队汇合 */
+        }
+      }else{
+        /* 主攻 / 包抄 / 佯攻汇合 */
+        if(bot.tacRole==="feint"){ /* 佯攻转点汇合：经中路切主攻点侧面 */
+          bot.tacRole="converge"; bot.atkSite=TAC.mainSite;
+          bot.via=tacConvergeVia(); bot.viaI=0; resetBotNav(bot);
+          atkSiteKey=bot.atkSite; sitePos=SITES[atkSiteKey];
+          siteX=sitePos.x; siteZ=sitePos.z;
+        }
+        var escortTarget=null,carrier=carrierBot();
+        if(carrier&&carrier!==bot&&bot.tacRole==="main"){
+          /* 主攻里离带包人最近的一个护包掩护（主攻只剩一人时他去打头阵不护包） */
+          var mainsAlive=bots.filter(function(m){
+            return m.alive&&m.team==="atk"&&m.tacRole==="main"&&m!==carrier;});
+          var amEscort=mainsAlive.length>=2;
+          mainsAlive.forEach(function(m){
+            if(m!==bot&&
+               Math.hypot(m.pos.x-carrier.pos.x,m.pos.z-carrier.pos.z)<
+               Math.hypot(bot.pos.x-carrier.pos.x,bot.pos.z-carrier.pos.z))
+              amEscort=false;
+          });
+          if(amEscort&&Math.hypot(carrier.pos.x-siteX,carrier.pos.z-siteZ)>12)
+            escortTarget=carrier;
+        }
+        if(bot.tacRole==="flank"&&tacElapsed()<3){
+          /* 包抄晚出发 3 秒，和主攻同时压到点 */
+          bot.yaw=lerpAngle(bot.yaw,
+            Math.atan2(-(siteX-bot.pos.x),-(siteZ-bot.pos.z)),Math.min(1,dt*4));
+        }else if(escortTarget){
+          var et=new THREE.Vector3(
+            escortTarget.pos.x+(siteX-escortTarget.pos.x)*0.18+2.6,0,
+            escortTarget.pos.z+(siteZ-escortTarget.pos.z)*0.18);
+          if(Math.hypot(et.x-bot.pos.x,et.z-bot.pos.z)>1.5)
+            moveBotAlong(bot,et,bot.pushSpeed||5.2,dt);
+          else bot.yaw=lerpAngle(bot.yaw,
+            Math.atan2(-(siteX-bot.pos.x),-(siteZ-bot.pos.z)),Math.min(1,dt*5));
+        }else if(tacFollowVia(bot,bot.pushSpeed||5.2,dt)){
+          /* 沿包抄/汇合路线推进 */
+        }else{
+          var pushOff=(bot.tacRole==="flank")?
+            [[0,-6.5],[-5,-4],[5,-4]][(bot.siteSlot||0)%3]:
+            [[-4,4],[4,4],[0,7],[-5,-1],[5,-1]][(bot.siteSlot||0)%5];
           var pt=new THREE.Vector3(siteX+pushOff[0],0,siteZ+pushOff[1]);
-          if(Math.hypot(pt.x-bot.pos.x,pt.z-bot.pos.z)>1.7)moveBotAlong(bot,pt,bot.pushSpeed||5.2,dt);
-          else bot.yaw=lerpAngle(bot.yaw,Math.PI+Math.sin(performance.now()/1600+bot.bob)*0.5,Math.min(1,dt*4));
+          if(Math.hypot(pt.x-bot.pos.x,pt.z-bot.pos.z)>1.7)
+            moveBotAlong(bot,pt,bot.pushSpeed||5.2,dt);
+          else{
+            var hy=(bot.heardT&&nowS-bot.heardT<4)?
+              Math.atan2(-(bot.heardX-bot.pos.x),-(bot.heardZ-bot.pos.z)):
+              Math.PI+Math.sin(nowS/1.6+bot.bob)*0.5;
+            bot.yaw=lerpAngle(bot.yaw,hy,Math.min(1,dt*4));
+          }
         }
       }
     }else{
-      /* 守方人机（敌人或队友都一样）：没下包守自己分到的点；下包后赶往包点，
-         前两名到场的拆包、其余守在包点外围。只认包点位置，不隔墙追人。 */
+      /* 守方人机（敌人或队友都一样）：分点交叉火力；听声/队友阵亡转点回防包抄；
+         下包后一人拆包、其余外围架枪看入口。只认包点位置，不隔墙追人。 */
       if(S.planted&&S.spikePos){
+        var roles=tacDefuseRoles();
         var dSpike=Math.hypot(S.spikePos.x-bot.pos.x,S.spikePos.z-bot.pos.z);
-        var defAlive=bots.filter(function(b){return b.team==="def"&&b.alive;});
-        var defRank=defAlive.indexOf(bot);
-        if(defRank>=2){
-          bot.defusing=0;
-          var coverOff=[[-5,4],[5,4],[-5,-4],[5,-4],[0,6.5]][bot.slot%5];
-          var ct=new THREE.Vector3(S.spikePos.x+coverOff[0],0,S.spikePos.z+coverOff[1]);
-          if(Math.hypot(ct.x-bot.pos.x,ct.z-bot.pos.z)>1.6)moveBotAlong(bot,ct,5.9,dt);
-          else bot.yaw=lerpAngle(bot.yaw,Math.PI+Math.sin(performance.now()/1600+bot.bob)*0.5,Math.min(1,dt*4));
-        }else if(dSpike<2.6){
-          channeling=true;
-          bot.defusing+=dt;
-          bot.yaw=Math.atan2(-(S.spikePos.x-bot.pos.x),-(S.spikePos.z-bot.pos.z));
-          if(bot.defusing>=7){ endRound(false,"C4被拆除"); return; }
+        if(roles.defusers.indexOf(bot)>=0){
+          if(dSpike<2.6){
+            channeling=true;
+            if(bot.defusing<=0)
+              bot.defusing=Math.max(0,Math.max(TAC.defusePeak||0,
+                (S.defuseProgress||0)*7)*0.8); /* 接力拆包不从零开始 */
+            bot.defusing+=dt;
+            TAC.defusePeak=Math.max(TAC.defusePeak||0,bot.defusing);
+            bot.yaw=Math.atan2(-(S.spikePos.x-bot.pos.x),-(S.spikePos.z-bot.pos.z));
+            if(bot.defusing>=7){ endRound(false,"C4被拆除"); return; }
+          }else{
+            bot.defusing=0;
+            moveBotAlong(bot,S.spikePos,5.9,dt); /* 全速赶往包点拆包 */
+          }
         }else{
           bot.defusing=0;
-          moveBotAlong(bot,S.spikePos,5.9,dt); /* 回防全速赶往包点拆包 */
+          var ci=roles.cover.indexOf(bot);
+          var cs=tacCoverSpot(ci<0?0:ci);
+          var ct=new THREE.Vector3(cs.x,0,cs.z);
+          if(Math.hypot(ct.x-bot.pos.x,ct.z-bot.pos.z)>1.7)
+            moveBotAlong(bot,ct,5.9,dt);
+          else{
+            var cy=(bot.heardT&&nowS-bot.heardT<4)?
+              Math.atan2(-(bot.heardX-bot.pos.x),-(bot.heardZ-bot.pos.z)):
+              cs.yaw+Math.sin(nowS/1.8+bot.bob)*0.35;
+            bot.yaw=lerpAngle(bot.yaw,cy,Math.min(1,dt*4)); /* 架枪看入口 */
+          }
+        }
+      }else if(bot.tacRole==="rotate"&&bot.rotateSite){
+        /* 转点回防：一路直扑、一路绕后包抄，到点接管守位 */
+        if(tacFollowVia(bot,5.9,dt)){
+          /* 沿绕后路线回防 */
+        }else{
+          var rspots=DEF_GUARD_SPOTS[bot.rotateSite]||
+            [[SITES[bot.rotateSite].x,SITES[bot.rotateSite].z]];
+          var taken=bots.filter(function(m){
+            return m!==bot&&m.alive&&m.team==="def"&&
+              m.guardSite===bot.rotateSite;}).length;
+          var rsp=rspots[Math.min(taken,rspots.length-1)];
+          var rt=new THREE.Vector3(rsp[0],0,rsp[1]);
+          if(Math.hypot(rt.x-bot.pos.x,rt.z-bot.pos.z)>1.6)
+            moveBotAlong(bot,rt,5.9,dt);
+          else{
+            bot.guardSite=bot.rotateSite; bot.home=rt.clone();
+            var ryaws=TAC_GUARD_YAW[MAP_ID]&&TAC_GUARD_YAW[MAP_ID][bot.rotateSite];
+            bot.guardYaw=ryaws?ryaws[Math.min(taken,ryaws.length-1)]:Math.PI;
+            bot.tacRole="guard"; bot.rotateSite=null; resetBotNav(bot);
+          }
         }
       }else if(bot.home&&Math.hypot(bot.home.x-bot.pos.x,bot.home.z-bot.pos.z)>1.4){
         bot.defusing=0;
         moveBotAlong(bot,bot.home,bot.pushSpeed||5.3,dt); /* 出生后赶去自己分守的点位 */
       }else{
         bot.defusing=0;
-        bot.yaw=lerpAngle(bot.yaw,Math.PI+Math.sin(performance.now()/1800+bot.bob)*0.45,Math.min(1,dt*3));
+        /* 交叉火力站位 + 听见枪声转头预瞄 */
+        var gy2=(bot.heardT&&nowS-bot.heardT<4)?
+          Math.atan2(-(bot.heardX-bot.pos.x),-(bot.heardZ-bot.pos.z)):
+          (bot.guardYaw!=null?bot.guardYaw:Math.PI)+
+            Math.sin(nowS/1.8+bot.bob)*0.32;
+        bot.yaw=lerpAngle(bot.yaw,gy2,Math.min(1,dt*3.5));
       }
     }
   }
@@ -11149,6 +11525,14 @@ function updateBot(bot,dt){
     bot.pos.z+=(bot.escapeDirZ||0)*5.6*dt;
     bot.wantMove=false;
   }
+  bots.forEach(function(m){ /* 队友间软分离：不叠在一起穿模 */
+    if(m===bot||!m.alive)return;
+    var sx=bot.pos.x-m.pos.x,sz=bot.pos.z-m.pos.z,sd=Math.hypot(sx,sz);
+    if(sd>0.01&&sd<1.05){
+      bot.pos.x+=sx/sd*(1.05-sd)*0.5;
+      bot.pos.z+=sz/sd*(1.05-sd)*0.5;
+    }
+  });
   collide(bot.pos,0.45,(bot.y||0)+0.35); /* feetY 抬高 0.35：能迈上 0.95 以内的台阶 */
   /* 垂直：顺台阶爬升 / 跳跃 / 走出平台边缘掉落 */
   var support=botSupportY(bot);
@@ -13085,6 +13469,7 @@ function tickInner(){
           if(tick._hint){tick._hint="";$("hint").style.display="none";}
         }
         if(S.phase==="playing"){
+          updateTactics(dt); /* v63 佯攻汇合时机 */
           bots.forEach(function(b,bi){
             if(SOFTWARE_GL&&b.alive&&camera.position.distanceToSquared(b.pos)>900&&((tickFrame+bi)%2===0))return;
             updateBot(b,SOFTWARE_GL&&camera.position.distanceToSquared(b.pos)>900?dt*2:dt);
@@ -13455,6 +13840,80 @@ async function runSelfTest(){
     check("开火",fireWait>=0,"wait="+fireWait+"ms ammo "+ammo0+"->"+WEAPONS[0].ammo+
       " phase="+S.phase+" alive="+S.playerAlive+
       (SOFTWARE_GL?" (软件档无自动指针锁，合成点击验证)":""));
+    /* ===== v63 AI 战术包抄配合自检 ===== */
+    var atkBots=bots.filter(function(b){return b.team==="atk";});
+    var defBots=bots.filter(function(b){return b.team==="def";});
+    var roleSet={};
+    atkBots.forEach(function(b){roleSet[b.tacRole]=1;});
+    check("v63攻方主攻/佯攻/包抄分工",
+      !!(roleSet.main&&roleSet.feint&&roleSet.flank&&TAC.mainSite&&
+         TAC.feintSite&&TAC.mainSite!==TAC.feintSite),
+      "roles="+atkBots.map(function(b){
+        return b.name+":"+b.tacRole+"->"+b.atkSite;}).join(" ")+
+      " main="+TAC.mainSite+" feint="+TAC.feintSite);
+    var byGuard={};
+    defBots.forEach(function(b){
+      (byGuard[b.guardSite]=byGuard[b.guardSite]||[]).push(b);});
+    var crossDiff=0;
+    Object.keys(byGuard).forEach(function(k){
+      if(byGuard[k].length>=2)
+        crossDiff=Math.max(crossDiff,
+          Math.abs(byGuard[k][0].guardYaw-byGuard[k][1].guardYaw));});
+    check("v63守方分点交叉火力",
+      defBots.every(function(b){return b.guardYaw!=null;})&&crossDiff>0.6,
+      "guards="+defBots.map(function(b){
+        return b.guardSite+"@"+(b.guardYaw||0).toFixed(2);}).join(" ")+
+      " crossDiff="+crossDiff.toFixed(2));
+    /* 听声转点：两名守方同守一点，另一点持续枪声应抽人回防 */
+    var homeSite=defBots[0].guardSite;
+    var rotSite=SITE_KEYS.filter(function(k){return k!==homeSite;})[0];
+    var thirdSite=SITE_KEYS.filter(function(k){
+      return k!==homeSite&&k!==rotSite;})[0]||homeSite;
+    defBots.forEach(function(b,i){
+      b.alive=true; b.hp=Math.max(b.hp,60);
+      b.tacRole="guard"; b.rotateSite=null;
+      b.guardSite=i<2?homeSite:thirdSite;});
+    TAC.defRotateSite=null; TAC.defRotateT=-99; TAC.noise=[];
+    for(var ni=0;ni<5;ni++)emitNoise(SITES[rotSite].x,SITES[rotSite].z,"atk");
+    var rotators=defBots.filter(function(b){
+      return b.tacRole==="rotate"&&b.rotateSite===rotSite;});
+    check("v63听枪声转点回防",rotators.length>=1,
+      "site="+rotSite+" rotators="+rotators.map(function(b){
+        return b.name+"(via"+(b.via?b.via.length:0)+")";}).join(","));
+    /* 带包跟主攻：佯攻捡到包转主攻路线 */
+    var feintBot=atkBots.filter(function(b){return b.tacRole==="feint";})[0];
+    if(feintBot)tacCarrierCheck(feintBot);
+    check("v63带包人跟主攻",
+      !!feintBot&&feintBot.tacRole==="main"&&feintBot.atkSite===TAC.mainSite,
+      feintBot?(feintBot.name+" role="+feintBot.tacRole+
+        " site="+feintBot.atkSite):"no feint bot");
+    /* 不穿墙开枪：隔墙目标 tryBotShoot 必须拒绝 */
+    var wallBot=defBots[0];
+    var farSite=SITE_KEYS[SITE_KEYS.length-1];
+    wallBot.pos.x=SITES[SITE_KEYS[0]].x; wallBot.pos.z=SITES[SITE_KEYS[0]].z;
+    var farTarget={pos:{x:SITES[farSite].x,z:SITES[farSite].z},
+      y:0,isPlayer:false,ref:null};
+    var losFar=hasLOS(
+      new THREE.Vector3(wallBot.pos.x,1.55,wallBot.pos.z),
+      new THREE.Vector3(farTarget.pos.x,1.26,farTarget.pos.z));
+    var shotBefore=wallBot.lastShot;
+    var firedFar=tryBotShoot(wallBot,farTarget);
+    check("v63不穿墙透视开枪",
+      losFar||(!firedFar&&wallBot.lastShot===shotBefore),
+      "losAcrossMap="+losFar+" fired="+firedFar);
+    /* 拆包架枪分工：一人拆、其余架枪 */
+    S.planted=true; S.plantSite=TAC.mainSite; S.time=28;
+    S.spikePos=new THREE.Vector3(SITES[TAC.mainSite].x,0,SITES[TAC.mainSite].z);
+    defBots.forEach(function(b,i){
+      b.alive=true;
+      b.pos.x=S.spikePos.x+3+i*2; b.pos.z=S.spikePos.z+2;});
+    var droles=tacDefuseRoles();
+    check("v63拆包一人拆其余架枪",
+      droles.defusers.length===1&&droles.cover.length>=2,
+      "defuser="+(droles.defusers[0]&&droles.defusers[0].name)+
+      " cover="+droles.cover.length);
+    S.planted=false; S.plantSite=null; S.spikePos=null; S.time=115;
+    resetBomb(); assignBotPlans(); /* 恢复正常分工继续后续自检 */
     var hand=FP_HANDS.primary;
     check("第一人称五指双手",
       hand&&Object.keys(hand.right.fingers).length===4&&hand.right.thumb.length===3&&
@@ -13688,7 +14147,7 @@ function perfSnapshot(){
   }
   var info=renderer.info||{};
   return {
-    version:"v62",softwareGL:SOFTWARE_GL,quality:savedQuality,isPhone:IS_PHONE,assetTier:v54Tier(),texScale:TEX_SCALE,aniso:TEX_ANISO,
+    version:"v63",softwareGL:SOFTWARE_GL,quality:savedQuality,isPhone:IS_PHONE,assetTier:v54Tier(),texScale:TEX_SCALE,aniso:TEX_ANISO,
     pixelRatio:perfRound(renderer.getPixelRatio()*100)/100,
     drawingBuffer:(function(){var v=new THREE.Vector2();
       renderer.getDrawingBufferSize(v);return [v.x,v.y];})(),
@@ -13758,12 +14217,16 @@ function perfSnapshot(){
 }
 perfMark("lobby-script-ready");
 /* 调试/自测钩子：控制台可查人机寻路与卡住状态 */
-window.__wuwei={version:"v62",mode:function(){return GAME_MODE;},selectMode:selectMode,S:S,getBots:function(){return bots;},
+window.__wuwei={version:"v63",mode:function(){return GAME_MODE;},selectMode:selectMode,S:S,getBots:function(){return bots;},
   getStrawGirl:function(){return bots.filter(function(b){return b.variant==="straw";})[0]||null;},
   characterViews:characterPreviewURLs,player:player,bomb:bomb,
   startRound:startRound,assignBotPlans:assignBotPlans,dropBomb:dropBombByPlayer,
   getScoped:function(){return scoped;},getZoomFov:function(){return zoomFov;},
   findPath:findPath,updateBot:updateBot,resetBotNav:resetBotNav,
+  tac:function(){return TAC;},emitNoise:emitNoise,
+  triggerDefRotate:triggerDefRotate,tacDefuseRoles:tacDefuseRoles,
+  tryBotShoot:tryBotShoot,tacCarrierCheck:tacCarrierCheck,
+  updateTactics:updateTactics,
   colliders:colliders,nav:function(){return{blocked:navBlocked,height:navHeight};},
   renderer:renderer,camera:camera,scene:scene,viewModels:viewModels,hands:FP_HANDS,
   weapons:function(){return WEAPONS;},curWeapon:function(){return curWeapon;},
