@@ -1365,7 +1365,7 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
   </div>
 </div>
 <div id="selfTestPanel" class="hidden" role="dialog" aria-label="性能与玩法自检">
-  <h2>性能与玩法自检 · v60</h2>
+  <h2>性能与玩法自检 · v61</h2>
   <p id="selfTestSummary">尚未运行</p>
   <ul id="selfTestList"></ul>
   <button type="button" id="selfTestClose">关闭自检面板</button>
@@ -1444,7 +1444,7 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
         <div class="cover-mark" aria-hidden="true">五</div>
         <div>
           <div class="cover-logo-name">五位契约</div>
-          <div class="cover-logo-sub">FIVE PACT · v60</div>
+          <div class="cover-logo-sub">FIVE PACT · v61</div>
         </div>
       </div>
       <div class="cover-actions">
@@ -1507,14 +1507,14 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
         <div class="panel-row"><span>当前模式</span><b id="panelMode">竞技 5v5 人机</b></div>
         <div class="panel-row"><span>地图</span><b id="panelMap">青蓝校园 · A/B/C 三点</b></div>
         <div class="panel-row"><span>胜利 / 换边</span><b>先赢 5 回合 · 第 4 回合后</b></div>
-        <div class="panel-row"><span>版本</span><b>v60 · 全面自查修复</b></div>
+        <div class="panel-row"><span>版本</span><b>v61 · 少女高清化</b></div>
         <section class="lobby-section" aria-label="当前装备">
           <h3>当前装备 · 主题皮肤</h3>
           <div id="lobbyLoadout"></div>
         </section>
         <section class="lobby-section update-note" aria-label="更新说明">
           <h3>更新说明</h3>
-          <b>v60</b> 全面自查修复：手机横屏大厅一屏看全（开始/模式/地图/设置/登录/全屏/武器/角色/操作说明不裁切，加载进度改底部小条不挡人）；倒计时大字缩小上移不挡准心；左下血量与右下武器栏加安全边距；第一人称手腕色块补丁去掉、左手贴护木五指包裹更清楚；校园广场过曝压暗、地面纹理更实；WebGL 上下文丢失有恢复遮罩、恢复后资源自动重建。人物定版 V2、双地图、15 件武器、紫曜金纹、倒计时买枪、手机电脑同模型同画质全部保留。</section>
+          <b>v61</b> 少女面部/头发/服装高清化（人物 V2 定版，脸型五官不换）：贴图从源模型重导出，皮肤/内搭/长袜 2 倍重采样锐化，头发丝/眼睛原生分辨率近无损，法线与粗糙度图无损，不再重压发糊；草帽补编织纹理、蝴蝶结补青格纹（此前局内是白板纯色）、帽带/白外套/灰格裙/内搭/白长袜/棕鞋加布料织纹，皮肤微毛孔、头发银蓝光泽、眼睛湿润高光。第一人称手保持 v60 质量不动；双地图、15 件武器、紫曜金纹、倒计时买枪、WebGL 恢复、手机电脑同模型同画质全部保留，加载慢一点换清晰。</section>
         <button type="button" class="panel-start" id="panelStartBtn">开始对局 →</button>
       </aside>
     </main>
@@ -1640,8 +1640,8 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
 var $=function(id){return document.getElementById(id);};
 /* 资产清单：rel -> [GLB 字节数, base64 分片字节数...]（分片 1.4MB/片） */
 var MANIFEST={
-"models/v54/girl-desktop.glb":[4056064,1400000,1400000,1400000,1208088],
-"models/v54/girl-mobile.glb":[3738888,1400000,1400000,1400000,785184],
+"models/v54/girl-desktop.glb":[6235460,1400000,1400000,1400000,1400000,1400000,1313948],
+"models/v54/girl-mobile.glb":[5918284,1400000,1400000,1400000,1400000,1400000,891048],
 "models/v54/desert-desktop.glb":[4368724,1400000,1400000,1400000,1400000,224968],
 "models/v54/desert-mobile.glb":[2615268,1400000,1400000,687024],
 "models/v54/girl-hands.glb":[558832,745112],
@@ -7948,12 +7948,201 @@ function curlFingers(rig,side,amount,trigger){
       -amount*0.45);
   });
 }
+/* ===== v61 少女面部/头发/服装高清化（V2 定版不换脸型）=====
+   GLB 贴图已从源模型重导出：皮肤/内搭/长袜 2 倍重采样+锐化，头发/眼睛
+   原生分辨率 q97 近无损（2 倍头发图 3.8MB 无新细节故不放大），法线/粗糙度/
+   各向异性图无损（旧版 WebP 重压：脸 475KB→56KB、眼睛 1MB→132KB）。
+   源模型里草帽/帽带/蝴蝶结是无贴图纯色（局内白板，与封面定版不符），
+   这里运行时补：草帽编织纹理、青格蝴蝶结、帽带织纹，并给外套/裙/
+   内搭/长袜/棕鞋加布料织纹凹凸、皮肤微毛孔凹凸；头发 sheen+各向异性
+   光泽、眼睛低粗糙湿润高光。几何/脸型/骨骼一律不动，手不碰。 */
+var _girl61Tex=null;
+function girl61Textures(){
+  if(_girl61Tex)return _girl61Tex;
+  function mk(size,draw,srgb){
+    var c=document.createElement("canvas"); c.width=c.height=size;
+    draw(c.getContext("2d"),size);
+    var t=new THREE.CanvasTexture(c);
+    t.wrapS=t.wrapT=THREE.RepeatWrapping;
+    if(srgb)t.colorSpace=THREE.SRGBColorSpace;
+    t.anisotropy=MAX_ANISO; ALL_TEX.push(t); return t;
+  }
+  function noise(g,S,n,alpha,rng){
+    for(var i=0;i<n;i++){
+      var v=110+Math.floor(rng()*110);
+      g.fillStyle="rgba("+v+","+v+","+v+","+alpha+")";
+      g.fillRect(rng()*S,rng()*S,1.6,1.6);
+    }
+  }
+  /* 草帽编织：经纬交错的麦秆格 + 纤维走向线 */
+  function strawDraw(bump){return function(g,S){
+    var rng=rng32(6101),cell=S/16;
+    for(var y=0;y<16;y++)for(var x=0;x<16;x++){
+      var horiz=(x+y)%2===0, t=rng()*0.16-0.08;
+      var base=bump?[168,168,168]:[216,188,132];
+      var c=[base[0]*(1+t),base[1]*(1+t),base[2]*(1+t*0.8)];
+      g.fillStyle=rgb(c); g.fillRect(x*cell,y*cell,cell,cell);
+      for(var k=0;k<5;k++){
+        var f=(k+0.5)/5, sh=0.82+0.30*Math.sin(f*Math.PI);
+        g.fillStyle=rgb([c[0]*sh,c[1]*sh,c[2]*sh],0.55);
+        if(horiz)g.fillRect(x*cell,y*cell+f*cell-1,cell,2);
+        else g.fillRect(x*cell+f*cell-1,y*cell,2,cell);
+      }
+      g.fillStyle="rgba(90,64,30,0.35)";
+      if(horiz)g.fillRect(x*cell,y*cell+cell-1.5,cell,1.5);
+      else g.fillRect(x*cell+cell-1.5,y*cell,1.5,cell);
+    }
+    noise(g,S,2600,0.10,rng);
+  };}
+  /* 青格蝴蝶结：经典 gingham（竖条+横条叠色）+ 布纹噪点 */
+  function ginghamDraw(g,S){
+    var rng=rng32(6102),cell=S/4;
+    g.fillStyle="#f4fbf8"; g.fillRect(0,0,S,S);
+    g.fillStyle="rgba(38,166,154,0.55)";
+    for(var i=0;i<4;i+=2){g.fillRect(i*cell,0,cell,S); g.fillRect(0,i*cell,S,cell);}
+    g.fillStyle="rgba(20,120,112,0.20)";
+    for(var a=0;a<4;a+=2)for(var b=0;b<4;b+=2)g.fillRect(a*cell,b*cell,cell,cell);
+    g.strokeStyle="rgba(18,110,102,0.25)"; g.lineWidth=1;
+    for(var l=0;l<=4;l++){
+      g.beginPath(); g.moveTo(l*cell,0); g.lineTo(l*cell,S); g.stroke();
+      g.beginPath(); g.moveTo(0,l*cell); g.lineTo(S,l*cell); g.stroke();
+    }
+    noise(g,S,3200,0.06,rng);
+  }
+  /* 布料平纹织纹凹凸（外套/裙/内搭/长袜/鞋/帽带共用） */
+  function weaveDraw(g,S){
+    var rng=rng32(6103),cell=S/32;
+    for(var y=0;y<32;y++)for(var x=0;x<32;x++){
+      var horiz=(x+y)%2===0, v=horiz?176:118;
+      v+=Math.floor(rng()*22-11);
+      g.fillStyle="rgb("+v+","+v+","+v+")";
+      g.fillRect(x*cell,y*cell,cell,cell);
+      g.fillStyle="rgba(60,60,60,0.5)";
+      if(horiz)g.fillRect(x*cell,y*cell+cell-1,cell,1);
+      else g.fillRect(x*cell+cell-1,y*cell,1,cell);
+    }
+    noise(g,S,1800,0.08,rng);
+  }
+  /* 皮肤微毛孔凹凸：细噪点+稀疏毛孔点，强度极低只破塑料感 */
+  function poreDraw(g,S){
+    var rng=rng32(6104);
+    g.fillStyle="#8a8a8a"; g.fillRect(0,0,S,S);
+    noise(g,S,9000,0.10,rng);
+    for(var i=0;i<900;i++){
+      g.fillStyle="rgba(70,70,70,0.35)";
+      g.beginPath(); g.arc(rng()*S,rng()*S,0.8+rng()*0.9,0,7); g.fill();
+    }
+  }
+  _girl61Tex={
+    straw:mk(512,strawDraw(false),true),
+    strawBump:mk(512,strawDraw(true),false),
+    gingham:mk(512,ginghamDraw,true),
+    weave:mk(256,weaveDraw,false),
+    pore:mk(256,poreDraw,false)
+  };
+  return _girl61Tex;
+}
+function girl61CloneTex(t,rx,ry){
+  var c=t.clone(); c.needsUpdate=true;
+  c.wrapS=c.wrapT=THREE.RepeatWrapping;
+  c.repeat.set(rx,ry); c.anisotropy=MAX_ANISO;
+  return c;
+}
+/* 草帽/帽带/蝴蝶结几何没有 UV：按包围盒生成投影 UV（只加 uv 属性，
+   不动顶点/骨骼/蒙皮，克隆共享同一几何只生成一次） */
+function girl61GenUV(mesh,mode,repU,repV){
+  var geo=mesh.geometry;
+  if(!geo||geo.attributes.uv||!geo.attributes.position)return;
+  geo.computeBoundingBox();
+  var bb=geo.boundingBox,pos=geo.attributes.position;
+  var sx=Math.max(bb.max.x-bb.min.x,1e-4),sy=Math.max(bb.max.y-bb.min.y,1e-4),
+      sz=Math.max(bb.max.z-bb.min.z,1e-4);
+  var uv=new Float32Array(pos.count*2);
+  for(var i=0;i<pos.count;i++){
+    var x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),u,v;
+    if(mode==="xz"){u=(x-bb.min.x)/sx*repU; v=(z-bb.min.z)/sz*repV;}
+    else if(mode==="cyl"){u=Math.atan2(z-(bb.min.z+bb.max.z)/2,
+      x-(bb.min.x+bb.max.x)/2)/(Math.PI*2)*repU; v=(y-bb.min.y)/sy*repV;}
+    else{u=(x-bb.min.x)/sx*repU; v=(y-bb.min.y)/sy*repV;}
+    uv[i*2]=u; uv[i*2+1]=v;
+  }
+  geo.setAttribute("uv",new THREE.BufferAttribute(uv,2));
+}
+function enhanceGirl61(root){
+  try{
+    var T=girl61Textures(),seen={};
+    root.traverse(function(o){
+      if(!o.isMesh)return;
+      var mats=Array.isArray(o.material)?o.material:[o.material];
+      mats.forEach(function(m){
+        if(!m)return;
+        if(m.name==="Straw")girl61GenUV(o,"xz",22,22);
+        else if(m.name==="HatBand")girl61GenUV(o,"cyl",48,3);
+        else if(m.name==="TealBow")girl61GenUV(o,"xy",1.6,1.6);
+      });
+      mats.forEach(function(m){
+        if(!m||seen[m.uuid])return; seen[m.uuid]=1;
+        var n=m.name||"";
+        if(n==="Straw"){
+          m.map=T.straw; m.bumpMap=T.strawBump; m.bumpScale=0.5;
+          if(m.color)m.color.setHex(0xffffff);
+          if(m.isMeshStandardMaterial){m.roughness=0.88; m.envMapIntensity=0.35;}
+        }else if(n==="HatBand"){
+          m.bumpMap=girl61CloneTex(T.weave,1,1); m.bumpScale=0.35;
+          if(m.isMeshStandardMaterial){m.roughness=0.78; m.envMapIntensity=0.4;}
+        }else if(n==="TealBow"){
+          m.map=T.gingham;
+          m.bumpMap=girl61CloneTex(T.weave,26,26); m.bumpScale=0.22;
+          if(m.color)m.color.setHex(0xffffff);
+          if(m.isMeshStandardMaterial){
+            m.roughness=0.62; m.envMapIntensity=0.55;
+            if("sheen" in m){m.sheen=0.5;
+              if(m.sheenColor)m.sheenColor.setHex(0xbfeee6);
+              m.sheenRoughness=0.55;}
+          }
+        }else if(n==="Fitted cards"){ /* 头发：银蓝光泽，丝缕高光 */
+          if(m.isMeshStandardMaterial){
+            m.roughness=0.38; m.envMapIntensity=1.15;
+            if("sheen" in m){m.sheen=0.65;
+              if(m.sheenColor)m.sheenColor.setHex(0xcfe4ff);
+              m.sheenRoughness=0.42;}
+            if("anisotropy" in m)m.anisotropy=0.65;
+          }
+        }else if(n.indexOf("Cornea")===0){ /* 眼睛：湿润高光 */
+          if(m.isMeshStandardMaterial){m.roughness=0.06; m.envMapIntensity=1.7;}
+        }else if(n==="Character surface"){ /* 皮肤：微毛孔破塑料感 */
+          m.bumpMap=girl61CloneTex(T.pore,90,90); m.bumpScale=0.05;
+          if(m.isMeshStandardMaterial)m.envMapIntensity=0.5;
+        }else if(n==="body"||n==="sleeves.001"||n==="lapels"||n==="belt"||
+                 n==="welts"||n==="thread"){ /* 白外套布料织纹 */
+          m.bumpMap=girl61CloneTex(T.weave,56,69); m.bumpScale=0.30;
+          if(m.isMeshStandardMaterial)m.envMapIntensity=0.45;
+        }else if(n==="waistband"){ /* 灰格裙织纹 */
+          m.bumpMap=girl61CloneTex(T.weave,106,130); m.bumpScale=0.34;
+          if(m.isMeshStandardMaterial)m.envMapIntensity=0.4;
+        }else if(n==="jersey"){ /* 内搭针织纹 */
+          m.bumpMap=girl61CloneTex(T.weave,26,67); m.bumpScale=0.30;
+          if(m.isMeshStandardMaterial)m.envMapIntensity=0.45;
+        }else if(n==="leg"){ /* 白长袜织纹 */
+          m.bumpMap=girl61CloneTex(T.weave,44,44); m.bumpScale=0.26;
+          if(m.isMeshStandardMaterial)m.envMapIntensity=0.45;
+        }else if(n==="cap"||n==="whole"){ /* 棕鞋皮面细纹 */
+          m.bumpMap=girl61CloneTex(T.weave,75,92); m.bumpScale=0.20;
+          if(m.isMeshStandardMaterial){m.roughness=Math.min(m.roughness,0.5);
+            m.envMapIntensity=0.7;}
+        }
+        m.needsUpdate=true;
+      });
+    });
+  }catch(e){if(window.console)console.warn("girl61 enhance",e);}
+  return root;
+}
 function loadGirl54(priority){
   if(V54.girl)return Promise.resolve(V54.girl);
   if(V54.girlState==="loading")return load54("girl","models/v54/girl-"+v54Tier()+".glb",priority);
   V54.girlState="loading";
   return load54("girl","models/v54/girl-"+v54Tier()+".glb",priority).then(function(gltf){
-    V54.girl=v54Prepare(gltf.scene,{shadow:true});
+    V54.girl=enhanceGirl61(v54Prepare(gltf.scene,{shadow:true}));
     V54.girlState="ready";
     characterPreviewCache=null; /* 角色四视图换新少女重渲 */
     if(S.phase==="menu"||S.phase==="countdown")scheduleBotRefresh("girl54");
@@ -12929,6 +13118,18 @@ async function runSelfTest(){
       var v54Wait=await _stWait(function(){
         return V54.girlState==="ready"&&V54.handsState==="ready"&&
           Object.keys(V54.weapons).length>=15;},90000);
+      var _g61={};
+      if(V54.girl)V54.girl.traverse(function(o){
+        if(o.isMesh){var _ms=Array.isArray(o.material)?o.material:[o.material];
+          _ms.forEach(function(m){if(m&&m.name)_g61[m.name]=m;});}});
+      var _hairImg=_g61["Fitted cards"]&&_g61["Fitted cards"].map&&
+        _g61["Fitted cards"].map.image;
+      check("v61少女高清贴图/草帽蝴蝶结",
+        !!(_g61.Straw&&_g61.Straw.map&&_g61.TealBow&&_g61.TealBow.map&&
+          _hairImg&&_hairImg.width>=1024),
+        "strawMap="+!!(_g61.Straw&&_g61.Straw.map)+
+        " bowMap="+!!(_g61.TealBow&&_g61.TealBow.map)+
+        " hairTex="+(_hairImg?_hairImg.width+"x"+_hairImg.height:"none"));
       check("v55少女/手/15武器加载",v54Wait>=0,
         "wait="+v54Wait+"ms girl="+V54.girlState+" hands="+V54.handsState+
         " weapons="+Object.keys(V54.weapons).length+"/15 errors="+JSON.stringify(V54.errors));
@@ -13257,7 +13458,7 @@ function perfSnapshot(){
   }
   var info=renderer.info||{};
   return {
-    version:"v60",softwareGL:SOFTWARE_GL,quality:savedQuality,isPhone:IS_PHONE,assetTier:v54Tier(),texScale:TEX_SCALE,aniso:TEX_ANISO,
+    version:"v61",softwareGL:SOFTWARE_GL,quality:savedQuality,isPhone:IS_PHONE,assetTier:v54Tier(),texScale:TEX_SCALE,aniso:TEX_ANISO,
     pixelRatio:perfRound(renderer.getPixelRatio()*100)/100,
     drawingBuffer:(function(){var v=new THREE.Vector2();
       renderer.getDrawingBufferSize(v);return [v.x,v.y];})(),
@@ -13327,7 +13528,7 @@ function perfSnapshot(){
 }
 perfMark("lobby-script-ready");
 /* 调试/自测钩子：控制台可查人机寻路与卡住状态 */
-window.__wuwei={version:"v60",mode:function(){return GAME_MODE;},selectMode:selectMode,S:S,getBots:function(){return bots;},
+window.__wuwei={version:"v61",mode:function(){return GAME_MODE;},selectMode:selectMode,S:S,getBots:function(){return bots;},
   getStrawGirl:function(){return bots.filter(function(b){return b.variant==="straw";})[0]||null;},
   characterViews:characterPreviewURLs,player:player,bomb:bomb,
   startRound:startRound,assignBotPlans:assignBotPlans,dropBomb:dropBombByPlayer,
