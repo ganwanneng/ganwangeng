@@ -1274,7 +1274,7 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
   </div>
 </div>
 <div id="selfTestPanel" class="hidden" role="dialog" aria-label="性能与玩法自检">
-  <h2>性能与玩法自检 · v58</h2>
+  <h2>性能与玩法自检 · v59</h2>
   <p id="selfTestSummary">尚未运行</p>
   <ul id="selfTestList"></ul>
   <button type="button" id="selfTestClose">关闭自检面板</button>
@@ -1353,7 +1353,7 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
         <div class="cover-mark" aria-hidden="true">五</div>
         <div>
           <div class="cover-logo-name">五位契约</div>
-          <div class="cover-logo-sub">FIVE PACT · v58</div>
+          <div class="cover-logo-sub">FIVE PACT · v59</div>
         </div>
       </div>
       <div class="cover-actions">
@@ -1416,14 +1416,14 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
         <div class="panel-row"><span>当前模式</span><b id="panelMode">竞技 5v5 人机</b></div>
         <div class="panel-row"><span>地图</span><b id="panelMap">青蓝校园 · A/B/C 三点</b></div>
         <div class="panel-row"><span>胜利 / 换边</span><b>先赢 5 回合 · 第 4 回合后</b></div>
-        <div class="panel-row"><span>版本</span><b>v58 · 大厅即时可点</b></div>
+        <div class="panel-row"><span>版本</span><b>v59 · 地板修复</b></div>
         <section class="lobby-section" aria-label="当前装备">
           <h3>当前装备 · 主题皮肤</h3>
           <div id="lobbyLoadout"></div>
         </section>
         <section class="lobby-section update-note" aria-label="更新说明">
           <h3>更新说明</h3>
-          <b>v58</b> 紧急修大厅点不动：打开页面按钮立刻可点（开始/模式/地图/设置/登录/全屏/武器/角色），高清资产后台并行下载，进度按真实已下载字节显示，不再卡 0%；点开始若资产未就绪会显示真实进度、加载完成自动进局，下载失败有提示和重试按钮。人物定版 V2 草帽青蝴蝶结少女、双地图、15 件武器、紫曜金纹、倒计时买枪、手机电脑同模型同画质全部保留。</section>
+          <b>v59</b> 紧急修地板：砂城地面整片缺失露白（量化顶点合并打碎）已修，砂地/石板/水池材质修正，校园草地石板路加深纹理。上一版 <b>v58</b> 紧急修大厅点不动：打开页面按钮立刻可点（开始/模式/地图/设置/登录/全屏/武器/角色），高清资产后台并行下载，进度按真实已下载字节显示，不再卡 0%；点开始若资产未就绪会显示真实进度、加载完成自动进局，下载失败有提示和重试按钮。人物定版 V2 草帽青蝴蝶结少女、双地图、15 件武器、紫曜金纹、倒计时买枪、手机电脑同模型同画质全部保留。</section>
         <button type="button" class="panel-start" id="panelStartBtn">开始对局 →</button>
       </aside>
     </main>
@@ -2903,28 +2903,39 @@ function lawnMat(c1,c2,rx,ry){
     g.fillStyle=c1; g.fillRect(0,0,128,256);               /* 草坪条纹 */
     g.fillStyle=c2; g.fillRect(128,0,128,256);
     var rng=rng32(4242);
-    for(var i=0;i<700;i++){                                /* 极淡草点，不脏 */
-      g.fillStyle=rng()<0.5?"rgba(255,255,255,0.07)":"rgba(20,80,20,0.08)";
-      g.fillRect(rng()*256,rng()*256,2.4,2.4);
+    for(var i=0;i<2600;i++){                               /* v59 草点加密加深，近看有草地纹理 */
+      g.fillStyle=rng()<0.5?"rgba(255,255,220,0.13)":"rgba(16,70,18,0.16)";
+      g.fillRect(rng()*256,rng()*256,2.4,3.4);
+    }
+    for(var j=0;j<26;j++){                                 /* 深浅草斑，避免整片塑料绿 */
+      g.fillStyle=rng()<0.5?"rgba(24,92,28,0.10)":"rgba(190,230,130,0.08)";
+      g.beginPath(); g.arc(rng()*256,rng()*256,14+rng()*30,0,7); g.fill();
     }
   },rx,ry);
   return stdMat({map:t,roughness:0.95,metalness:0,envMapIntensity:0.1});
 }
 var pavementTex=canvasTex(256,256,function(g){
-  g.fillStyle="#ece4d0"; g.fillRect(0,0,256,256);          /* 浅色铺装 */
-  g.fillStyle="rgba(255,255,255,0.20)"; g.fillRect(0,0,128,128); g.fillRect(128,128,128,128);
-  g.strokeStyle="#c9bb9c"; g.lineWidth=7;                  /* 规整格线 */
+  g.fillStyle="#d9c9a6"; g.fillRect(0,0,256,256);          /* v59 石板铺装加深，强光下不发白 */
+  g.fillStyle="rgba(120,95,60,0.16)"; g.fillRect(0,0,128,128); g.fillRect(128,128,128,128);
+  g.fillStyle="rgba(255,250,235,0.14)"; g.fillRect(128,0,128,128); g.fillRect(0,128,128,128);
+  var _pr=rng32(3131);
+  for(var i=0;i<1500;i++){                                 /* 石面砂点 */
+    g.fillStyle=_pr()<0.5?"rgba(90,70,45,0.13)":"rgba(255,252,240,0.12)";
+    g.fillRect(_pr()*256,_pr()*256,2.2,2.2);
+  }
+  g.strokeStyle="#a68f66"; g.lineWidth=9;                  /* 石板缝加深 */
   g.strokeRect(0,0,256,256);
   g.beginPath(); g.moveTo(128,0); g.lineTo(128,256); g.moveTo(0,128); g.lineTo(256,128); g.stroke();
 });
 var roadTex=canvasTex(256,256,function(g){
-  g.fillStyle="#66707c"; g.fillRect(0,0,256,256);          /* 校园道路灰蓝 */
+  g.fillStyle="#565f6b"; g.fillRect(0,0,256,256);          /* v59 校园道路加深灰蓝 */
   var rng=rng32(777);
-  for(var i=0;i<900;i++){
-    g.fillStyle=rng()<0.5?"rgba(255,255,255,0.06)":"rgba(0,0,0,0.07)";
+  for(var i=0;i<2200;i++){                                 /* 沥青砂点 */
+    g.fillStyle=rng()<0.5?"rgba(255,255,255,0.10)":"rgba(0,0,0,0.13)";
     g.fillRect(rng()*256,rng()*256,2.2,2.2);
   }
-  g.strokeStyle="rgba(255,255,255,0.14)"; g.lineWidth=5; g.strokeRect(0,0,256,256);
+  g.strokeStyle="rgba(20,26,34,0.35)"; g.lineWidth=6; g.strokeRect(0,0,256,256);
+  g.strokeStyle="rgba(255,255,255,0.16)"; g.lineWidth=2; g.strokeRect(6,6,244,244);
 });
 function roofTexFn(base,rib){
   return canvasTex(256,256,function(g){
@@ -2962,10 +2973,10 @@ function box(x,y,z,w,h,d,color,opts){
   return m;
 }
 var ground=new THREE.Mesh(new THREE.PlaneGeometry(132,116),
-  lawnMat("#63bd45","#54ad3c",18,18)); /* 条纹草坪（铺装在上面分层） */
+  lawnMat("#57a83e","#4c9a36",18,18)); /* 条纹草坪（铺装在上面分层） */
 ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
 var outer=new THREE.Mesh(new THREE.PlaneGeometry(760,760),
-  lawnMat("#79c65a","#6ab84e",72,72));
+  lawnMat("#67b34c","#5aa544",72,72));
 outer.rotation.x=-Math.PI/2; outer.position.y=-0.06; scene.add(outer);
 /* ===== 原创莲花古城地图（128×112，再扩大一圈：路线更长、转点空间更大）=====
    布局为本作原创：南边攻方家、北边守方家，A（西）/ B（中）/ C（东）三个包点，
@@ -3033,9 +3044,9 @@ var goldMat=stdMat({color:0xc9a24b,roughness:0.35,metalness:0.85,envMapIntensity
 var waterNormalTex=hdTexture(256,waterNormalDraw,{linear:true}).map;
 var waterMat=stdMat({color:0x35b6d9,roughness:0.16,metalness:0,transparent:true,opacity:0.88,
   normalMap:waterNormalTex,normalScale:new THREE.Vector2(0.16,0.16),envMapIntensity:0.5},6);
-var pathMat=stdMat({map:pavementTex,roughness:0.9,envMapIntensity:0.12,
+var pathMat=stdMat({map:pavementTex,roughness:0.95,envMapIntensity:0.06,
   polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1},4.5);
-var roadMat=stdMat({map:roadTex,roughness:0.92,envMapIntensity:0.1,
+var roadMat=stdMat({map:roadTex,roughness:0.96,envMapIntensity:0.05,
   polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1},6);
 /* 布料 / 手套 / 皮肤 / 发丝 */
 var fabricTex=hdTexture(512,fabricDraw,{bump:true,rx:3,ry:3});
@@ -5879,7 +5890,7 @@ function prepareMaidGlb(sceneRoot){
     }
     sceneRoot.traverse(function(o){
       if(!o.isMesh)return;
-      var geo=o.geometry.clone();
+      var geo=dequantGeo(o.geometry.clone());
       geo.applyMatrix4(m);
       geo.computeVertexNormals(); /* 原模型缺法线，不补会整片发黑 */
       var col=geo.attributes.color;
@@ -8320,11 +8331,67 @@ function installDesert(root){
   desertWaypoints=waypoints;
   /* 视觉：材质准备 + 按材质合并（保留空间分区避免整图一个大网格） */
   var visual=root.getObjectByName("VISUAL")||root;
+  fixDesertMaterials(visual);
   v54Prepare(visual,{shadow:true,receive:true});
   mergeDesertVisual(visual);
   buildDesertMarkers();
   PERF.resources.desertColliders=colliders.length;
   PERF.resources.desertWaypoints=waypoints.length;
+}
+/* v59 地板修复根源：GLB 全是 KHR_mesh_quantization 量化顶点
+   （Int16 normalized + 节点缩放反量化）。旧合并代码直接对克隆几何
+   applyMatrix4，变换后的浮点坐标被写回 Int16Array 溢出打碎，
+   合并出的砂地只剩原点附近一小团垃圾几何，原件又被隐藏，
+   地面整片缺失露出天空穹顶（用户截图的白板+蓝水池）。
+   合并前必须先把属性反量化成 Float32。 */
+function dequantGeo(geo){
+  Object.keys(geo.attributes).forEach(function(name){
+    var at=geo.attributes[name];
+    if(at.array instanceof Float32Array)return;
+    var arr=new Float32Array(at.count*at.itemSize);
+    for(var i=0;i<at.count;i++)for(var c=0;c<at.itemSize;c++)
+      arr[i*at.itemSize+c]=at.getComponent(i,c); /* getComponent 已处理 normalized */
+    geo.setAttribute(name,new THREE.BufferAttribute(arr,at.itemSize));
+  });
+  if(geo.index&&!(geo.index.array instanceof Uint32Array)){
+    var ia=new Uint32Array(geo.index.count);
+    for(var j=0;j<geo.index.count;j++)ia[j]=geo.index.getX(j);
+    geo.setIndex(new THREE.BufferAttribute(ia,1));
+  }
+  geo.boundingBox=null; geo.boundingSphere=null;
+  return geo;
+}
+/* v59 砂城材质修正：GLB 里墙根阴影/墙面污痕是白色半透明（原意靠顶点色压暗，
+   导出后只剩白），盖在地面上就是白雾片；多个材质没写 baseColorFactor
+   默认纯白。地面贴图本身偏浅，再被强光打到发白。逐个按名修正，
+   在 v54Prepare 转 Lambert 之前做，软件渲染也吃到修正值。 */
+function fixDesertMaterials(root){
+  var FIX={
+    M_SandGround:{color:0xd9bd8f,rough:1,env:0.04},
+    M_StoneSlab:{color:0xcabfa8,rough:0.96,env:0.05},
+    M_WallBaseShadow:{color:0x3a2c1c,opacity:0.38,depthWrite:false},
+    M_WallStain:{color:0x6b5638,opacity:0.30,depthWrite:false},
+    M_Water:{color:0x1f6f8f,rough:0.32,metal:0,env:0.35},
+    M_CreamPaint:{color:0xf2e3c2},M_DoorBlue:{color:0x2e6da8},
+    M_LeafDark:{color:0x2f6b33},M_MetalBlue:{color:0x3a6ea8},
+    M_PalmLeafDry:{color:0xa8894a},M_Shrub:{color:0x4a7d3a},
+    M_SolarPanel:{color:0x1d3a5f},M_Flowers:{color:0xd96a8a}
+  };
+  var seen={};
+  root.traverse(function(o){
+    if(!o.isMesh)return;
+    (Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){
+      if(!m||seen[m.uuid])return; seen[m.uuid]=1;
+      var f=FIX[m.name]; if(!f)return;
+      if(f.color!=null&&m.color)m.color.setHex(f.color);
+      if(f.rough!=null)m.roughness=f.rough;
+      if(f.metal!=null)m.metalness=f.metal;
+      if(f.env!=null)m.envMapIntensity=f.env;
+      if(f.opacity!=null){m.opacity=f.opacity;m.transparent=true;}
+      if(f.depthWrite!=null)m.depthWrite=f.depthWrite;
+      m.needsUpdate=true;
+    });
+  });
 }
 function mergeDesertVisual(visual){
   if(!THREE.BufferGeometryUtils||!THREE.BufferGeometryUtils.mergeGeometries)return;
@@ -8335,7 +8402,7 @@ function mergeDesertVisual(visual){
     visual.traverse(function(o){
       if(!o.isMesh||o.isSkinnedMesh||!o.geometry||Array.isArray(o.material))return;
       if(o.visible===false)return;
-      var geo=o.geometry.clone();
+      var geo=dequantGeo(o.geometry.clone());
       if(geo.index)geo=geo.toNonIndexed();
       var rel=new THREE.Matrix4().multiplyMatrices(invVisual,o.matrixWorld);
       geo.applyMatrix4(rel);
@@ -8349,8 +8416,8 @@ function mergeDesertVisual(visual){
       var attrs=["position","normal","uv","color"].filter(function(a){
         return !!geo.attributes[a];}).join(",");
       var key=sector+"|"+(o.material.uuid||"")+"|"+attrs;
-      var g=groups[key]||(groups[key]={material:o.material,geos:[],cast:o.castShadow,receive:o.receiveShadow});
-      g.geos.push(geo);
+      var g=groups[key]||(groups[key]={material:o.material,geos:[],originals:[],cast:o.castShadow,receive:o.receiveShadow});
+      g.geos.push(geo); g.originals.push(o);
       originals.push(o);
     });
     var merged=0;
@@ -8363,9 +8430,10 @@ function mergeDesertVisual(visual){
       mesh.castShadow=g.cast; mesh.receiveShadow=g.receive;
       visual.add(mesh);
       merged++;
+      /* v59 只隐藏真正合并成功的原件，不再用包围盒中心重算分区猜归属 */
+      g.originals.forEach(function(o){o.visible=false;});
     });
     if(merged){
-      hideMergedOriginals(visual,groups,originals);
       PERF.resources.desertMergedMeshes=merged;
     }
   }catch(e){if(window.console)console.warn("desert merge fallback",e);}
@@ -11256,7 +11324,7 @@ function buildStaticMerge(){
       var key=(inDetail?"D|":"M|")+(useVC?("VC|"+bucket.key):matSig(o.material))+
         "|"+cell+"|"+attrs+
         "|"+(o.castShadow?1:0)+(o.receiveShadow?1:0); /* 阴影标志一致才合并 */
-      var geo=o.geometry.clone(); if(geo.index)geo=geo.toNonIndexed();
+      var geo=dequantGeo(o.geometry.clone()); if(geo.index)geo=geo.toNonIndexed();
       geo.applyMatrix4(o.matrixWorld);
       Object.keys(geo.attributes).forEach(function(a){
         if(["position","normal","uv","color"].indexOf(a)<0)geo.deleteAttribute(a);});
@@ -11320,7 +11388,7 @@ function mergeDirectChildren(root){
       var key=(useVC?("VC|"+bucket.key):matSig(o.material))+"|"+attrs+
         "|"+(o.castShadow?1:0)+(o.receiveShadow?1:0);
       o.updateMatrix();
-      var geo=o.geometry.clone(); if(geo.index)geo=geo.toNonIndexed(); geo.applyMatrix4(o.matrix);
+      var geo=dequantGeo(o.geometry.clone()); if(geo.index)geo=geo.toNonIndexed(); geo.applyMatrix4(o.matrix);
       Object.keys(geo.attributes).forEach(function(a){
         if(["position","normal","uv","color"].indexOf(a)<0)geo.deleteAttribute(a);});
       if(!geo.attributes.normal)geo.computeVertexNormals();
@@ -11379,7 +11447,7 @@ function mergeBotMesh(root){
       return !!o.geometry.attributes[a];}).join(",");
     var key=anc.uuid+"|"+(useVC?("VC|"+bucket.key):matSig(o.material))+"|"+attrs+"|"+
       (o.castShadow?1:0)+(o.receiveShadow?1:0);
-    var geo=o.geometry.clone(); if(geo.index)geo=geo.toNonIndexed();
+    var geo=dequantGeo(o.geometry.clone()); if(geo.index)geo=geo.toNonIndexed();
     var rel=new THREE.Matrix4().copy(anc.matrixWorld).invert().multiply(o.matrixWorld);
     geo.applyMatrix4(rel);
     Object.keys(geo.attributes).forEach(function(a){
@@ -13027,7 +13095,7 @@ function perfSnapshot(){
   }
   var info=renderer.info||{};
   return {
-    version:"v58",softwareGL:SOFTWARE_GL,quality:savedQuality,isPhone:IS_PHONE,assetTier:v54Tier(),texScale:TEX_SCALE,aniso:TEX_ANISO,
+    version:"v59",softwareGL:SOFTWARE_GL,quality:savedQuality,isPhone:IS_PHONE,assetTier:v54Tier(),texScale:TEX_SCALE,aniso:TEX_ANISO,
     pixelRatio:perfRound(renderer.getPixelRatio()*100)/100,
     drawingBuffer:(function(){var v=new THREE.Vector2();
       renderer.getDrawingBufferSize(v);return [v.x,v.y];})(),
@@ -13097,7 +13165,7 @@ function perfSnapshot(){
 }
 perfMark("lobby-script-ready");
 /* 调试/自测钩子：控制台可查人机寻路与卡住状态 */
-window.__wuwei={version:"v58",mode:function(){return GAME_MODE;},selectMode:selectMode,S:S,getBots:function(){return bots;},
+window.__wuwei={version:"v59",mode:function(){return GAME_MODE;},selectMode:selectMode,S:S,getBots:function(){return bots;},
   getStrawGirl:function(){return bots.filter(function(b){return b.variant==="straw";})[0]||null;},
   characterViews:characterPreviewURLs,player:player,bomb:bomb,
   startRound:startRound,assignBotPlans:assignBotPlans,dropBomb:dropBombByPlayer,
