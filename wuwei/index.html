@@ -76,6 +76,10 @@
   #hitmarker:before{left:9px;top:0;width:2px;height:20px}
   #hitmarker:after{top:9px;left:0;height:2px;width:20px}
   #hitmarker.kill:before,#hitmarker.kill:after{background:#ff4655}
+  #dmgNum{left:calc(50% + 26px);top:calc(50% - 34px);font:800 19px/1 system-ui,sans-serif;
+    color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9);opacity:0;transition:opacity .35s,transform .35s}
+  #dmgNum.head{color:#ffd166;font-size:23px}
+  #dmgNum.kill{color:#ff4655;font-size:25px}
   #damage{inset:0;background:radial-gradient(ellipse at center,transparent 42%,rgba(255,30,45,.55) 100%);opacity:0;transition:opacity .12s}
   #banner{left:50%;top:25%;transform:translate(-50%,-50%);text-align:center;opacity:0;transition:opacity .25s;width:92vw}
   #banner h1{margin:0;font-size:clamp(28px,4.6vw,44px);letter-spacing:.08em;text-shadow:0 3px 14px #000;color:#ffe9bd}
@@ -1301,7 +1305,7 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
 <div class="hud" id="minimapWrap"><canvas id="minimap" width="300" height="300"></canvas><div id="minimapLabel"><span id="minimapName">青蓝校园</span> <span id="compassLabel">北 ↑</span></div></div>
 <div class="hud" id="objective" aria-live="polite"></div>
 <div class="hud" id="killfeed"></div>
-<div class="hud" id="hitmarker"></div>
+<div class="hud" id="hitmarker"></div><div class="hud" id="dmgNum"></div>
 <div id="damageDir" aria-hidden="true"></div>
 <div id="crosshair" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
 <div id="scopeOverlay" aria-hidden="true"></div>
@@ -1365,7 +1369,7 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
   </div>
 </div>
 <div id="selfTestPanel" class="hidden" role="dialog" aria-label="性能与玩法自检">
-  <h2>性能与玩法自检 · v61</h2>
+  <h2>性能与玩法自检 · v62</h2>
   <p id="selfTestSummary">尚未运行</p>
   <ul id="selfTestList"></ul>
   <button type="button" id="selfTestClose">关闭自检面板</button>
@@ -1444,7 +1448,7 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
         <div class="cover-mark" aria-hidden="true">五</div>
         <div>
           <div class="cover-logo-name">五位契约</div>
-          <div class="cover-logo-sub">FIVE PACT · v61</div>
+          <div class="cover-logo-sub">FIVE PACT · v62</div>
         </div>
       </div>
       <div class="cover-actions">
@@ -1492,7 +1496,7 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
           <button type="button" id="lobbySettingsBtn2" aria-haspopup="dialog">作战设置</button>
         </div>
         <div id="coverHelp" class="hidden">
-          <b>电脑：</b>WASD 移动 · 鼠标转视角 · 左键开火 · 右键开镜 · R 换弹 · 1/2/3 与滚轮切枪 · B 买枪 · V 检视武器 · 按住 F 下包/拆包 · G 丢包 · 空格跳 · Ctrl 蹲 · Shift 慢走 · Tab 记分板 · Esc 菜单<br>
+          <b>电脑：</b>WASD 移动 · 鼠标转视角 · 左键开火 · 右键开镜/机瞄 · R 换弹 · 1/2/3 与滚轮切枪 · B 买枪 · V 检视武器 · 按住 F 下包/拆包 · G 丢包 · 空格跳 · Ctrl 蹲 · Shift 慢走 · Tab 记分板 · Esc 菜单<br>
           <b>手机：</b>打开即横屏 · 左摇杆移动 · 右半屏拖动转视角 · 开火/跳/蹲/下包/丢包/买枪/开镜按钮 · 点武器槽切枪<br>
           <b>规则：</b>每回合只有一个 C4，开局放在攻方出生地，攻方走近捡起、带包者才能下包，带包可丢弃、阵亡掉落；守方拆包，下包后 28 秒引爆；先赢 5 回合，第 4 回合后换边。死亡后左键（手机点屏幕）切换观战队友。<br>
           <b>模型与材质：</b>全部人物都是定版 V2 草帽少女（草帽青蝴蝶结、银蓝长发、白夹克、深色百褶裙、白长袜、棕鞋、青项圈）：队友、敌人与大厅「角色检视」同一模型，局内骨骼动画跑动持枪、下包/拆包；攻守靠红蓝头顶菱形、名字牌、臂章、脚环与脚下光圈区分。15 件武器为独立模型与主题皮肤（紫曜金纹为招牌套），买枪预览、第一人称与人机手里一致；第一人称双手为少女手臂。地图可选青蓝校园（A/B/C）与烈日砂城（A/B）。手机与电脑同模型同画质，默认高清档。</div>
@@ -1507,14 +1511,14 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
         <div class="panel-row"><span>当前模式</span><b id="panelMode">竞技 5v5 人机</b></div>
         <div class="panel-row"><span>地图</span><b id="panelMap">青蓝校园 · A/B/C 三点</b></div>
         <div class="panel-row"><span>胜利 / 换边</span><b>先赢 5 回合 · 第 4 回合后</b></div>
-        <div class="panel-row"><span>版本</span><b>v61 · 少女高清化</b></div>
+        <div class="panel-row"><span>版本</span><b>v62 · 手部与枪械手感</b></div>
         <section class="lobby-section" aria-label="当前装备">
           <h3>当前装备 · 主题皮肤</h3>
           <div id="lobbyLoadout"></div>
         </section>
         <section class="lobby-section update-note" aria-label="更新说明">
           <h3>更新说明</h3>
-          <b>v61</b> 少女面部/头发/服装高清化（人物 V2 定版，脸型五官不换）：贴图从源模型重导出，皮肤/内搭/长袜 2 倍重采样锐化，头发丝/眼睛原生分辨率近无损，法线与粗糙度图无损，不再重压发糊；草帽补编织纹理、蝴蝶结补青格纹（此前局内是白板纯色）、帽带/白外套/灰格裙/内搭/白长袜/棕鞋加布料织纹，皮肤微毛孔、头发银蓝光泽、眼睛湿润高光。第一人称手保持 v60 质量不动；双地图、15 件武器、紫曜金纹、倒计时买枪、WebGL 恢复、手机电脑同模型同画质全部保留，加载慢一点换清晰。</section>
+          <b>v62</b> 手第一优先 + 枪械手感：第一人称手枪一体 viewmodel 挂摄像机（枪大占右下、准心空），少女手五指三节骨骼真实握枪（右手包握把食指扣扳机、左手包护木、拿刀左手张开），白夹克袖口真实过渡，Idle 呼吸微晃 / Fire 扣扳机随枪后坐 / Reload 左手离枪换弹匣 / Draw 切枪手指握紧落位。射击手感按参数表：前 5 发固定后坐轨迹可压枪、松手快速回中，移动/跳跃扩散惩罚、蹲下/机瞄（右键）收益、首发最准；步枪/冲锋/精确射手/手枪射速伤害全部进表（买枪菜单小字同步）；十字枪口火焰、黄铜弹壳抛出落地弹跳、命中标记弹跳+伤害数字、击杀红字反馈。保留 v61 少女高清、双地图、15 武器、紫曜金纹、倒计时买枪、WebGL 恢复、手机电脑同画质。</section>
         <button type="button" class="panel-start" id="panelStartBtn">开始对局 →</button>
       </aside>
     </main>
@@ -4733,6 +4737,25 @@ function rollPlayerAgent(){
   applyAgentStyle();
   return playerAgent;
 }
+function makeMuzzleFlashGroup(flashTex){
+  /* v62 枪口火焰：两片十字火焰面（朝枪口方向拉长）+ 中央光晕，短暂强闪 */
+  var g=new THREE.Group();
+  var mat=new THREE.MeshBasicMaterial({map:flashTex,transparent:true,depthWrite:false,
+    blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
+  [0,Math.PI/2].forEach(function(rz){
+    var plane=new THREE.Mesh(new THREE.PlaneGeometry(0.55,0.55),mat);
+    plane.rotation.z=rz; plane.position.z=-0.10; g.add(plane);
+  });
+  var core=new THREE.Sprite(new THREE.SpriteMaterial({map:flashTex,transparent:true,
+    depthWrite:false,blending:THREE.AdditiveBlending}));
+  core.scale.set(0.34,0.34,1); g.add(core);
+  var spike=new THREE.Mesh(new THREE.ConeGeometry(0.055,0.42,10),
+    new THREE.MeshBasicMaterial({color:0xffc266,transparent:true,opacity:0.55,
+      depthWrite:false,blending:THREE.AdditiveBlending}));
+  spike.rotation.x=-Math.PI/2; spike.position.z=-0.24; g.add(spike);
+  g.visible=false;
+  return g;
+}
 var gun=new THREE.Group();
 var muzzleFlash=null;
 var riflePolymerMat=null,rifleTanMat=null,rifleScopeMesh=null; /* 买枪时换外观染色/狙击镜 */
@@ -4821,10 +4844,8 @@ var fpPrimaryGlowMats=[],fpPistolGlowMats=[]; /* 专属件发光材质，随主�
     }
     g.closePath(); g.fill();
   });
-  muzzleFlash=new THREE.Sprite(new THREE.SpriteMaterial({map:flashTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
-  muzzleFlash.scale.set(0.42,0.42,1);
+  muzzleFlash=makeMuzzleFlashGroup(flashTex);
   muzzleFlash.position.set(0,0.028,-1.0);
-  muzzleFlash.visible=false;
   gun.add(muzzleFlash);
   /* ===== 每把主武器专属外观件（买哪把第一人称就长哪样） ===== */
   function extraGroup(name){var g=new THREE.Group(); g.visible=false; gun.add(g); primaryExtras[name]=g; return g;}
@@ -4889,8 +4910,8 @@ var fpPrimaryGlowMats=[],fpPistolGlowMats=[]; /* 专属件发光材质，随主�
   sniperExtras("l96",0.042,polymerTan);
   sniperExtras("ssgh",0.05,glowIce); /* 寒星：冰蓝发光条 + 中号制退器 */
   sniperExtras("awmx",0.058,glowRed);
-  gun.position.set(0.125,-0.095,-0.485); gun.scale.set(0.62,0.62,0.62); /* v57 枪放大占右下 */
-  gun.rotation.y=0.09;
+  gun.position.set(0.128,-0.096,-0.47); gun.scale.set(0.66,0.66,0.66); /* v62 枪大占右下（参考 0.28,-0.32,-0.48 构图按本模型原点微调） */
+  gun.rotation.set(0.03,0.14,0.01);
   camera.add(gun);
 })();
 var muzzle=new THREE.PointLight(0xffc266,0,9);
@@ -4953,10 +4974,8 @@ var pistolPolymerMat=null;
     }
     g.closePath(); g.fill();
   });
-  pistolFlash=new THREE.Sprite(new THREE.SpriteMaterial({map:flashTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
-  pistolFlash.scale.set(0.3,0.3,1);
+  pistolFlash=makeMuzzleFlashGroup(flashTex);
   pistolFlash.position.set(0,0.02,-0.38);
-  pistolFlash.visible=false;
   P.add(pistolFlash);
   /* ===== 每把手枪专属外观件 ===== */
   function pExtra(name){var g=new THREE.Group(); g.visible=false; P.add(g); pistolExtras[name]=g; return g;}
@@ -4977,7 +4996,7 @@ var pistolPolymerMat=null;
   partIn(pr,new THREE.BoxGeometry(0.012,0.15,0.07),stdMat({color:SKIN.pearl,roughness:0.35,metalness:0.2,envMapIntensity:0.6}),0.032,-0.145,0.05,0.27);
   partIn(pr,new THREE.BoxGeometry(0.012,0.15,0.07),stdMat({color:SKIN.pearl,roughness:0.35,metalness:0.2,envMapIntensity:0.6}),-0.032,-0.145,0.05,0.27);
   partIn(pr,new THREE.BoxGeometry(0.02,0.055,0.03),steel,0,0.075,0.075,-0.5);
-  P.position.set(0.135,-0.105,-0.465); P.scale.set(0.92,0.92,0.92); P.rotation.y=0.09;
+  P.position.set(0.145,-0.115,-0.45); P.scale.set(0.92,0.92,0.92); P.rotation.set(0.02,0.12,0.01);
   P.visible=false;
   camera.add(P);
   /* ---- 战术刀 ---- */
@@ -5040,17 +5059,19 @@ var pistolPolymerMat=null;
     for(var i=0;i<4;i++)partIn(g,new THREE.TorusGeometry(0.027,0.006,8,16),redEdge,0,0,-0.03+i*0.042);
     partIn(g,new THREE.TorusGeometry(0.04,0.009,8,20),steel,0,0,0.15);
   });
-  K.position.set(0.16,-0.105,-0.41); K.scale.set(0.95,0.95,0.95);
-  K.rotation.y=0.12; K.rotation.z=-0.04;                                               /* 刀尖指向画面中央 */
+  K.position.set(0.17,-0.115,-0.40); K.scale.set(0.95,0.95,0.95);
+  K.rotation.y=0.14; K.rotation.z=-0.04;                                               /* 刀尖指向画面中央 */
   K.visible=false;
   camera.add(K);
 })();
-gun.userData.basePos=new THREE.Vector3(0.125,-0.095,-0.485);
-gun.userData.baseRot=new THREE.Euler(0,0.09,0);
+gun.userData.basePos=new THREE.Vector3(0.128,-0.096,-0.47);
+gun.userData.baseRot=new THREE.Euler(0.03,0.14,0.01);
+gun.userData.adsPos=new THREE.Vector3(0.008,-0.082,-0.40);
 pistolVM.userData.basePos=pistolVM.position.clone();
-pistolVM.userData.baseRot=new THREE.Euler(0,0.09,0);
+pistolVM.userData.baseRot=new THREE.Euler(0.02,0.12,0.01);
+pistolVM.userData.adsPos=new THREE.Vector3(0.006,-0.078,-0.38);
 knifeVM.userData.basePos=knifeVM.position.clone();
-knifeVM.userData.baseRot=new THREE.Euler(0,0.12,-0.04);
+knifeVM.userData.baseRot=new THREE.Euler(0,0.14,-0.04);
 /* ===== v49 第一人称双手：五指分明、关节弯曲、指甲/指节/虎口/掌心体积感 =====
    视角里只有手和枪（极短袖口过渡）：右手握把、食指在扳机上，开火扣动；
    左手托护木/前握把，换弹时离手取弹匣再装回；切枪/检视/摆动/后坐力时
@@ -7505,45 +7526,45 @@ var crouch=0,plantingNow=false; /* 下包/拆包自动蹲下不能动：crouch 0
    回合间保留已购武器（弹药补满），死亡掉枪回默认但刀不掉，新比赛全部重置。
    狙击枪右键开镜，不开镜散布大、开镜几乎指哪打哪。伤害按 100 血 FPS 强度设计。 */
 var DEFAULT_RIFLE={id:"rifle",cat:"步枪",slot:0,name:"主武器 · 突击步枪",short:"突击步枪",price:0,
-  mag:30,reserveMax:90,auto:true,cd:0.11,reloadT:1.7,head:120,body:36,leg:28,spread:0.012,speed:5.4,
+  mag:30,reserveMax:90,auto:true,cd:0.095,reloadT:1.7,head:128,body:32,leg:25,spread:0.0079,speed:5.4,
   kick:0.55,tint:0x2a1b40,accent:0xf3ead8,vmLen:1,sound:"rifle"};
 var DEFAULT_PISTOL={id:"pistol",cat:"手枪",slot:1,name:"副武器 · 制式手枪",short:"制式手枪",price:0,
-  mag:13,reserveMax:39,auto:false,cd:0.24,reloadT:1.25,head:78,body:26,leg:22,spread:0.016,speed:5.75,
+  mag:13,reserveMax:39,auto:false,cd:0.15,reloadT:1.25,head:96,body:32,leg:24,spread:0.0087,speed:5.75,
   kick:0.75,tint:0x2a1b40,accent:0xf3ead8,sound:"pistol"};
 var KNIFE_DEF={id:"knife",cat:"近战",slot:2,name:"战术匕首 · 近战",short:"战术匕首",price:0,
   mag:0,reserveMax:0,auto:false,cd:0.42,reloadT:0,head:55,body:55,leg:55,spread:0,speed:6.4,kick:0,
   tint:0x2a1b40,accent:0xd9a441,sound:"knife"};
 var GUN_SHOP=[
   {id:"p9",cat:"手枪",slot:1,name:"副武器 · 夜莺 P9",short:"夜莺 P9",price:400,
-   mag:15,reserveMax:45,auto:false,cd:0.21,reloadT:1.15,head:84,body:28,leg:23,spread:0.014,speed:5.8,
+   mag:15,reserveMax:45,auto:false,cd:0.14,reloadT:1.15,head:90,body:30,leg:23,spread:0.0087,speed:5.8,
    kick:0.7,tint:0x33204d,accent:0xf3ead8,sound:"pistol"},
   {id:"b93",cat:"手枪",slot:1,name:"副武器 · 连珠 B93",short:"连珠 B93",price:650,
-   mag:20,reserveMax:60,auto:true,cd:0.09,reloadT:1.4,head:60,body:20,leg:16,spread:0.026,speed:5.75,
+   mag:20,reserveMax:60,auto:true,cd:0.134,reloadT:1.4,head:84,body:30,leg:22,spread:0.0096,speed:5.75,
    kick:0.45,tint:0x3a2560,accent:0xf3ead8,sound:"smg"},
   {id:"r45",cat:"手枪",slot:1,name:"副武器 · 重锤 R45",short:"重锤 R45",price:700,
-   mag:8,reserveMax:32,auto:false,cd:0.34,reloadT:1.5,head:110,body:45,leg:36,spread:0.02,speed:5.65,
+   mag:8,reserveMax:32,auto:false,cd:0.167,reloadT:1.5,head:140,body:40,leg:30,spread:0.0087,speed:5.65,
    kick:1.05,tint:0x241631,accent:0xd9a441,sound:"pistol"},
   {id:"mpl",cat:"冲锋枪",slot:0,name:"主武器 · 疾风 MP-岚",short:"疾风 MP-岚",price:1000,
-   mag:25,reserveMax:100,auto:true,cd:0.065,reloadT:1.45,head:54,body:20,leg:16,spread:0.03,speed:5.7,
+   mag:25,reserveMax:100,auto:true,cd:0.065,reloadT:1.45,head:60,body:22,leg:17,spread:0.0096,speed:5.7,
    kick:0.35,tint:0x2a1b40,accent:0xf3ead8,vmLen:0.74,sound:"smg"},
   {id:"smg9",cat:"冲锋枪",slot:0,name:"主武器 · 蜂鸟 SMG-9",short:"蜂鸟 SMG-9",price:1200,
-   mag:32,reserveMax:96,auto:true,cd:0.075,reloadT:1.6,head:62,body:24,leg:19,spread:0.024,speed:5.65,
+   mag:32,reserveMax:96,auto:true,cd:0.071,reloadT:1.6,head:62,body:23,leg:18,spread:0.0096,speed:5.65,
    kick:0.4,tint:0x33204d,accent:0xf3ead8,vmLen:0.82,sound:"smg"},
   {id:"umpx",cat:"冲锋枪",slot:0,name:"主武器 · 裂甲 UMP-X",short:"裂甲 UMP-X",price:1600,
-   mag:35,reserveMax:105,auto:true,cd:0.09,reloadT:1.8,head:72,body:27,leg:21,spread:0.02,speed:5.55,
+   mag:35,reserveMax:105,auto:true,cd:0.075,reloadT:1.8,head:72,body:26,leg:20,spread:0.0096,speed:5.55,
    kick:0.48,tint:0x3a2560,accent:0xd9a441,vmLen:0.9,sound:"smg"},
   {id:"r47",cat:"步枪",slot:0,name:"主武器 · 裂风 R-47",short:"裂风 R-47",price:2700,
-   mag:30,reserveMax:90,auto:true,cd:0.115,reloadT:1.9,head:140,body:38,leg:30,spread:0.015,speed:5.35,
+   mag:30,reserveMax:90,auto:true,cd:0.10,reloadT:1.9,head:140,body:35,leg:27,spread:0.0079,speed:5.35,
    kick:0.68,tint:0x2a1b40,accent:0xf3ead8,vmLen:1.04,sound:"rifle"},
   {id:"m4c",cat:"步枪",slot:0,name:"主武器 · 守望 M4-契",short:"守望 M4-契",price:3100,
-   mag:30,reserveMax:90,auto:true,cd:0.10,reloadT:1.7,head:124,body:34,leg:27,spread:0.009,speed:5.45,
+   mag:30,reserveMax:90,auto:true,cd:0.087,reloadT:1.7,head:124,body:31,leg:24,spread:0.0079,speed:5.45,
    kick:0.5,tint:0x33204d,accent:0xf3ead8,vmLen:1,sound:"rifle"},
   {id:"vowl",cat:"步枪",slot:0,name:"主武器 · 夜枭 V-哨",short:"夜枭 V-哨",price:3400,
-   mag:25,reserveMax:75,auto:true,cd:0.13,reloadT:1.85,head:150,body:42,leg:33,spread:0.008,speed:5.3,
+   mag:25,reserveMax:75,auto:true,cd:0.085,reloadT:1.85,head:132,body:33,leg:25,spread:0.0079,speed:5.3,
    kick:0.75,tint:0x241631,accent:0xf3ead8,vmLen:1.08,sound:"rifle"},
   {id:"l96",cat:"狙击枪",slot:0,name:"主武器 · 斥候 L96 轻狙",short:"斥候 L96",price:2500,
-   mag:5,reserveMax:20,auto:false,cd:1.15,reloadT:2.4,head:170,body:72,leg:52,spread:0.055,scopeSpread:0.0006,
-   scopeFov:34,speed:5.3,kick:1.15,tint:0x2a1b40,accent:0xf3ead8,vmLen:1.18,sound:"sniper"},
+   mag:8,reserveMax:32,auto:false,cd:0.24,reloadT:2.2,head:190,body:68,leg:52,spread:0.0061,scopeSpread:0.0006,
+   scopeFov:34,speed:5.3,kick:0.95,tint:0x2a1b40,accent:0xf3ead8,vmLen:1.18,sound:"sniper"},
   {id:"ssgh",cat:"狙击枪",slot:0,name:"主武器 · 寒星 SSG-寒",short:"寒星 SSG-寒",price:3400,
    mag:5,reserveMax:20,auto:false,cd:1.35,reloadT:2.6,head:240,body:95,leg:72,spread:0.06,scopeSpread:0.0005,
    scopeFov:29,speed:5.22,kick:1.3,tint:0x33204d,accent:0xf3ead8,vmLen:1.22,sound:"sniper"},
@@ -7566,6 +7587,74 @@ function equipDef(def){
   return w;
 }
 var WEAPONS=[equipDef(DEFAULT_RIFLE),equipDef(DEFAULT_PISTOL),equipDef(KNIFE_DEF)];
+/* ===== v62 射击手感：可预测后坐模式 + 扩散状态机（用户参数表，单位：度）=====
+   前 5 发固定轨迹（pattern x=水平偏移 / y=垂直倍率），之后垂直渐增、水平随机渐增；
+   后坐以角度偏移叠加在视角上（子弹方向含偏移），松手后按 recovery 回中，
+   玩家主动下压鼠标可压枪。扩散：站立基准 × 移动2.4 / 跳跃5 / 蹲下0.68 / 开镜0.48，
+   连发 bloom 叠加、按 recovery 平滑恢复；首发精度 ×0.35 鼓励点射。 */
+var FEEL={
+  rifle:  {vert:1.05,horiz:0.24,recovery:11,spread:0.45,bloom:0.055,shake:0.10,
+    pattern:[[0,1.15],[0.18,1.08],[-0.14,1.00],[0.26,0.94],[-0.30,0.90]]},
+  smg:    {vert:0.85,horiz:0.30,recovery:13,spread:0.55,bloom:0.045,shake:0.08,
+    pattern:[[0,0.95],[0.22,0.90],[-0.20,0.86],[0.30,0.82],[-0.34,0.80]]},
+  precise:{vert:1.35,horiz:0.15,recovery:9,spread:0.35,bloom:0.10,shake:0.13,
+    pattern:[[0,1.30],[0.10,1.22],[-0.08,1.15],[0.14,1.08],[-0.16,1.02]]},
+  sniper: {vert:1.40,horiz:0.15,recovery:8,spread:0.60,bloom:0.14,shake:0.15,
+    pattern:[[0,1.40],[0.12,1.30],[-0.10,1.20],[0.16,1.12],[-0.18,1.05]]},
+  pistol: {vert:0.95,horiz:0.20,recovery:12,spread:0.50,bloom:0.07,shake:0.09,
+    pattern:[[0,1.05],[0.14,0.98],[-0.12,0.92],[0.20,0.88],[-0.22,0.84]]}
+};
+var SPREAD_MULT={moving:2.4,jumping:5.0,crouch:0.68,ads:0.48,recovery:15,firstShot:0.35};
+function feelOf(w){
+  if(w.id==="l96")return FEEL.precise; /* 斥候 L96 = 精确射手（250 发/分 · 身 68） */
+  if(w.cat==="狙击枪")return FEEL.sniper;
+  if(w.cat==="冲锋枪")return FEEL.smg;
+  if(w.cat==="手枪")return FEEL.pistol;
+  return FEEL.rifle;
+}
+function feelMul(w){return Math.max(0.85,Math.min(1.25,0.82+(w.kick||0.55)*0.32));}
+var recoilPitch=0,recoilYawOff=0,burstShots=0,lastShotAt=-9,spreadBloom=0,spreadDegNow=0.45;
+var vmKick=0,camShakeT=0,camShakeAmp=0,adsBlend=0;
+function feelSpreadDeg(w){
+  var f=feelOf(w),mult=1;
+  if(typeof player!=="undefined"&&!player.grounded)mult*=SPREAD_MULT.jumping;
+  else if(typeof playerMoving!=="undefined"&&playerMoving)mult*=SPREAD_MULT.moving;
+  mult*=1-(typeof crouch!=="undefined"?crouch:0)*(1-SPREAD_MULT.crouch);
+  if(adsBlend>0.5)mult*=SPREAD_MULT.ads;
+  return f.spread*mult+spreadBloom;
+}
+function applyRecoilShot(w){
+  var f=feelOf(w),mul=feelMul(w),i=burstShots,px,py;
+  if(i<f.pattern.length){px=f.pattern[i][0];py=f.pattern[i][1]*f.vert;}
+  else{
+    py=f.vert*(0.90+Math.min(0.5,(i-4)*0.05));
+    px=(Math.random()-0.5)*2*f.horiz*(1+Math.min(1,(i-4)*0.12))+Math.sin(i*0.9)*f.horiz*0.5;
+  }
+  var adsCut=adsBlend>0.5?0.72:1,crCut=1-(typeof crouch!=="undefined"?crouch:0)*0.18;
+  recoilPitch+=py*mul*adsCut*crCut*Math.PI/180;
+  recoilYawOff+=px*mul*adsCut*Math.PI/180;
+  spreadBloom=Math.min(1.6,spreadBloom+f.bloom*((typeof playerMoving!=="undefined"&&playerMoving)?1.4:1));
+  burstShots++; lastShotAt=performance.now()/1000;
+  vmKick=Math.min(1.3,vmKick+0.55+py*0.45);
+  camShakeT=0.07; camShakeAmp=f.shake*mul;
+}
+function updateFeel(dt){
+  var now=performance.now()/1000,w=WEAPONS[curWeapon],f=feelOf(w);
+  var firingNow=now-lastShotAt<Math.max(0.14,w.cd*1.25);
+  var rate=f.recovery*(firingNow?0.16:1); /* 连发中慢恢复（后坐累积），松手快速回中 */
+  var decay=Math.exp(-rate*dt);
+  recoilPitch*=decay; recoilYawOff*=decay;
+  if(!firingNow&&now-lastShotAt>0.35){burstShots=0;}
+  spreadBloom*=Math.exp(-SPREAD_MULT.recovery*0.22*dt);
+  var target=feelSpreadDeg(w);
+  spreadDegNow+=(target-spreadDegNow)*(1-Math.exp(-SPREAD_MULT.recovery*dt));
+  vmKick*=Math.exp(-16*dt); recoil=Math.min(1,vmKick); /* recoil 供手部握紧/旧逻辑 */
+  if(camShakeT>0)camShakeT-=dt;
+  var adsTarget=((scopeHeld||scopeTouch)&&S.playerAlive&&!w.scopeFov&&curWeapon!==2&&
+    (S.phase==="playing"||S.phase==="countdown")&&!buyOpen)?1:0;
+  adsBlend+=(adsTarget-adsBlend)*Math.min(1,dt*13);
+  if(Math.abs(adsTarget-adsBlend)<0.01)adsBlend=adsTarget;
+}
 var buyOpen=false,scoped=false,scopeHeld=false,scopeTouch=false,crouchTouch=false;
 var scopeRequestAt=0,scopeWasScoped=false,scopeZoomRecorded=true; /* 手机蹲下/开镜都是点按切换 */
 function applyWeaponLook(){ /* 第一人称模型随已购武器变：染色/枪长/狙击镜/专属外观件/整把刀 */
@@ -7608,7 +7697,7 @@ function applyWeaponLook(){ /* 第一人称模型随已购武器变：染色/枪
     for(var gs in pistolExtras)pistolExtras[gs].visible=false;
     if(knifeDefaultParts)knifeDefaultParts.visible=false;
     for(var gkk in knifeVariants)knifeVariants[gkk].visible=false;
-    gun.scale.set(0.62,0.62,0.62);
+    gun.scale.set(0.66,0.66,0.66);
   }else{
     if(rifleScopeMesh){rifleScopeMesh.visible=!!p.scopeFov;
       var ss=p.id==="awmx"?1.28:p.id==="ssgh"?1.14:1; rifleScopeMesh.scale.set(ss,ss,ss);}
@@ -7616,7 +7705,7 @@ function applyWeaponLook(){ /* 第一人称模型随已购武器变：染色/枪
     for(var sk in pistolExtras)pistolExtras[sk].visible=(sk===s.id);
     if(knifeDefaultParts)knifeDefaultParts.visible=(k.id==="knife");
     for(var kk in knifeVariants)knifeVariants[kk].visible=(kk===k.id);
-    gun.scale.set(0.62,0.62,0.62*(p.vmLen||1));
+    gun.scale.set(0.66,0.66,0.66*(p.vmLen||1));
   }
   if(skinTrims.rifle){ /* 皮肤饰件长度随枪类 */
     skinTrims.rifle.visible=p.cat==="步枪";
@@ -8429,7 +8518,7 @@ function attachGirlHands(){
       if(!o.isMesh||!o.material)return;
       var _mats=Array.isArray(o.material)?o.material:[o.material];
       if(_mats.every(function(m){return !m||m.name!=="Character surface";})){
-        o.visible=false; return; /* 第一人称只留皮肤前臂+手，宽袖夹克不糊屏 */
+        o.visible=false; return; /* 宽袖夹克蒙皮过滤后仍糊屏（v62 实测），袖口改程序化袖环 */
       }
       var lift=function(m){if(!m||!m.clone)return m;var c=m.clone();
         /* v60 去掉皮肤贴图：贴图里混着袖口/服装色块，手腕会出现绿/白色块补丁；
@@ -8442,7 +8531,7 @@ function attachGirlHands(){
       o.material=Array.isArray(o.material)?o.material.map(lift):lift(o.material);
     });
     var root=new THREE.Group();
-    var vmScale=slot===0?0.62:slot===1?0.92:0.95;
+    var vmScale=slot===0?0.66:slot===1?0.92:0.95;
     var s=(slot===0?0.72:slot===1?0.78:FP_ARM_SCALE)/vmScale; /* 枪槽手臂收细，袖子不糊屏；刀保持大手 */
     root.rotation.y=Math.PI; /* 少女面朝 -Z 与相机同向，左手落画面左 */
     root.scale.set(s,s,s);
@@ -8482,7 +8571,20 @@ function attachGirlHands(){
       mag.visible=false;
       if(rig.bones.hand_l)rig.bones.hand_l.add(mag);
     }
-    vm.userData.girlHands={root:root,rig:rig,s:s,mag:mag};
+    /* v62 程序化袖口：白夹克袖环+青边，套在前臂近肘处，手腕过渡真实 */
+    var cuffMat=new THREE.MeshStandardMaterial({color:0xf2ede2,roughness:0.88,metalness:0,
+      emissive:0x191613,emissiveIntensity:0.4});
+    var cuffTrim=new THREE.MeshStandardMaterial({color:0x2a9d8f,roughness:0.6,metalness:0.05});
+    var cuffs={};
+    ["l","r"].forEach(function(side){
+      var cuff=new THREE.Group();
+      var tube=new THREE.Mesh(new THREE.CylinderGeometry(0.034,0.041,0.075,18),cuffMat);
+      cuff.add(tube);
+      var ring=new THREE.Mesh(new THREE.TorusGeometry(0.035,0.005,8,20),cuffTrim);
+      ring.rotation.x=Math.PI/2; ring.position.y=0.036; cuff.add(ring);
+      vm.add(cuff); cuffs[side]=cuff;
+    });
+    vm.userData.girlHands={root:root,rig:rig,s:s,mag:mag,cuffs:cuffs};
   });
   syncFpWeaponModels();
 }
@@ -8497,12 +8599,12 @@ function fpGripDef(slot){
     var foreWrist=fore.clone().add(new THREE.Vector3(-0.058,-0.052,-0.028)); /* 左腕在护木左下，掌心托住护木 */ /* 左腕贴护木左下，掌心托住 */
     if(cat==="狙击枪")foreWrist.x+=0.02;
     return {
-      right:{wrist:grip.clone().add(new THREE.Vector3(0.085,0.055,0.070)),
+      right:{wrist:grip.clone().add(new THREE.Vector3(0.040,0.040,0.052)),
         F:[0.55,-0.70,0.35],P:[0.45,0.35,-0.75]},
       left:{wrist:foreWrist,F:[-0.80,0.05,0.35],P:[-0.05,0.90,-0.30]}}; /* 掌心托护木正下方，手指横过下方弯曲包裹 */
   }
   if(slot===1)return {
-    right:{wrist:grip.clone().add(new THREE.Vector3(0.055,0.055,0.060)),
+    right:{wrist:grip.clone().add(new THREE.Vector3(0.045,0.045,0.050)),
       F:[0.45,-0.30,0.85],P:[0.75,0.55,-0.35]},
     left:{wrist:grip.clone().add(new THREE.Vector3(-0.048,-0.028,0.075)),
       F:[-0.45,-0.30,0.85],P:[-0.75,0.55,-0.35]}};
@@ -8526,7 +8628,7 @@ function updateGirlHands(dt){
   resetRig(rig);
   var def=fpGripDef(slot);
   var leftWrist=def.left.wrist.clone(),leftF=def.left.F,leftP=def.left.P;
-  var leftCurl=slot===2?[0.16,0.24,0.32,0.42]:(slot===1?1.05:1.25),magVisible=false;
+  var leftCurl=slot===2?[0.16,0.24,0.32,0.42]:(slot===1?1.12:1.32),magVisible=false;
   if(slot!==2&&typeof reloadT!=="undefined"&&reloadT>0&&reloadTotal>0){
     /* 换弹：左手离护木 -> 握弹匣拔下 -> 下去取新匣 -> 装入拍实 -> 回护木 */
     var p=1-reloadT/reloadTotal;
@@ -8571,11 +8673,34 @@ function updateGirlHands(dt){
   setBoneModelQuat(rig,"hand_r",basisR.quat.clone().multiply(rig.rest.hand_r.quat));
   setBoneModelQuat(rig,"hand_l",basisL.quat.clone().multiply(rig.rest.hand_l.quat));
   /* 五指弯曲包裹；右食指停在扳机上，开火时扣动 */
-  var trig=slot===2?1.05:0.52+triggerPull*0.55;
-  var squeeze=Math.min(1,(typeof recoil!=="undefined"?recoil:0))*0.06;
-  fpCurlHand(rig,"r",basisR,[trig,1.10+squeeze,1.14+squeeze,1.18+squeeze],slot===2?0.72:0.62);
-  fpCurlHand(rig,"l",basisL,Array.isArray(leftCurl)?leftCurl:
-    [leftCurl,leftCurl+0.04,leftCurl+0.08,leftCurl+0.12],slot===2?0.32:0.52,def.left.spread);
+  var trig=slot===2?1.05:0.52+triggerPull*0.70; /* Fire：食指明显扣动扳机 */
+  var squeeze=Math.min(1,(typeof recoil!=="undefined"?recoil:0))*0.14;
+  /* Draw：切枪抬起时手指从张开到握紧落位 */
+  var drawCurl=1;
+  if(typeof switchAnim!=="undefined"&&switchAnim&&switchAnim.phase==="in")
+    drawCurl=0.5+0.5*Math.min(1,switchAnim.t/switchAnim.inn);
+  fpCurlHand(rig,"r",basisR,[trig*drawCurl,(1.22+squeeze)*drawCurl,
+    (1.26+squeeze)*drawCurl,(1.30+squeeze)*drawCurl],(slot===2?0.72:0.70)*drawCurl);
+  /* 袖口贴合前臂：肘-腕连线上 58% 处，轴向沿前臂 */
+  if(gh.cuffs){
+    vm.updateMatrixWorld(true);
+    [["l","lowerarm_l","hand_l"],["r","lowerarm_r","hand_r"]].forEach(function(cfg){
+      var cuff=gh.cuffs[cfg[0]],eb=rig.bones[cfg[1]],wb=rig.bones[cfg[2]];
+      if(!cuff||!eb||!wb)return;
+      var ep=new THREE.Vector3(),wp=new THREE.Vector3();
+      eb.getWorldPosition(ep); wb.getWorldPosition(wp);
+      var mid=wp.clone().lerp(ep,0.74);
+      cuff.position.copy(vm.worldToLocal(mid.clone()));
+      var axis=ep.clone().sub(wp).normalize();
+      var q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),axis);
+      var vmQ=new THREE.Quaternion(); vm.getWorldQuaternion(vmQ);
+      cuff.quaternion.copy(vmQ.invert().multiply(q));
+      var cs=slot===0?1.3:1.05; cuff.scale.set(cs,cs,cs);
+    });
+  }
+  fpCurlHand(rig,"l",basisL,(Array.isArray(leftCurl)?leftCurl:
+    [leftCurl,leftCurl+0.04,leftCurl+0.08,leftCurl+0.12]).map(function(v){return v*drawCurl;}),
+    (slot===2?0.32:0.58)*drawCurl,def.left.spread);
 }
 /* ---- 人机武器：第一名队友守望 M4 紫曜金纹，其余少女轮换主武器 ---- */
 var BOT_WEAPON_ROTATION=["m4c","r47","mpl","umpx","vowl","smg9","ssgh","l96"];
@@ -10080,25 +10205,44 @@ function updateImpactBursts(dt){
     }
   }
 }
-/* v48 抛壳与枪口烟：小池复用，枪感有层次但不抢视野 */
+/* v62 抛壳物理：黄铜弹壳从抛壳窗抛出，重力下落、落地弹跳滚动、停稳后消失 */
 var shellPool=[],smokePool=[];
-function spawnShell(){
+var _shellGeo=null,_shellMat=null;
+function spawnShell(w){
   var item=null;
   for(var i=0;i<shellPool.length;i++)if(!shellPool[i].mesh.visible){item=shellPool[i];break;}
   if(!item){
-    if(shellPool.length>=24)return;
-    var mesh=new THREE.Mesh(new THREE.BoxGeometry(0.018,0.018,0.045),
-      stdMat({color:0xd9a441,roughness:0.32,metalness:0.85,envMapIntensity:0.6}));
-    scene.add(mesh); item={mesh:mesh,vel:new THREE.Vector3(),spin:new THREE.Vector3(),t:0};
+    if(shellPool.length>=32)return;
+    if(!_shellGeo){
+      _shellGeo=new THREE.CylinderGeometry(0.0075,0.0085,0.042,10);
+      _shellMat=stdMat({color:0xc9973f,roughness:0.3,metalness:0.9,envMapIntensity:0.7});
+    }
+    var mesh=new THREE.Group();
+    var body=new THREE.Mesh(_shellGeo,_shellMat); mesh.add(body);
+    var rim=new THREE.Mesh(new THREE.CylinderGeometry(0.0095,0.0095,0.006,10),_shellMat);
+    rim.position.y=-0.022; mesh.add(rim);
+    var tip=new THREE.Mesh(new THREE.CylinderGeometry(0.004,0.0075,0.012,10),
+      stdMat({color:0x8a6a2f,roughness:0.4,metalness:0.85}));
+    tip.position.y=0.026; mesh.add(tip);
+    scene.add(mesh);
+    item={mesh:mesh,vel:new THREE.Vector3(),spin:new THREE.Vector3(),t:0,bounces:0,rest:false};
     shellPool.push(item);
   }
   var right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion);
   var up=new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion);
   var fwd=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);
-  item.mesh.position.copy(camera.position).addScaledVector(right,0.24).addScaledVector(up,-0.13).addScaledVector(fwd,0.55);
-  item.vel.copy(right).multiplyScalar(1.15+Math.random()*0.45).addScaledVector(up,1.25+Math.random()*0.4).addScaledVector(fwd,-0.15);
-  item.spin.set(Math.random()*14-7,Math.random()*14-7,Math.random()*14-7);
-  item.t=0; item.mesh.visible=true;
+  var big=w&&w.scopeFov?1.35:1;
+  item.mesh.scale.set(big,big,big);
+  item.mesh.position.copy(camera.position)
+    .addScaledVector(right,curWeapon===1?0.19:0.23)
+    .addScaledVector(up,curWeapon===1?-0.10:-0.13)
+    .addScaledVector(fwd,0.52);
+  item.vel.copy(right).multiplyScalar(1.5+Math.random()*0.7)
+    .addScaledVector(up,1.7+Math.random()*0.6)
+    .addScaledVector(fwd,-0.25-Math.random()*0.2);
+  item.spin.set(Math.random()*22-11,Math.random()*22-11,Math.random()*22-11);
+  item.mesh.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);
+  item.t=0; item.bounces=0; item.rest=false; item.mesh.visible=true;
 }
 function spawnMuzzleSmoke(worldPos){
   var item=null;
@@ -10119,10 +10263,28 @@ function spawnMuzzleSmoke(worldPos){
 function updateShellsAndSmoke(dt){
   shellPool.forEach(function(item){
     if(!item.mesh.visible)return;
-    item.t+=dt; item.vel.y-=9.8*dt;
+    item.t+=dt;
+    if(item.t>2.4){item.mesh.visible=false;return;}
+    if(item.rest)return; /* 停稳躺在地上，2.4 秒消失 */
+    item.vel.y-=9.8*dt;
     item.mesh.position.addScaledVector(item.vel,dt);
-    item.mesh.rotation.x+=item.spin.x*dt; item.mesh.rotation.y+=item.spin.y*dt; item.mesh.rotation.z+=item.spin.z*dt;
-    if(item.t>0.72||item.mesh.position.y<0.02)item.mesh.visible=false;
+    item.mesh.rotation.x+=item.spin.x*dt; item.mesh.rotation.y+=item.spin.y*dt;
+    item.mesh.rotation.z+=item.spin.z*dt;
+    var floorY=0.012;
+    if(item.mesh.position.y<2.2)
+      floorY=Math.max(0.012,groundHeightAt(item.mesh.position,item.mesh.position.y)+0.012);
+    if(item.mesh.position.y<=floorY&&item.vel.y<0){
+      item.mesh.position.y=floorY;
+      item.bounces++;
+      if(item.bounces===1)noiseBurst(0.03,3200,0.02,"highpass"); /* 落地叮声 */
+      if(Math.abs(item.vel.y)<0.55||item.bounces>=4){
+        item.rest=true; item.vel.set(0,0,0);
+        item.mesh.rotation.set(Math.PI/2,Math.random()*Math.PI,0); /* 躺平 */
+      }else{
+        item.vel.y*=-0.42; item.vel.x*=0.55; item.vel.z*=0.55;
+        item.spin.multiplyScalar(0.5);
+      }
+    }
   });
   smokePool.forEach(function(item){
     if(!item.sprite.visible)return;
@@ -10182,11 +10344,11 @@ function damageBot(bot,dmg,attackerName,attackerTeam,isPlayer,part,weaponName){
     if(bu.rifle)bu.rifle.visible=false;
     killFeed(attackerName+" 击杀 "+bot.name,attackerTeam==="atk"?"#ff8b96":"#8fc6ff",weaponName||"突击步枪",part==="head");
     updateHUD();
-    if(isPlayer){S.kills++; S.money+=300; updateHUD(); hitmark(part==="head"?"head":"kill");
+    if(isPlayer){S.kills++; S.money+=300; updateHUD(); hitmark(part==="head"?"head":"kill",dmg);
       showKillBadge(bot.name,part==="head",WEAPONS[curWeapon].short);}
     checkElimination();
     ensureSpectateTarget(); /* 被观战的队友阵亡：镜头自动顺延到下一名存活队友 */
-  }else if(isPlayer){ hitmark(part==="head"?"head":"hit"); beep(part==="head"?1180:760,0.05,"square",0.045); if(part==="head")setTimeout(function(){beep(1560,0.06,"sine",0.05);},45); }
+  }else if(isPlayer){ hitmark(part==="head"?"head":"hit",dmg); beep(part==="head"?1180:760,0.05,"square",0.045); if(part==="head")setTimeout(function(){beep(1560,0.06,"sine",0.05);},45); }
 }
 function damagePlayer(dmg,attackerName,part,sourcePos,weaponName){
   if(!S.playerAlive||S.phase!=="playing")return;
@@ -10309,29 +10471,60 @@ function showKillBadge(victimName,headshot,weaponName){
     setTimeout(function(){el.classList.remove("hide");},480);
   },2600);
 }
-function hitmark(kind){
+function hitmark(kind,dmg){
   var h=$("hitmarker");
   h.className="hud"+(kind==="kill"?" kill":kind==="head"?" head":"");
-  /* 命中标记出现在屏幕中央的固定准心处 */
+  /* 命中标记出现在屏幕中央的固定准心处，带弹跳缩放；击杀更大更久 */
   h.style.left="50%"; h.style.top="50%";
   h.style.opacity=1;
+  if(h.animate)h.animate([
+    {transform:"translate(-50%,-50%) rotate(45deg) scale("+(kind==="kill"?1.9:1.45)+")"},
+    {transform:"translate(-50%,-50%) rotate(45deg) scale(1)"}
+  ],{duration:kind==="kill"?220:140,easing:"ease-out"});
   clearTimeout(h._hideTimer);
-  h._hideTimer=setTimeout(function(){h.style.opacity=0;},kind==="kill"?240:kind==="head"?180:110);
+  h._hideTimer=setTimeout(function(){h.style.opacity=0;},kind==="kill"?320:kind==="head"?220:140);
+  if(dmg){ /* 伤害数字：命中即时反馈，爆头金、击杀红 */
+    var d=$("dmgNum");
+    d.textContent=(kind==="kill"?"击杀 ":"")+Math.round(dmg);
+    d.className="hud"+(kind==="kill"?" kill":kind==="head"?" head":"");
+    d.style.opacity=1; d.style.transform="translateY(0)";
+    if(d.animate)d.animate([{transform:"translateY(6px) scale(1.25)"},
+      {transform:"translateY(-8px) scale(1)"}],{duration:300,easing:"ease-out"});
+    clearTimeout(d._hideTimer);
+    d._hideTimer=setTimeout(function(){d.style.opacity=0;},kind==="kill"?700:450);
+  }
 }
 function playerShoot(){
   var w=WEAPONS[curWeapon];
   triggerPull=1; inspectT=0; /* 食指扣扳机；开火取消检视 */
   if(w.ammo<=0){ beep(300,0.06,"square",0.05); startReload(); return; }
-  w.ammo--; fireCd=w.cd; recoil=Math.min(1.4,recoil+(w.kick||0.55)); recoilYaw=Math.max(-0.035,Math.min(0.035,recoilYaw+(Math.random()-0.5)*0.012*(w.kick||0.55))); crosshairBloom=Math.min(18,crosshairBloom+4+(w.kick||0.55)*7); shake=Math.min(0.4,shake+0.05+(w.scopeFov?0.12:0));
-  shotSound(false,w.sound); muzzle.intensity=w.scopeFov?40:26;
+  w.ammo--; fireCd=w.cd;
+  var feel=feelOf(w);
+  crosshairBloom=Math.min(18,crosshairBloom+3+feel.vert*4);
+  shotSound(false,w.sound); muzzle.intensity=w.scopeFov?44:30;
   muzzle.position.set(curWeapon===1?0.17:0.24,curWeapon===1?-0.12:-0.18,curWeapon===1?-0.9:(w.scopeFov?-1.3:-1.1));
   var flash=weaponFlashes[curWeapon];
-  if(flash){flash.visible=true;flash.material.rotation=Math.random()*Math.PI;var fs=(curWeapon===1?0.34:0.52)*(0.86+Math.random()*0.38);flash.scale.set(fs,fs,1);}
-  setTimeout(function(){muzzle.intensity=0;if(flash)flash.visible=false;},45);
-  var dir=new THREE.Vector3();
-  camera.getWorldDirection(dir); /* 标准 FPS：子弹打向屏幕中央的固定准心 */
-  var spreadNow=(scoped&&w.scopeSpread!=null)?w.scopeSpread:w.spread; /* 狙击不开镜散布大，开镜指哪打哪 */
-  dir.x+=(Math.random()-0.5)*spreadNow; dir.y+=(Math.random()-0.5)*spreadNow; dir.normalize();
+  if(flash){flash.visible=true;
+    flash.rotation.z=Math.random()*Math.PI;
+    var fs=(curWeapon===1?0.40:0.62)*(0.86+Math.random()*0.38)*(w.scopeFov?1.25:1);
+    flash.scale.set(fs,fs,1);}
+  setTimeout(function(){muzzle.intensity=0;if(flash)flash.visible=false;},50);
+  /* 子弹方向 = 视角 + 当前后坐偏移 + 扩散（首发最准，后坐模式可预测可压） */
+  var yawNow=player.yaw+recoilYawOff,pitchNow=player.pitch+recoilPitch;
+  var dir=new THREE.Vector3(-Math.sin(yawNow)*Math.cos(pitchNow),Math.sin(pitchNow),
+    -Math.cos(yawNow)*Math.cos(pitchNow));
+  var spreadRad;
+  if(scoped&&w.scopeSpread!=null)spreadRad=w.scopeSpread; /* 狙击开镜指哪打哪 */
+  else{
+    var deg=feelSpreadDeg(w);
+    if(burstShots===0)deg*=SPREAD_MULT.firstShot; /* First Shot Accuracy 鼓励点射 */
+    spreadRad=deg*Math.PI/180;
+  }
+  var rightV=new THREE.Vector3(Math.cos(yawNow),0,-Math.sin(yawNow));
+  var upV=new THREE.Vector3().crossVectors(rightV,dir);
+  dir.addScaledVector(rightV,(Math.random()+Math.random()-1)*spreadRad)
+     .addScaledVector(upV,(Math.random()+Math.random()-1)*spreadRad).normalize();
+  applyRecoilShot(w); /* 本发后坐计入下一发轨迹 */
   var origin=camera.position.clone();
   var maxD=wallDist(origin,dir,90);
   var bestBot=null,bestT=maxD,hitPart="body";
@@ -10353,8 +10546,8 @@ function playerShoot(){
   var tipLocal=curWeapon===1?new THREE.Vector3(0.17,-0.13,-0.85):new THREE.Vector3(0.24,-0.16,w.scopeFov?-1.25:-1.05);
   var tipWorld=tipLocal.applyMatrix4(camera.matrixWorld);
   addTracer(tipWorld,end,0xffe08a);
-  spawnShell();
-  if(Math.random()<0.55)spawnMuzzleSmoke(tipWorld.clone().addScaledVector(dir,0.18));
+  spawnShell(w);
+  if(Math.random()<0.7)spawnMuzzleSmoke(tipWorld.clone().addScaledVector(dir,0.18));
   if(bestBot){
     spawnImpact(end,hitPart==="head"?0xffd166:0xff8b5e,hitPart==="head"?24:17,2.5,0.085,0.7);
     damageBot(bestBot,w[hitPart],PLAYER_NAME,S.playerTeam,true,hitPart,w.short); /* 按当前武器部位伤害结算（商店小字标注） */
@@ -10420,7 +10613,7 @@ function botShoot(bot,target){
   if(!hit){ end.x+=(Math.random()-0.5)*2.6; end.y+=(Math.random()-0.5)*1.5; end.z+=(Math.random()-0.5)*2.6; }
   addTracer(from,end,bot.team==="atk"?0xff8b96:0x8fc6ff);
   if(hit){
-    var dmg={head:120,body:36,leg:28}[part]; /* 人机步枪固定：头120 / 身36 / 腿28 */
+    var dmg={head:128,body:32,leg:25}[part]; /* 人机步枪固定：头128 / 身32 / 腿25（v62 步枪表） */
     spawnImpact(end,part==="head"?0xffd166:0xff8b5e,13,2.0,0.075,0.55);
     if(target.isPlayer)damagePlayer(dmg,bot.name,part,bot.pos,"突击步枪");
     else damageBot(target.ref,dmg,bot.name,bot.team,false,part,"突击步枪");
@@ -11326,7 +11519,8 @@ function renderBuyMenuInner(){
         (isKnife?"":'<span class="dmg-bars">'+dmgBar("头",def.head,320)+dmgBar("身",def.body,150)+dmgBar("腿",def.leg,110)+'</span>')+
         '<span class="bc-meta">皮肤「'+weaponSkin(def).name+'」 · '+(isKnife?def.meta
           :(def.auto?"全自动":"半自动")+" · 弹匣 "+def.mag+" 发 · 射速 "+
-           Math.round(60/def.cd)+" 发/分 · 换弹 "+def.reloadT+" 秒"+(def.scopeFov?" · 右键开镜":""))+'</span>'+
+           Math.round(60/def.cd)+" 发/分 · 换弹 "+def.reloadT+" 秒"+(def.scopeFov?" · 右键开镜":" · 右键机瞄")+
+           " · 后坐 "+feelOf(def).vert.toFixed(2)+"° · 扩散 "+feelOf(def).spread.toFixed(2)+"°")+'</span>'+
         '</button>';
     });
     html+='</div>';
@@ -12613,7 +12807,8 @@ function renderSceneInner(){
   if(ovShow!==renderScene._ov){renderScene._ov=ovShow;ov.style.display=ovShow?"block":"none";}
   if(ovShow&&Math.abs(alpha-(renderScene._ova||0))>0.03){renderScene._ova=alpha;ov.style.opacity=alpha;}
   if(!zooming){
-    if(camera.fov!==74){camera.fov=74;camera.updateProjectionMatrix();}
+    var adsFov=74-13*(typeof adsBlend!=="undefined"?adsBlend:0); /* 机瞄轻微拉近 */
+    if(Math.abs(camera.fov-adsFov)>0.05){camera.fov=adsFov;camera.updateProjectionMatrix();}
     renderer.render(scene,camera);
     return;
   }
@@ -12815,7 +13010,7 @@ function tickInner(){
           plantingNow=!!(holdChannel&&(canPlant||canDefuse));
           var walkHeld=keys[binds.walk]||(binds.walk==="ShiftLeft"&&keys.ShiftRight);
           var crouchHeld=keys[binds.crouch]||(binds.crouch==="ControlLeft"&&keys.ControlRight)||crouchTouch;
-          var speed=WEAPONS[curWeapon].speed*(walkHeld?0.48:(crouchHeld||plantingNow)?0.55:1)*(scoped?0.55:1); /* 切刀更快，慢走/蹲下/开镜更慢 */
+          var speed=WEAPONS[curWeapon].speed*(walkHeld?0.48:(crouchHeld||plantingNow)?0.55:1)*(scoped?0.55:(adsBlend>0.5?0.62:1)); /* 切刀更快，慢走/蹲下/开镜更慢 */
           var fwd=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));
           var right=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));
           var mv=new THREE.Vector3();
@@ -12925,11 +13120,10 @@ function tickInner(){
           if(on&&Math.random()<dt*rate)beep(S.time<10?1560:1180,0.05,"square",0.035);
         }
       }
-      recoil=Math.max(0,recoil-dt*7);
-      recoilYaw+=(0-recoilYaw)*Math.min(1,dt*10);
+      updateFeel(dt); /* v62 后坐恢复/扩散状态/机瞄过渡 */
       crosshairBloom=Math.max(0,crosshairBloom-dt*42);
       shake=Math.max(0,shake-dt*1.6);
-      var gap=Math.max(2,5+crosshairBloom+(playerMoving?3.5:0)+(crouch>0.5?-1.5:0)+(scoped?-3:0));
+      var gap=Math.max(2,3.5+spreadDegNow*13+crosshairBloom*0.4+(scoped?-3:0));
       if(Math.abs(gap-(tick._gap||0))>0.15){tick._gap=gap;
         crosshairEl.style.setProperty("--gap",gap.toFixed(1)+"px");}
       var compassDirs=["北 ↑","东北 ↗","东 →","东南 ↘","南 ↓","西南 ↙","西 ←","西北 ↖"];
@@ -12945,9 +13139,12 @@ function tickInner(){
       if(S.playerAlive){
         camera.position.set(player.pos.x,1.62-crouch*0.57+player.y,player.pos.z);
         camera.rotation.order="YXZ";
-        camera.rotation.y=player.yaw+recoilYaw;
-        camera.rotation.x=player.pitch+recoil*0.028+(Math.random()-0.5)*shake*0.05;
-        camera.rotation.z=(Math.random()-0.5)*shake*0.04;
+        var shakeAmp=camShakeT>0?camShakeAmp*0.045*(camShakeT/0.07):0;
+        var shakePh=performance.now()/1000*32*Math.PI*2; /* 镜头抖动 32Hz · 0.07s */
+        camera.rotation.y=player.yaw+recoilYawOff+Math.cos(shakePh)*shakeAmp*0.6;
+        camera.rotation.x=player.pitch+recoilPitch+Math.sin(shakePh)*shakeAmp
+          +(Math.random()-0.5)*shake*0.05;
+        camera.rotation.z=(Math.random()-0.5)*shake*0.04+Math.sin(shakePh*0.7)*shakeAmp*0.5;
         /* 当前武器模型：后坐力 / 换弹下压 / 丝滑切枪 / 视角惯性摆动 / 蹲下压低 / 移动晃动 / 挥刀横扫 */
         var vm=viewModels[visualWeapon],bp=vm.userData.basePos,br=vm.userData.baseRot;
         var sp2=switchPose(dt);
@@ -12968,11 +13165,20 @@ function tickInner(){
           noiseBurst(0.045,420,keys[binds.walk]?0.012:0.028,"lowpass"); /* 脚步声：慢走更轻 */
         var bobY=Math.abs(Math.sin(bobPhase))*(visualWeapon===2?0.013:0.008)*bobAmp;
         var bobX=Math.sin(bobPhase)*0.006*bobAmp;
-        vm.position.set(bp.x+sp2.x+bobX+lookSway.x,
-          bp.y+sp2.y+recoil*0.015-crouch*0.04-reloadBlend*0.05+bobY+lookSway.y,
-          bp.z+sp2.z+recoil*0.05);
-        vm.rotation.set(br.x+sp2.rx+recoil*0.16-reloadBlend*0.7-crouch*0.32+lookSway.y*1.3,
-          br.y+sp2.ry+lookSway.x*1.7,br.z+sp2.rz+lookSway.x*0.7);
+        /* Idle 呼吸微晃（静止时）+ Fire 手随枪后坐 + ADS 机瞄居中 */
+        var breathT=performance.now()/1000;
+        var breath=(playerMoving||reloadT>0)?0:(1-adsBlend*0.7);
+        var adsP=vm.userData.adsPos;
+        var baseX=adsP?bp.x+(adsP.x-bp.x)*adsBlend:bp.x;
+        var baseY=adsP?bp.y+(adsP.y-bp.y)*adsBlend:bp.y;
+        var baseZ=adsP?bp.z+(adsP.z-bp.z)*adsBlend:bp.z;
+        vm.position.set(baseX+sp2.x+bobX*(1-adsBlend*0.6)+lookSway.x*(1-adsBlend*0.5),
+          baseY+sp2.y+vmKick*0.010-crouch*0.04-reloadBlend*0.05+bobY+lookSway.y
+            +Math.sin(breathT*1.7)*0.0018*breath,
+          baseZ+sp2.z+vmKick*0.038);
+        vm.rotation.set(br.x+sp2.rx+vmKick*0.10-reloadBlend*0.7-crouch*0.32+lookSway.y*1.3
+            +Math.sin(breathT*1.7+0.6)*0.005*breath,
+          br.y*(1-adsBlend*0.85)+sp2.ry+lookSway.x*1.7,br.z+sp2.rz+lookSway.x*0.7);
         if(visualWeapon===2&&swingT>0){
           var sp=1-swingT/swingDur, ss=Math.sin(sp*Math.PI);
           vm.rotation.y=br.y+0.55-sp*1.15;   /* 刀从右向左横扫 */
@@ -13265,6 +13471,30 @@ async function runSelfTest(){
         (viewModels[2].userData.v54Model?"ready":"pending");
     }
     check("少女五指骨真弯曲(托护木/握把)",fingerCurlOk,fingerInfo);
+    var _feelOk=true,_feelInfo=[];
+    GUN_SHOP.concat([DEFAULT_RIFLE,DEFAULT_PISTOL]).forEach(function(d){
+      var rpm=Math.round(60/d.cd);
+      if(d.cat==="步枪"&&!(rpm>=600&&rpm<=720&&d.body>=28&&d.body<=35))_feelOk=false;
+      if(d.cat==="冲锋枪"&&!(rpm>=800&&rpm<=950&&d.body>=22&&d.body<=26))_feelOk=false;
+      if(d.cat==="手枪"&&!(rpm>=350&&rpm<=450&&d.body>=30&&d.body<=40))_feelOk=false;
+      if(d.id==="l96"&&!(rpm>=180&&rpm<=280&&d.body>=55&&d.body<=75))_feelOk=false;
+      _feelInfo.push(d.id+":"+rpm+"rpm/"+d.body);
+    });
+    check("v62射速伤害进参数表",_feelOk,_feelInfo.join(" "));
+    check("v62后坐模式/扩散参数",
+      FEEL.rifle.pattern.length===5&&FEEL.rifle.vert>=0.8&&FEEL.rifle.vert<=1.4&&
+      FEEL.rifle.horiz>=0.15&&FEEL.rifle.horiz<=0.35&&FEEL.rifle.recovery>=8&&
+      FEEL.rifle.recovery<=14&&FEEL.rifle.spread>=0.3&&FEEL.rifle.spread<=0.6&&
+      SPREAD_MULT.moving>=1.8&&SPREAD_MULT.moving<=3&&SPREAD_MULT.jumping>=4&&
+      SPREAD_MULT.jumping<=6&&SPREAD_MULT.crouch>=0.6&&SPREAD_MULT.crouch<=0.75&&
+      SPREAD_MULT.ads>=0.4&&SPREAD_MULT.ads<=0.55&&SPREAD_MULT.recovery>=12&&
+      SPREAD_MULT.recovery<=18,
+      "rifle vert="+FEEL.rifle.vert+" horiz="+FEEL.rifle.horiz+" rec="+FEEL.rifle.recovery+
+      " spread="+FEEL.rifle.spread+" mult move="+SPREAD_MULT.moving+" jump="+
+      SPREAD_MULT.jumping+" crouch="+SPREAD_MULT.crouch+" ads="+SPREAD_MULT.ads);
+    check("v62弹壳物理/火焰/反馈",
+      typeof spawnShell==="function"&&Array.isArray(shellPool)&&!!muzzleFlash&&
+      !!$("dmgNum"),"shellPool="+shellPool.length+" flash="+(muzzleFlash?"group":"none"));
     var leftBefore=hand?hand.left.group.position.toArray().map(function(v){return +v.toFixed(3);}):[];
     if(WEAPONS[0].ammo>=WEAPONS[0].mag)WEAPONS[0].ammo=WEAPONS[0].mag-3;
     if(WEAPONS[0].reserve<=0)WEAPONS[0].reserve=30;
@@ -13458,7 +13688,7 @@ function perfSnapshot(){
   }
   var info=renderer.info||{};
   return {
-    version:"v61",softwareGL:SOFTWARE_GL,quality:savedQuality,isPhone:IS_PHONE,assetTier:v54Tier(),texScale:TEX_SCALE,aniso:TEX_ANISO,
+    version:"v62",softwareGL:SOFTWARE_GL,quality:savedQuality,isPhone:IS_PHONE,assetTier:v54Tier(),texScale:TEX_SCALE,aniso:TEX_ANISO,
     pixelRatio:perfRound(renderer.getPixelRatio()*100)/100,
     drawingBuffer:(function(){var v=new THREE.Vector2();
       renderer.getDrawingBufferSize(v);return [v.x,v.y];})(),
@@ -13528,7 +13758,7 @@ function perfSnapshot(){
 }
 perfMark("lobby-script-ready");
 /* 调试/自测钩子：控制台可查人机寻路与卡住状态 */
-window.__wuwei={version:"v61",mode:function(){return GAME_MODE;},selectMode:selectMode,S:S,getBots:function(){return bots;},
+window.__wuwei={version:"v62",mode:function(){return GAME_MODE;},selectMode:selectMode,S:S,getBots:function(){return bots;},
   getStrawGirl:function(){return bots.filter(function(b){return b.variant==="straw";})[0]||null;},
   characterViews:characterPreviewURLs,player:player,bomb:bomb,
   startRound:startRound,assignBotPlans:assignBotPlans,dropBomb:dropBombByPlayer,
@@ -13557,6 +13787,9 @@ window.__wuwei={version:"v61",mode:function(){return GAME_MODE;},selectMode:sele
   cycleSpectate:cycleSpectate,
   equipDef:equipDef,applyWeaponLook:applyWeaponLook,
   shop:function(){return GUN_SHOP;},switchWeapon:switchWeapon,
+  feel:FEEL,feelOf:feelOf,spreadMult:SPREAD_MULT,shellPool:shellPool,
+  recoilState:function(){return{pitch:recoilPitch,yaw:recoilYawOff,burst:burstShots,
+    bloom:spreadBloom,spreadDeg:spreadDegNow,ads:adsBlend,vmKick:vmKick};},
   selectMap:selectMap,mapId:function(){return MAP_ID;},
   loadDesert:loadDesert54,loadGirl:loadGirl54,loadHands:loadHands54,
   loadWeapon:loadWeapon54,
