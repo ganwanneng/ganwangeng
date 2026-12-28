@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
-<link rel="preload" as="image" href="var(--cover-v55)" fetchpriority="high">
+<link rel="preload" as="image" href="var(--cover-v56)" fetchpriority="high">
 <title>五位契约 · 爆破 5v5</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -115,13 +115,13 @@
      ::after 是清晰图+两侧压暗渐变，中间人物区不压暗；菜单贴左、面板贴右，不挡人 */
   #cover{position:fixed;inset:0;z-index:30;overflow:hidden;color:#f4f6f8;background:#0b1220}
   #cover::before{content:"";position:absolute;inset:-36px;z-index:0;pointer-events:none;
-    background:var(--cover-v55) 50% 50%/cover no-repeat;filter:blur(30px) brightness(.72)}
+    background:var(--cover-v56) 50% 50%/cover no-repeat;filter:blur(30px) brightness(.72)}
   #cover::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
     background:
       linear-gradient(90deg,rgba(6,14,14,.88) 0%,rgba(6,14,14,.52) 24%,rgba(6,14,14,0) 40%,rgba(6,14,14,0) 62%,rgba(6,14,14,.42) 83%,rgba(6,14,14,.7) 100%),
       linear-gradient(0deg,rgba(7,11,20,.5) 0%,rgba(7,11,20,0) 25%),
       linear-gradient(180deg,rgba(7,11,20,.42) 0%,rgba(7,11,20,0) 17%),
-      var(--cover-v55) 50% 50%/cover no-repeat}
+      var(--cover-v56) 50% 50%/cover no-repeat}
   #cover.hidden{display:none}
   .cover-inner{position:relative;z-index:1;height:100%;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column}
   .cover-top{display:flex;align-items:center;justify-content:space-between;gap:16px;
@@ -290,7 +290,7 @@
     #cover::after{background:
       linear-gradient(0deg,rgba(7,11,20,.96) 0%,rgba(7,11,20,.82) 20%,rgba(7,11,20,.18) 34%,rgba(7,11,20,0) 46%),
       linear-gradient(180deg,rgba(7,11,20,.55) 0%,rgba(7,11,20,0) 20%),
-      var(--cover-v55) 50% 0/auto 78% no-repeat}
+      var(--cover-v56) 50% 0/auto 78% no-repeat}
     .cover-top{padding-top:14px}
     .cover-logo-name{font-size:20px}
     .cover-mark{width:36px;height:36px;font-size:19px}
@@ -869,7 +869,7 @@
       linear-gradient(90deg,rgba(6,14,14,.88) 0%,rgba(6,14,14,.52) 24%,rgba(6,14,14,0) 40%,rgba(6,14,14,0) 62%,rgba(6,14,14,.42) 83%,rgba(6,14,14,.7) 100%),
       linear-gradient(0deg,rgba(7,11,20,.5) 0%,rgba(7,11,20,0) 25%),
       linear-gradient(180deg,rgba(7,11,20,.42) 0%,rgba(7,11,20,0) 17%),
-      var(--cover-v55) 50% 50%/auto 100% no-repeat}
+      var(--cover-v56) 50% 50%/auto 100% no-repeat}
   body.force-landscape .cover-top{padding:6px 18px 0}
   body.force-landscape .cover-mark{width:32px;height:32px;font-size:17px}
   body.force-landscape .cover-logo-name{font-size:18px}
@@ -1175,8 +1175,8 @@
 img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-preview]:not([src]){
   background:linear-gradient(100deg,rgba(120,170,220,.10) 40%,rgba(120,170,220,.26) 50%,rgba(120,170,220,.10) 60%);
   background-size:220% 100%;animation:buySkel 1.1s linear infinite}
-</style>
-<script src="assets/cover-v55.js"></script><script>document.documentElement.style.setProperty("--cover-v55","url("+window.__COVER_V55+")")</script></head>
+</style><script src="assets/cover-v56.js"></script><script>document.documentElement.style.setProperty("--cover-v56","url("+window.__COVER_V56+")")</script>
+</head>
 <body class="in-menu show-cursor">
 <script>
 /* 手机打开网页就是横屏：首帧绘制前先把容器转成横屏，封面不先竖屏闪一下 */
@@ -1259,7 +1259,7 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
   </div>
 </div>
 <div id="selfTestPanel" class="hidden" role="dialog" aria-label="性能与玩法自检">
-  <h2>性能与玩法自检 · v55</h2>
+  <h2>性能与玩法自检 · v56</h2>
   <p id="selfTestSummary">尚未运行</p>
   <ul id="selfTestList"></ul>
   <button type="button" id="selfTestClose">关闭自检面板</button>
@@ -1338,7 +1338,7 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
         <div class="cover-mark" aria-hidden="true">五</div>
         <div>
           <div class="cover-logo-name">五位契约</div>
-          <div class="cover-logo-sub">FIVE PACT · v55</div>
+          <div class="cover-logo-sub">FIVE PACT · v56</div>
         </div>
       </div>
       <div class="cover-actions">
@@ -1389,7 +1389,7 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
           <b>电脑：</b>WASD 移动 · 鼠标转视角 · 左键开火 · 右键开镜 · R 换弹 · 1/2/3 与滚轮切枪 · B 买枪 · V 检视武器 · 按住 F 下包/拆包 · G 丢包 · 空格跳 · Ctrl 蹲 · Shift 慢走 · Tab 记分板 · Esc 菜单<br>
           <b>手机：</b>打开即横屏 · 左摇杆移动 · 右半屏拖动转视角 · 开火/跳/蹲/下包/丢包/买枪/开镜按钮 · 点武器槽切枪<br>
           <b>规则：</b>每回合只有一个 C4，开局放在攻方出生地，攻方走近捡起、带包者才能下包，带包可丢弃、阵亡掉落；守方拆包，下包后 28 秒引爆；先赢 5 回合，第 4 回合后换边。死亡后左键（手机点屏幕）切换观战队友。<br>
-          <b>模型与材质：</b>全部人物都是银蓝长发少女（白夹克、灰格裙、白长袜、棕鞋、青项圈）：队友、敌人与大厅「角色检视」同一模型，局内骨骼动画跑动持枪、下包/拆包；攻守靠红蓝头顶菱形、名字牌、臂章、脚环与脚下光圈区分。15 件武器为独立模型与主题皮肤（紫曜金纹为招牌套），买枪预览、第一人称与人机手里一致；第一人称双手为少女手臂。地图可选青蓝校园（A/B/C）与烈日砂城（A/B）。手机与电脑同模型同画质，默认高清档。</div>
+          <b>模型与材质：</b>全部人物都是定版 V2 草帽少女（草帽青蝴蝶结、银蓝长发、白夹克、深色百褶裙、白长袜、棕鞋、青项圈）：队友、敌人与大厅「角色检视」同一模型，局内骨骼动画跑动持枪、下包/拆包；攻守靠红蓝头顶菱形、名字牌、臂章、脚环与脚下光圈区分。15 件武器为独立模型与主题皮肤（紫曜金纹为招牌套），买枪预览、第一人称与人机手里一致；第一人称双手为少女手臂。地图可选青蓝校园（A/B/C）与烈日砂城（A/B）。手机与电脑同模型同画质，默认高清档。</div>
       </section>
       <aside class="cover-panel" aria-label="对局信息与装备">
         <div class="map-thumb" id="mapThumb" aria-hidden="true">
@@ -1401,14 +1401,14 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
         <div class="panel-row"><span>当前模式</span><b id="panelMode">竞技 5v5 人机</b></div>
         <div class="panel-row"><span>地图</span><b id="panelMap">青蓝校园 · A/B/C 三点</b></div>
         <div class="panel-row"><span>胜利 / 换边</span><b>先赢 5 回合 · 第 4 回合后</b></div>
-        <div class="panel-row"><span>版本</span><b>v55 · 全员少女 / 高清修复</b></div>
+        <div class="panel-row"><span>版本</span><b>v56 · 第一人称双手握枪</b></div>
         <section class="lobby-section" aria-label="当前装备">
           <h3>当前装备 · 主题皮肤</h3>
           <div id="lobbyLoadout"></div>
         </section>
         <section class="lobby-section update-note" aria-label="更新说明">
           <h3>更新说明</h3>
-          <b>v55</b> 全部人物换银蓝长发少女（队友+敌人+角色检视，大肥鱼退役），攻红守蓝靠头顶菱形、名字牌、臂章、脚环与脚下光圈区分。修复全糊：手机电脑同模型同画质，默认高清全分辨率，旧低画质设置已重置。保留烈日砂城/青蓝校园、15 件武器、倒计时买枪、紫曜金纹与手机横屏。</section>
+          <b>v56</b> 第一人称双手上枪：枪身放大占右下，少女手臂模型只留前臂与手，五指弯曲包裹握把/护木，右食指停在扳机上、开火扣动，换弹左手离枪换弹匣；拿刀时左手伸出五指张开、右手握刀。人物定版 V2 草帽青蝴蝶结少女全员同款（人机/检视/封面），保留烈日砂城/青蓝校园、15 件武器、倒计时买枪、紫曜金纹、手机电脑同模型同画质与加载进度。</section>
         <button type="button" class="panel-start" id="panelStartBtn">开始对局 →</button>
       </aside>
     </main>
@@ -1431,7 +1431,7 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
 <div id="characterModal" class="lobby-modal hidden" role="dialog" aria-modal="true" aria-labelledby="characterTitle">
   <div class="lobby-modal-panel">
     <div class="lobby-modal-head">
-      <div><h2 id="characterTitle">银蓝少女 · 3D 角色检视</h2><p>银蓝长发 · 白夹克 · 灰格裙 · 白长袜棕鞋 · 青项圈 · 全部人机同款模型</p></div>
+      <div><h2 id="characterTitle">草帽少女 V2 · 3D 角色检视</h2><p>草帽青蝴蝶结 · 银蓝长发 · 白夹克 · 深色百褶裙 · 白长袜棕鞋 · 全部人机同款模型</p></div>
       <button type="button" class="lobby-close" id="characterCloseBtn" aria-label="关闭角色检视">✕</button>
     </div>
     <div class="character-views">
@@ -4274,7 +4274,7 @@ var fpPrimaryGlowMats=[],fpPistolGlowMats=[]; /* 专属件发光材质，随主�
   sniperExtras("l96",0.042,polymerTan);
   sniperExtras("ssgh",0.05,glowIce); /* 寒星：冰蓝发光条 + 中号制退器 */
   sniperExtras("awmx",0.058,glowRed);
-  gun.position.set(0.145,-0.165,-0.62); gun.scale.set(0.58,0.58,0.58);
+  gun.position.set(0.120,-0.100,-0.50); gun.scale.set(0.58,0.58,0.58); /* v56 枪抬进画面右下 */
   gun.rotation.y=0.03;
   camera.add(gun);
 })();
@@ -4360,7 +4360,7 @@ var pistolPolymerMat=null;
   partIn(pr,new THREE.BoxGeometry(0.012,0.15,0.07),stdMat({color:SKIN.pearl,roughness:0.35,metalness:0.2,envMapIntensity:0.6}),0.032,-0.145,0.05,0.27);
   partIn(pr,new THREE.BoxGeometry(0.012,0.15,0.07),stdMat({color:SKIN.pearl,roughness:0.35,metalness:0.2,envMapIntensity:0.6}),-0.032,-0.145,0.05,0.27);
   partIn(pr,new THREE.BoxGeometry(0.02,0.055,0.03),steel,0,0.075,0.075,-0.5);
-  P.position.set(0.165,-0.17,-0.56); P.scale.set(0.88,0.88,0.88); P.rotation.y=0.05;
+  P.position.set(0.140,-0.110,-0.48); P.scale.set(0.88,0.88,0.88); P.rotation.y=0.05;
   P.visible=false;
   camera.add(P);
   /* ---- 战术刀 ---- */
@@ -4423,17 +4423,17 @@ var pistolPolymerMat=null;
     for(var i=0;i<4;i++)partIn(g,new THREE.TorusGeometry(0.027,0.006,8,16),redEdge,0,0,-0.03+i*0.042);
     partIn(g,new THREE.TorusGeometry(0.04,0.009,8,20),steel,0,0,0.15);
   });
-  K.position.set(0.2,-0.16,-0.56); K.scale.set(0.85,0.85,0.85);
-  K.rotation.y=0.6; K.rotation.z=-0.06;                                               /* 刀尖指向画面中央 */
+  K.position.set(0.23,-0.120,-0.40); K.scale.set(0.85,0.85,0.85);
+  K.rotation.y=0.25; K.rotation.z=-0.06;                                               /* 刀尖指向画面中央 */
   K.visible=false;
   camera.add(K);
 })();
-gun.userData.basePos=new THREE.Vector3(0.145,-0.165,-0.62);
+gun.userData.basePos=new THREE.Vector3(0.120,-0.100,-0.50);
 gun.userData.baseRot=new THREE.Euler(0,0.03,0);
 pistolVM.userData.basePos=pistolVM.position.clone();
 pistolVM.userData.baseRot=new THREE.Euler(0,0.05,0);
 knifeVM.userData.basePos=knifeVM.position.clone();
-knifeVM.userData.baseRot=new THREE.Euler(0,0.6,-0.06);
+knifeVM.userData.baseRot=new THREE.Euler(0,0.25,-0.06);
 /* ===== v49 第一人称双手：五指分明、关节弯曲、指甲/指节/虎口/掌心体积感 =====
    视角里只有手和枪（极短袖口过渡）：右手握把、食指在扳机上，开火扣动；
    左手托护木/前握把，换弹时离手取弹匣再装回；切枪/检视/摆动/后坐力时
@@ -4570,28 +4570,28 @@ function setHandPose(hand,pose,blend){
 }
 /* 各武器持握姿势（viewmodel 本地坐标） */
 var HAND_POSES={
-  primaryRight:{pos:[0.068,-0.152,0.155],rot:[0.30,-0.42,-1.28],
+  primaryRight:{pos:[0.085,-0.030,0.275],rot:[0.30,-0.42,-1.28],
     curl:[[0.50,0.72,0.42],[1.22,1.52,0.92],[1.30,1.58,0.98],[1.40,1.62,1.02]],
     thumb:[0.42,0.40,0.26],thumbSplay:0.52,thumbYaw:-0.55,spread:0.4},
-  rifleLeft:{pos:[-0.048,-0.148,-0.405],rot:[0.18,0.48,1.30],
+  rifleLeft:{pos:[-0.043,-0.052,-0.077],rot:[0.18,0.48,1.30],
     curl:[[1.05,1.38,0.85],[1.15,1.48,0.92],[1.22,1.52,0.96],[1.30,1.55,1.0]],
     thumb:[0.30,0.34,0.22],thumbSplay:0.72,thumbYaw:-0.30,spread:0.5},
-  smgLeft:{pos:[-0.046,-0.142,-0.335],rot:[0.16,0.44,1.28],
+  smgLeft:{pos:[-0.043,-0.052,-0.010],rot:[0.16,0.44,1.28],
     curl:[[1.08,1.40,0.86],[1.18,1.50,0.94],[1.25,1.54,0.98],[1.32,1.56,1.0]],
     thumb:[0.30,0.34,0.22],thumbSplay:0.70,thumbYaw:-0.30,spread:0.5},
-  sniperLeft:{pos:[-0.012,-0.150,-0.440],rot:[0.10,0.42,1.22],
+  sniperLeft:{pos:[-0.030,-0.052,-0.110],rot:[0.10,0.42,1.22],
     curl:[[0.92,1.20,0.76],[1.00,1.28,0.82],[1.06,1.32,0.86],[1.12,1.36,0.88]],
     thumb:[0.26,0.30,0.20],thumbSplay:0.78,thumbYaw:-0.25,spread:0.7},
-  pistolRight:{pos:[0.048,-0.158,0.075],rot:[0.22,-0.40,-1.30],
+  pistolRight:{pos:[0.075,-0.062,0.175],rot:[0.22,-0.40,-1.30],
     curl:[[0.48,0.70,0.40],[1.24,1.54,0.94],[1.32,1.60,1.0],[1.42,1.64,1.04]],
     thumb:[0.40,0.38,0.24],thumbSplay:0.50,thumbYaw:-0.58,spread:0.4},
-  pistolLeft:{pos:[-0.020,-0.162,0.018],rot:[0.35,0.78,1.02],
+  pistolLeft:{pos:[-0.035,-0.105,0.200],rot:[0.35,0.78,1.02],
     curl:[[1.18,1.48,0.92],[1.26,1.55,0.98],[1.32,1.58,1.0],[1.38,1.60,1.02]],
     thumb:[0.42,0.30,0.18],thumbSplay:0.82,thumbYaw:-0.55,spread:0.5},
-  knifeRight:{pos:[0.058,-0.072,0.045],rot:[0.10,-0.38,-1.32],
+  knifeRight:{pos:[0.075,-0.058,0.130],rot:[0.10,-0.38,-1.32],
     curl:[[1.30,1.58,1.0],[1.36,1.62,1.04],[1.42,1.64,1.06],[1.48,1.66,1.08]],
     thumb:[0.62,0.48,0.30],thumbSplay:0.42,thumbYaw:-0.70,spread:0.25},
-  knifeLeft:{pos:[-0.335,-0.315,-0.120],rot:[-0.30,0.20,0.50],
+  knifeLeft:{pos:[-0.180,-0.190,0.060],rot:[-0.30,0.20,0.50],
     curl:[[0.42,0.55,0.35],[0.48,0.60,0.38],[0.52,0.64,0.40],[0.58,0.68,0.42]],
     thumb:[0.25,0.28,0.18],thumbSplay:0.95,thumbYaw:-0.20,spread:1.15}
 };
@@ -7110,7 +7110,7 @@ function pump54(){
         _v54Busy=false;
         job.reject(e);
         pump54();
-      });}).catch(function(e){V54.errors[job.key]=String(e&&e.message||e);_v54Busy=false;job.reject(e);pump54();});
+      });
     }catch(e){_v54Busy=false;job.reject(e);pump54();}
   };
   if(window.requestIdleCallback)requestIdleCallback(run,{timeout:1800});
@@ -7502,57 +7502,222 @@ function loadHands54(priority){
     return V54.hands;
   },function(e){V54.handsState="failed";throw e;});
 }
+/* ===== v56 第一人称少女手臂：只留前臂+手+袖口，手骨朝向/五指弯曲真实握枪 =====
+   girl-hands 全身模型运行时按骨骼权重过滤三角面（前臂/手/手指 + 肘部袖口延伸），
+   躯干/腿/头全部去掉，画面里只有双臂双手和枪。手腕 IK 到握把/护木点，
+   手骨用掌面基向量定向（掌心贴合、手指方向），五指绕指节轴弯曲包裹，
+   食指停在扳机上、开火扣动，换弹左手离枪握弹匣。手臂与枪同属 viewmodel，
+   后坐力/摆动/检视/切枪一起动。 */
+var FP_ARM_SCALE=0.84; /* 手臂真实尺寸略收，手机电脑同模型 */
+var FP_HAND_BASIS={ /* 模型空间 rest 基向量（实测骨骼位置）：F 手指方向 K 指节排 P 掌心朝向 */
+  l:{F:[0.27,-0.95,0.14],K:[-0.49,-0.01,-0.87],P:[-0.86,-0.18,0.49]},
+  r:{F:[-0.27,-0.95,0.14],K:[0.49,-0.01,-0.87],P:[0.86,-0.18,0.49]}};
+function fpFilterArms(root){
+  root.traverse(function(o){
+    if(!o.isSkinnedMesh||!o.geometry||o.geometry.userData.fpArms)return;
+    var geo=o.geometry,idx=geo.index,si=geo.attributes.skinIndex,sw=geo.attributes.skinWeight,
+        pos=geo.attributes.position;
+    if(!idx||!si||!sw)return;
+    var bones=o.skeleton?o.skeleton.bones:[];
+    var armBone=bones.map(function(b){
+      return /(lowerarm|hand|index|middle|ring|pinky|thumb)/.test(b.name||"");});
+    var upperBone=bones.map(function(b){return /upperarm/.test(b.name||"");});
+    function vertKeep(v){
+      var aw=0,uw=0;
+      for(var k=0;k<4;k++){
+        var bi=si.getComponent(v,k),w=sw.getComponent(v,k);
+        if(armBone[bi])aw+=w; else if(upperBone[bi])uw+=w;
+      }
+      if(aw>0.5)return true;
+      /* 肘部袖口延伸：上臂下段（bind pose y<1.26）保留，盖住肘关节开口 */
+      return aw+uw>0.6&&pos&&pos.getY(v)<1.26;
+    }
+    var keep=[];
+    for(var t=0;t<idx.count;t+=3){
+      var a=idx.getX(t),b=idx.getX(t+1),c=idx.getX(t+2);
+      if(vertKeep(a)&&vertKeep(b)&&vertKeep(c))keep.push(a,b,c);
+    }
+    if(keep.length){
+      geo.setIndex(keep);
+      geo.userData.fpArms=true;
+      o.userData.fpArmTris=keep.length/3;
+    }
+  });
+}
+function fpBasisQuat(side,F,P){
+  /* rest 基 -> 期望基（模型空间旋转四元数）：F 手指方向，P 掌心朝向 */
+  var rb=FP_HAND_BASIS[side];
+  function ortho(f,p){
+    var Fv=new THREE.Vector3(f[0],f[1],f[2]).normalize();
+    var Pv=new THREE.Vector3(p[0],p[1],p[2]);
+    Pv.addScaledVector(Fv,-Pv.dot(Fv)).normalize();
+    var Kv=new THREE.Vector3().crossVectors(Fv,Pv);
+    if(side==="r")Kv.negate();
+    return {F:Fv,K:Kv,P:Pv};
+  }
+  var B=ortho(rb.F,rb.P),D=ortho(F,P);
+  var mB=new THREE.Matrix4().makeBasis(B.F,B.K,B.P);
+  var mD=new THREE.Matrix4().makeBasis(D.F,D.K,D.P);
+  var mR=mD.multiply(mB.transpose());
+  return {quat:new THREE.Quaternion().setFromRotationMatrix(mR),F:D.F,P:D.P};
+}
+function setBoneModelQuat(rig,name,quat){
+  var b=rig.bones[name]; if(!b)return;
+  rig.root.updateMatrixWorld(true);
+  var invRoot=new THREE.Matrix4().copy(rig.root.matrixWorld).invert();
+  var parentRel=new THREE.Matrix4().multiplyMatrices(invRoot,b.parent.matrixWorld);
+  var pq=new THREE.Quaternion(),pp=new THREE.Vector3(),ps=new THREE.Vector3();
+  parentRel.decompose(pp,pq,ps);
+  b.quaternion.copy(pq.invert().multiply(quat));
+}
+function fpCurlHand(rig,side,basis,amounts,thumbAmt,spread){
+  /* amounts: [食指,中指,无名指,小指] 0..1；绕 rest 指节轴弯曲，再随手骨定向 */
+  var rb=FP_HAND_BASIS[side];
+  var Fr=new THREE.Vector3(rb.F[0],rb.F[1],rb.F[2]).normalize();
+  var Pr=new THREE.Vector3(rb.P[0],rb.P[1],rb.P[2]);
+  Pr.addScaledVector(Fr,-Pr.dot(Fr)).normalize();
+  var axis=new THREE.Vector3().crossVectors(Fr,Pr); /* 弯曲轴：手指朝掌心卷 */
+  ["index","middle","ring","pinky"].forEach(function(f,fi){
+    var amt=amounts[fi];
+    [1,2,3].forEach(function(j){
+      var name=f+"_"+j+"_"+side;
+      if(!rig.rest[name])return;
+      var q=new THREE.Quaternion().setFromAxisAngle(axis,amt*[0.82,1.84,2.52][j-1]);
+      if(spread&&j===1)q.premultiply(new THREE.Quaternion().setFromAxisAngle(Pr,(fi-1.5)*0.16*spread));
+      setBoneModelQuat(rig,name,basis.quat.clone().multiply(q).multiply(rig.rest[name].quat));
+    });
+  });
+  [1,2,3].forEach(function(j){
+    var name="thumb_"+j+"_"+side;
+    if(!rig.rest[name])return;
+    var q=new THREE.Quaternion().setFromAxisAngle(axis,thumbAmt*[0.55,1.20,1.65][j-1]);
+    var opp=new THREE.Quaternion().setFromAxisAngle(Pr,(side==="l"?-1:1)*thumbAmt*0.15);
+    setBoneModelQuat(rig,name,basis.quat.clone().multiply(opp).multiply(q).multiply(rig.rest[name].quat));
+  });
+}
 function attachGirlHands(){
   if(!V54.hands||!THREE.SkeletonUtils||!FP_HANDS.primary)return;
+  fpFilterArms(V54.hands);
   fpVms().forEach(function(vm,slot){
     if(vm.userData.girlHands)return;
     var body=THREE.SkeletonUtils.clone(V54.hands);
     var root=new THREE.Group();
-    root.rotation.y=Math.PI; /* 少女面朝 -Z，与相机同向；右手落 +X */
-    root.position.set(0.02,-1.70,0.30);
+    var vmScale=slot===0?0.58:slot===1?0.88:0.85;
+    var s=FP_ARM_SCALE/vmScale;
+    root.rotation.y=Math.PI; /* 少女面朝 -Z 与相机同向，左手落画面左 */
+    root.scale.set(s,s,s);
+    /* 肩部压到画面下缘外：前臂从底部两角伸入，袖口自然连接 */
+    root.position.set(-0.05,-0.50-s*1.345,0.66+s*0.016);
+    if(slot===1){root.position.y+=0.26;root.position.z-=0.32;} /* 手枪 vm 缩放不同，根抬近握把 */
+    if(slot===2){root.position.y+=0.35;root.position.z-=0.45;}
     root.add(body);
     root.userData.girlHands=true;
     vm.add(root);
-    vm.userData.girlHands={root:root,rig:collectRig(body)};
+    var rig=collectRig(body);
+    var mag=null;
+    if(slot!==2){ /* 换弹左手握的弹匣，挂左手骨 */
+      mag=new THREE.Group();
+      var mb=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.16,0.08),fpMagMats.body);
+      mb.rotation.x=0.15; mag.add(mb);
+      var mbase=new THREE.Mesh(new THREE.BoxGeometry(0.056,0.032,0.09),fpMagMats.accent);
+      mbase.position.set(0,-0.09,0.012); mbase.rotation.x=0.15; mag.add(mbase);
+      mag.position.set(0,0.02,0.01); mag.rotation.x=-0.4;
+      mag.visible=false;
+      if(rig.bones.hand_l)rig.bones.hand_l.add(mag);
+    }
+    vm.userData.girlHands={root:root,rig:rig,s:s,mag:mag};
   });
   syncFpWeaponModels();
 }
-/* 每帧按当前武器姿势驱动少女手：目标点沿用 HAND_POSES 握位 */
+/* 各槽位握持定义（vm 本地手腕点 + 模型空间掌面基向量） */
+function fpGripDef(slot){
+  var vm=fpVms()[slot],holder=vm.userData.v54Model;
+  var grip=holder?holder.position.clone():new THREE.Vector3(0.02,-0.055,0.24);
+  var fore=grip.clone();
+  if(holder&&holder.userData.foreGrip)fore.add(holder.userData.foreGrip);
+  if(slot===0){
+    var cat=WEAPONS[0].cat;
+    var foreWrist=fore.clone().add(new THREE.Vector3(-0.060,-0.055,0.01));
+    if(cat==="狙击枪")foreWrist.x+=0.02;
+    return {
+      right:{wrist:grip.clone().add(new THREE.Vector3(0.045,0.030,0.025)),
+        F:[0.45,-0.30,0.85],P:[0.65,0.65,-0.20]},
+      left:{wrist:foreWrist,F:[-0.75,0.35,0.30],P:[0.15,0.90,-0.20]}};
+  }
+  if(slot===1)return {
+    right:{wrist:grip.clone().add(new THREE.Vector3(0.050,0.040,0.060)),
+      F:[0.45,-0.30,0.85],P:[0.75,0.55,-0.35]},
+    left:{wrist:grip.clone().add(new THREE.Vector3(-0.055,-0.015,0.09)),
+      F:[-0.45,-0.30,0.85],P:[-0.75,0.55,-0.35]}};
+  return {
+    right:{wrist:grip.clone().add(new THREE.Vector3(0.055,-0.005,0.06)),
+      F:[0.50,-0.50,0.70],P:[0.80,0.45,-0.30]},
+    left:{wrist:new THREE.Vector3(-0.42,-0.04,-0.05),
+      F:[0.55,-0.10,0.80],P:[-0.20,-0.85,0.35],spread:1}};
+}
 function updateGirlHands(dt){
   if(!V54.hands||typeof curWeapon==="undefined")return;
   var slot=curWeapon,vm=fpVms()[slot];
   var gh=vm&&vm.userData.girlHands;
   if(!gh)return;
-  var rig=gh.rig,root=gh.root;
+  var rig=gh.rig,root=gh.root,s=gh.s;
+  if(FP_HANDS.primary){ /* 少女手接管后程序化手每帧藏掉，防同步竞态叠手 */
+    FP_HANDS.primary.right.group.visible=false; FP_HANDS.primary.left.group.visible=false;
+    FP_HANDS.pistol.right.group.visible=false; FP_HANDS.pistol.left.group.visible=false;
+    FP_HANDS.knife.right.group.visible=false; FP_HANDS.knife.left.group.visible=false;
+  }
   resetRig(rig);
-  /* 槽位坐标 -> 手臂模型坐标：root rotY=π、pos(0.02,-1.70,0.30)，
-     vm 本地 (x,y,z) 对应模型 (-(x-0.02), y+1.70, -(z-0.30))，再除 vm 缩放 */
-  function toModel(p){
-    return new THREE.Vector3(-(p[0]-0.02),p[1]+1.70,-(p[2]-0.30));
-  }
-  var rightPose=slot===0?HAND_POSES.primaryRight:slot===1?HAND_POSES.pistolRight:HAND_POSES.knifeRight;
-  var leftPose;
-  if(slot===0)leftPose=WEAPONS[0].cat==="狙击枪"?HAND_POSES.sniperLeft:
-    WEAPONS[0].cat==="冲锋枪"?HAND_POSES.smgLeft:HAND_POSES.rifleLeft;
-  else leftPose=slot===1?HAND_POSES.pistolLeft:HAND_POSES.knifeLeft;
-  var magVisible=false;
+  var def=fpGripDef(slot);
+  var leftWrist=def.left.wrist.clone(),leftF=def.left.F,leftP=def.left.P;
+  var leftCurl=slot===2?0.18:1.05,magVisible=false;
   if(slot!==2&&typeof reloadT!=="undefined"&&reloadT>0&&reloadTotal>0){
-    var rp=reloadHandPose(slot,1-reloadT/reloadTotal);
-    leftPose=rp; magVisible=rp.magVisible;
+    /* 换弹：左手离护木 -> 握弹匣拔下 -> 下去取新匣 -> 装入拍实 -> 回护木 */
+    var p=1-reloadT/reloadTotal;
+    var magPt=slot===1?new THREE.Vector3(-0.01,-0.15,0.17):new THREE.Vector3(0.0,-0.17,0.15);
+    var downPt=slot===1?new THREE.Vector3(-0.07,-0.40,0.26):new THREE.Vector3(-0.06,-0.43,0.27);
+    var keys=[[0,def.left.wrist],[0.16,magPt],[0.36,magPt.clone().add(new THREE.Vector3(-0.02,-0.16,0.04))],
+      [0.55,downPt],[0.72,magPt.clone().add(new THREE.Vector3(-0.01,-0.12,0.03))],
+      [0.86,magPt],[0.93,magPt.clone().add(new THREE.Vector3(0,-0.04,0))],[1,def.left.wrist]];
+    for(var i=0;i<keys.length-1;i++){
+      if(p>=keys[i][0]&&p<=keys[i+1][0]){
+        var t=(p-keys[i][0])/Math.max(0.0001,keys[i+1][0]-keys[i][0]);
+        t=t*t*(3-2*t);
+        leftWrist=keys[i][1].clone().lerp(keys[i+1][1],t);
+        break;
+      }
+    }
+    var gripBlend=Math.min(1,Math.min(p,1-p)*6);
+    leftF=[def.left.F[0]+(-0.30-def.left.F[0])*gripBlend,
+           def.left.F[1]+(-0.85-def.left.F[1])*gripBlend,
+           def.left.F[2]+(0.35-def.left.F[2])*gripBlend];
+    leftP=[def.left.P[0]+(-0.75-def.left.P[0])*gripBlend,
+           def.left.P[1]+(0.25-def.left.P[1])*gripBlend,
+           def.left.P[2]+(0.55-def.left.P[2])*gripBlend];
+    leftCurl=0.95; magVisible=p>0.20&&p<0.88;
   }else if(inspectT>0&&slot!==2){
-    leftPose={pos:[leftPose.pos[0]-0.03,leftPose.pos[1]-0.055,leftPose.pos[2]+0.06],
-      curl:[[0.62,0.80,0.50],[0.70,0.88,0.56],[0.76,0.92,0.60],[0.82,0.95,0.62]]};
+    leftWrist.add(new THREE.Vector3(-0.02,-0.05,0.05));
+    leftCurl=0.55;
   }
-  if(FP_HANDS.primary.mag)FP_HANDS.primary.mag.visible=slot===0&&magVisible;
-  if(FP_HANDS.pistol.mag)FP_HANDS.pistol.mag.visible=slot===1&&magVisible;
-  /* 右手在模型空间是 _r 骨（-X 侧），左手 _l */
-  rigIK(rig,"upperarm_r","lowerarm_r","hand_r",toModel(rightPose.pos),
-    new THREE.Vector3(-0.8,-1,-0.5));
-  rigIK(rig,"upperarm_l","lowerarm_l","hand_l",toModel(leftPose.pos),
-    new THREE.Vector3(0.8,-1,-0.4));
-  var trig=slot===2?0.9:Math.max(0.35,0.55-triggerPull*0.45);
-  curlFingers(rig,"r",0.92,trig);
-  curlFingers(rig,"l",slot===2?0.35:0.88);
+  if(gh.mag)gh.mag.visible=magVisible;
+  /* vm 本地手腕点 -> 模型空间（root rotY=π、缩放 s） */
+  function toModel(v){
+    return new THREE.Vector3(-(v.x-root.position.x)/s,(v.y-root.position.y)/s,
+      -(v.z-root.position.z)/s);
+  }
+  rigIK(rig,"upperarm_r","lowerarm_r","hand_r",toModel(def.right.wrist),
+    new THREE.Vector3(-1,-1.35,-0.55));
+  rigIK(rig,"upperarm_l","lowerarm_l","hand_l",toModel(leftWrist),
+    new THREE.Vector3(1,-1.35,-0.55));
+  /* 手骨定向：掌心贴合握把/护木，手指方向真实 */
+  var basisR=fpBasisQuat("r",def.right.F,def.right.P);
+  var basisL=fpBasisQuat("l",leftF,leftP);
+  setBoneModelQuat(rig,"hand_r",basisR.quat.clone().multiply(rig.rest.hand_r.quat));
+  setBoneModelQuat(rig,"hand_l",basisL.quat.clone().multiply(rig.rest.hand_l.quat));
+  /* 五指弯曲包裹；右食指停在扳机上，开火时扣动 */
+  var trig=slot===2?1.0:0.38+triggerPull*0.58;
+  var squeeze=Math.min(1,(typeof recoil!=="undefined"?recoil:0))*0.06;
+  fpCurlHand(rig,"r",basisR,[trig,1.08+squeeze,1.12+squeeze,1.16+squeeze],0.60);
+  fpCurlHand(rig,"l",basisL,[leftCurl,leftCurl+0.04,leftCurl+0.08,leftCurl+0.12],0.50,def.left.spread);
 }
 /* ---- 人机武器：第一名队友守望 M4 紫曜金纹，其余少女轮换主武器 ---- */
 var BOT_WEAPON_ROTATION=["m4c","r47","mpl","umpx","vowl","smg9","ssgh","l96"];
@@ -12247,7 +12412,7 @@ function perfSnapshot(){
   }
   var info=renderer.info||{};
   return {
-    version:"v55",softwareGL:SOFTWARE_GL,quality:savedQuality,isPhone:IS_PHONE,assetTier:v54Tier(),texScale:TEX_SCALE,aniso:TEX_ANISO,
+    version:"v56",softwareGL:SOFTWARE_GL,quality:savedQuality,isPhone:IS_PHONE,assetTier:v54Tier(),texScale:TEX_SCALE,aniso:TEX_ANISO,
     pixelRatio:perfRound(renderer.getPixelRatio()*100)/100,
     drawingBuffer:(function(){var v=new THREE.Vector2();
       renderer.getDrawingBufferSize(v);return [v.x,v.y];})(),
@@ -12317,7 +12482,7 @@ function perfSnapshot(){
 }
 perfMark("lobby-script-ready");
 /* 调试/自测钩子：控制台可查人机寻路与卡住状态 */
-window.__wuwei={version:"v55",mode:function(){return GAME_MODE;},selectMode:selectMode,S:S,getBots:function(){return bots;},
+window.__wuwei={version:"v56",mode:function(){return GAME_MODE;},selectMode:selectMode,S:S,getBots:function(){return bots;},
   getStrawGirl:function(){return bots.filter(function(b){return b.variant==="straw";})[0]||null;},
   characterViews:characterPreviewURLs,player:player,bomb:bomb,
   startRound:startRound,assignBotPlans:assignBotPlans,dropBomb:dropBombByPlayer,
