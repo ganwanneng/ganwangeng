@@ -67,6 +67,10 @@
   #weaponName{font-size:12px;letter-spacing:.2em;opacity:.92;margin-top:5px}
   /* 三把武器槽位：1 主武器步枪 / 2 副武器手枪 / 3 刀，手机可点按切换 */
   #weaponSlots{display:flex;gap:6px;justify-content:flex-end;margin-bottom:9px;pointer-events:auto}
+  #grenadeSlots{display:flex;gap:5px;justify-content:flex-end;margin:0 0 8px;pointer-events:auto}
+  .gslot{font-family:inherit;font-size:11px;font-weight:700;line-height:1.15;color:#e8edf2;background:rgba(18,28,38,.88);border:1px solid rgba(255,255,255,.22);padding:6px 8px;min-width:54px;text-align:center;border-radius:3px}
+  .gslot b{display:block;font-size:13px;color:#ffd166;margin-bottom:2px}.gslot.active{border-color:#ffd166;background:rgba(232,179,75,.22);box-shadow:inset 0 -2px #ffd166}.gslot:disabled{opacity:.35}
+  #flashOverlay{position:fixed;inset:0;z-index:18;background:#fff;opacity:0;pointer-events:none;transition:opacity .12s}
   .wslot{font-family:inherit;color:#cfe0ee;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);padding:6px 9px;font-size:12.5px;font-weight:700;display:flex;gap:6px;align-items:center;min-height:36px}
   .wslot .wkey{background:rgba(255,255,255,.16);padding:1px 5px;font-size:11px}
   .wslot .wammo{opacity:.78;font-variant-numeric:tabular-nums;font-weight:600}
@@ -553,6 +557,12 @@
   .buy-card.cant .bc-price{color:#ff8b96}
   .buy-card.shake{animation:buyShake .3s ease}
   @keyframes buyShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .utility-shop{margin:14px 0 4px;padding:12px;border:1px solid rgba(180,198,219,.16);border-radius:12px;background:rgba(9,16,26,.55)}
+  .utility-shop-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .utility-buy{display:flex;flex-direction:column;gap:4px;text-align:left;padding:10px;border:1px solid rgba(180,198,219,.2);border-radius:9px;background:rgba(255,255,255,.045);color:#eef4fb;cursor:pointer}
+  .utility-buy b{font-size:13px}.utility-buy span{color:#ffd166;font-weight:800}.utility-buy small{color:#9fb0c3}
+  .utility-buy:disabled{opacity:.42;cursor:not-allowed}
+  @media(max-width:640px){.utility-shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
   .buy-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
     margin-top:6px;padding-top:14px;border-top:1px solid rgba(170,200,235,.3);font-size:13px;color:#b9c9da}
   .buy-close{cursor:pointer;font-family:inherit;color:#fff;font-weight:800;font-size:14.5px;letter-spacing:.06em;
@@ -1295,6 +1305,7 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
 </div>
 <div id="game"></div>
 <div class="hud" id="damage"></div>
+<div id="flashOverlay" aria-hidden="true"></div>
 <div class="hud" id="topbar">
   <div class="team atkTeam"><div class="avatar me" id="av-atk-0"><div class="face">用</div><span class="nm">用户</span></div><div class="avatar" id="av-atk-1"><div class="face">1</div><span class="nm">bot1</span></div><div class="avatar" id="av-atk-2"><div class="face">2</div><span class="nm">bot2</span></div><div class="avatar" id="av-atk-3"><div class="face">3</div><span class="nm">bot3</span></div><div class="avatar" id="av-atk-4"><div class="face">4</div><span class="nm">bot4</span></div></div>
   <div class="score atk"><b id="scoreAtk">0</b><span>攻方·红</span><small id="aliveAtk">存活 5</small></div>
@@ -1331,6 +1342,12 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
   <div id="spikeTag">◆ C4</div>
 </div>
 <div class="hud" id="bottomRight">
+  <div id="grenadeSlots" aria-label="战术道具">
+    <button class="gslot" data-grenade="he"><b>H · 💥</b>手雷 <span id="gcount-he">1</span></button>
+    <button class="gslot" data-grenade="flash"><b>J · ✴</b>闪光 <span id="gcount-flash">1</span></button>
+    <button class="gslot" data-grenade="smoke"><b>K · ☁</b>烟雾 <span id="gcount-smoke">1</span></button>
+    <button class="gslot" data-grenade="fire"><b>L · 🔥</b>燃烧 <span id="gcount-fire">1</span></button>
+  </div>
   <div id="weaponSlots" aria-label="武器切换">
     <button type="button" class="wslot active" id="wslot0"><span class="wkey">1</span><span id="wlabel0">突击步枪</span><span class="wammo" id="wammo0">30/90</span></button>
     <button type="button" class="wslot" id="wslot1"><span class="wkey">2</span><span id="wlabel1">制式手枪</span><span class="wammo" id="wammo1">13/39</span></button>
@@ -1369,7 +1386,7 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
   </div>
 </div>
 <div id="selfTestPanel" class="hidden" role="dialog" aria-label="性能与玩法自检">
-  <h2>性能与玩法自检 · v71</h2>
+  <h2>性能与玩法自检 · v88</h2>
   <p id="selfTestSummary">尚未运行</p>
   <ul id="selfTestList"></ul>
   <button type="button" id="selfTestClose">关闭自检面板</button>
@@ -1395,6 +1412,24 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
     </div>
     <div id="buyToast" aria-live="polite"></div>
     <div class="buy-grid" id="buyGrid"></div>
+    <section class="utility-shop" aria-label="防护装备购买">
+      <div class="buy-cat">防护装备 <em>买枪阶段购买 · 每回合重置</em></div>
+      <div class="utility-shop-grid">
+        <button type="button" class="utility-buy" data-buy-armor="vest"><b>🦺 防弹衣</b><span>$650</span><small id="ush-vest">护甲 +100</small></button>
+        <button type="button" class="utility-buy" data-buy-armor="helmet"><b>🪖 头盔</b><span>$350</span><small id="ush-helmet">降低爆头伤害</small></button>
+        <button type="button" class="utility-buy" data-buy-armor="full"><b>🛡️ 防弹衣 + 头盔</b><span>$1000</span><small id="ush-full">全套防护</small></button>
+      </div>
+    </section>
+    <section class="utility-shop" aria-label="战术道具购买">
+      <div class="buy-cat">战术道具 <em>买枪阶段购买 · 每类最多携带 2 枚</em></div>
+      <div class="utility-shop-grid">
+        <button type="button" class="utility-buy" data-buy-utility="he"><b>💥 高爆手雷</b><span>$300</span><small id="ush-he">库存 1 / 2</small></button>
+        <button type="button" class="utility-buy" data-buy-utility="flash"><b>✴️ 闪光弹</b><span>$200</span><small id="ush-flash">库存 1 / 2</small></button>
+        <button type="button" class="utility-buy" data-buy-utility="smoke"><b>☁️ 烟雾弹</b><span>$300</span><small id="ush-smoke">库存 1 / 2</small></button>
+        <button type="button" class="utility-buy" data-buy-utility="fire"><b>🔥 燃烧瓶</b><span>$400</span><small id="ush-fire">库存 1 / 2</small></button>
+        <button type="button" class="utility-buy" data-buy-defuse-kit><b>🛠️ 拆弹工具包</b><span>$400</span><small id="ush-kit">守方专用 · 拆包 5 秒</small></button>
+      </div>
+    </section>
     <div class="buy-foot">
       <button type="button" class="buy-close" id="buyCloseBtn">关闭 · 返回战场</button>
     </div>
@@ -1448,7 +1483,7 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
         <div class="cover-mark" aria-hidden="true">五</div>
         <div>
           <div class="cover-logo-name">五位契约</div>
-          <div class="cover-logo-sub">FIVE PACT · v71</div>
+          <div class="cover-logo-sub">FIVE PACT · v88</div>
         </div>
       </div>
       <div class="cover-actions">
@@ -1486,7 +1521,7 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
             <b>青蓝校园</b><span>A / B / C 三点爆破</span><span class="mc-tag">已选</span>
           </button>
           <button type="button" class="map-card" id="mapDesert" data-map="desert" aria-pressed="false">
-            <b>驼铃驿镇</b><span>A / B 两点 · A大 / 中门 / B大道三路</span><span class="mc-tag" id="mapDesertTag">GLB 地图</span>
+            <b>驼铃驿镇</b><span>A / B 两点 · A大 / 中门 / B隧道三路</span><span class="mc-tag" id="mapDesertTag">GLB 地图</span>
           </button>
         </div>
         <div class="lobby-secondary">
@@ -1511,14 +1546,14 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
         <div class="panel-row"><span>当前模式</span><b id="panelMode">竞技 5v5 人机</b></div>
         <div class="panel-row"><span>地图</span><b id="panelMap">青蓝校园 · A/B/C 三点</b></div>
         <div class="panel-row"><span>胜利 / 换边</span><b>先赢 5 回合 · 第 4 回合后</b></div>
-        <div class="panel-row"><span>版本</span><b>v71 · 驼铃驿镇地标强化</b></div>
+        <div class="panel-row"><span>版本</span><b>v88 · 木箱穿透衰减</b></div>
         <section class="lobby-section" aria-label="当前装备">
           <h3>当前装备 · 主题皮肤</h3>
           <div id="lobbyLoadout"></div>
         </section>
         <section class="lobby-section update-note" aria-label="更新说明">
           <h3>更新说明</h3>
-          <b>v70</b> AI 新增“最后目击位置”记忆：只有真实视线确认敌人时才记录位置，失去视线后可短暂前往最后目击点搜索；记忆 2.6 秒过期，到达后停止，不会隔墙追踪敌人或穿墙开火。<br><b>v71</b> 驼铃驿镇三路攻防地标强化：A大道入口、中路门交汇与B大道入口加石质门框地标，中路门带敞开式木门，远处一眼认路；保留 A/B 双包点、原有 GLB 建筑、碰撞盒与寻路数据，不改变可走路线。<br>
+          <b>v70</b> AI 新增“最后目击位置”记忆：只有真实视线确认敌人时才记录位置，失去视线后可短暂前往最后目击点搜索；记忆 2.6 秒过期，到达后停止，不会隔墙追踪敌人或穿墙开火。<br><b>v71</b> 驼铃驿镇地图向经典沙城爆破地图的三路攻防结构靠拢：强化 A 大道入口、中门交汇与 B 隧道入口的辨识地标，加入可通行的石质门框和敞开式木门装饰；保留 A/B 双包点、原有 GLB 建筑、碰撞盒与寻路数据，不改变可走路线。<br><b>v72</b> 沙城交火空间强化：在 A 大道侧线、中路侧翼与 A/B 包点外围加入低矮木箱掩体，补充对应碰撞体并刷新导航阻挡缓存；掩体避开主通道与关键寻路点，改善交火时的临时遮挡和推进节奏。<br><b>v73</b> 沙城三路战术路线优化：攻方 A 大包抄严格沿中门→A 小道→平台→东侧切入，B 包抄沿中门→B 小道→后场→B 门切入；守方轮转改用现有连通节点绕侧回防，减少无效折返与偏离路线。保留原地图几何、碰撞与包点。<br><b>v74</b> 沙城分层防守站位：A 点第三名守军前压至 A 小道平台，B 点第三名守军前压至 B 后场；两处均复用现有导航节点，不新增地图碰撞。更新三人防守朝向，使守军分别覆盖主入口、侧翼与后场来路，减少多人挤在包点同一侧。<br><b>v75</b> 受击战术脱离：人机在确认攻击者位置后，短暂沿远离枪口的斜向路线横撤/后撤，避免持续站桩；加入动作冷却，随后恢复原有交火、扫射与寻路逻辑。撤离方向经过现有墙体滑动处理，不新增碰撞或改变地图导航。<br><b>v76</b> 武器风格战术 AI：人机根据实际装备区分狙击枪、冲锋枪与步枪的理想交火距离；狙击手保持远距离并采用单发慢节奏，冲锋枪主动缩短距离并快速短点射，步枪维持中距离；命中伤害与击杀播报读取对应武器数据。<br><b>v77</b> 枪声调查与战术意识：人机听到敌方枪声后记录短时声源；失去目视目标、且没有更新的最后目击线索时，可在 2.4 秒内向声源位置调查，到达后停止，不会因为听声获得敌人实时位置、隔墙视野或穿墙射击能力。保留原有队友补枪、枪声转点与包点防守逻辑。<br><b>v78</b> AI 战术烟幕：人机真实目视发现中距离敌人后，有冷却地向交火线中段投放烟幕；烟雾持续约 8 秒并逐渐淡出，烟区会遮断双方视线与开火判定，但不改变实体碰撞、伤害、地图导航或玩家移动。全场同时最多存在 2 团烟雾，避免特效与视线计算过载。<br><b>v79</b> CS 风格战术道具：玩家每回合获得高爆手雷、闪光弹、烟雾弹与燃烧瓶各一枚；手雷对敌方范围伤害，闪光按距离/视线产生致盲并降低受闪人机命中率，烟雾沿用视线遮挡，燃烧瓶形成持续伤害区域。桌面 H/J/K/L 快捷投掷，点击道具栏选择；触屏可直接点按投掷。<br><b>v82</b> 守方专属拆弹工具包：买枪阶段花费 $400 购买，装备后玩家拆除 C4 的时间由 7 秒缩短至 5 秒；每回合重置，攻方不可购买。<br><b>v84</b> AI 道具经济：人机购买武器后用剩余资金购买闪光弹/高爆手雷/烟雾弹；每回合库存有限，投掷或释放烟幕后消耗对应道具，近距离且有队友协同时优先使用闪光弹。<br><b>v80</b> 道具经济与 AI 战术投掷：买枪阶段可用游戏币补购四类道具，单类携带上限 2 枚并实时显示库存；投掷时显示短暂抛物线预览。人机在确认视线、距离与冷却后会尝试向敌方投掷高爆手雷或闪光弹，爆炸/致盲按投掷者阵营结算，避免误伤同队。<br><b>v86</b> 战斗身法与预瞄：AI 在真实目视目标后平滑转向，不再瞬间锁定；中距离交火时会间歇性短蹲压枪，蹲姿略微提升自身射击稳定性，同时让敌方更难命中蹲姿目标。加入蹲姿冷却，避免连续蹲起抖动；拆包/下包原有蹲姿不受影响。<br><b>v87</b> 武器距离伤害：玩家与 AI 命中后均按实际射击距离计算伤害衰减；狙击枪保持较远有效射程，冲锋枪远距离衰减更明显，步枪居中。近距离伤害不变，保留原有爆头/身体/腿部倍率、护甲头盔结算与命中判定。<br><b>v88</b> 木箱弹道穿透：玩家子弹可穿过第一层木箱掩体，穿透后伤害衰减至 62%；木箱后若还有石墙仍会被阻挡，最多穿透一层木箱。木箱入口增加木屑/火花命中反馈；石质建筑与墙体保持不可穿透。保留 v87 武器距离伤害衰减及既有换弹系统。<br>
           <b>v69</b> 页面切到后台或手机锁屏时，暂停游戏模拟与 3D 渲染，清空持续射击/移动输入并释放鼠标锁定；回到游戏后重置帧时钟、重新适配画布与相机，避免后台时间造成回场瞬移、倒计时异常或首帧卡顿。WebGL 上下文丢失期间也跳过游戏帧，等待浏览器恢复。
           <b>v68</b> 第一人称持枪手部模型按规格重新生成：只做右手+小臂（到深青袖口金边），左手整体移除，v67 左臂黑斑不再出现。默认姿势紧紧握住突击步枪握把：食指伸在扳机上方（开火三节扣动）、中/无名/小指三节逐段环绕扣住握把前侧、拇指横压握把顶部。手指粗壮短实，每节指节膨起、关节收腰，分段清楚，不是光滑塑料手；纯色扁平着色、无贴图无凹凸、不受阴影，杜绝黑斑/破损/脏污；干净略风格化卡通低模，整手三角面控制在 2500 以内（自检实测计数）；手腕角度自然，右下伸入稳固。换弹保留 v67 三段节奏，弹匣自行退出/装入/拍实，右手不离握把。保留少女 V2 定版、驼铃驿镇 GLB、15 武器紫曜金纹、倒计时买枪、AI 三路战术、青蓝校园，手机电脑同模型同画质。<br><b>v67</b> 照 Grok 方案调切枪换弹节奏 + 重做第一人称手模方案A：切枪总时长 0.45–0.60 秒（手枪 0.45 / 步枪冲锋枪 0.52 / 狙击 0.60 / 刀 0.48），收枪占 38%、掏枪占 62%，镜头随切枪下沉再回弹，收枪/掏枪/落位三段音效，切枪全程不能开火但可以正常移动。换弹分战术/空仓：战术换弹 1.60–2.00 秒、空仓换弹 2.05–2.45 秒，三段 30% 卸匣 / 40% 装匣 / 30% 上膛拍实，左手轨迹与三段音效对齐，子弹只在动画播完才进弹匣，中途切枪打断换弹且不补弹。手模方案A：右手小臂+深色战术袖口（收小不再白糊屏）、指节隆起/指甲/关节褶皱、皮肤血色粗糙带 AO 暗部，食指贴扳机、其余四指包紧握把、拇指压枪身不留空隙；左手托紧护木；拿刀左手改左下格挡半拳，不再悬空张开。保留 v66 驼铃驿镇 GLB、少女 V2 定版、15 武器紫曜金纹、倒计时买枪、AI 三路战术、青蓝校园，手机电脑同模型同画质。<br><b>v66</b> 驼铃驿镇照 Grok 步骤落地：统一基础颜色/简单材质（沙色墙、屋顶、地面、木箱、门窗、灯笼等统一调色板，防过曝白块）→ 清理场景、同材质合并（1472 个网格合并为 71 个）→ 导出真实 .glb 地图文件放 assets/maps/ → Three.js 加载 GLB 渲染、碰撞盒与路线沿用已验证数据（四路线测时不变、B小绕后不变）。同时修第一人称右手：五指包握把、食指扣扳机、左手托护木，枪托比例收小不再又大又白。保留人物 V2 定版、15 武器紫曜金纹、倒计时买枪、AI 三路战术、青蓝校园；手机电脑同模型同画质，加载慢可等、进度真实、失败可重试。
         <button type="button" class="panel-start" id="panelStartBtn">开始对局 →</button>
@@ -3117,7 +3152,7 @@ function box(x,y,z,w,h,d,color,opts){
   m.position.set(x,y,z);
   m.castShadow=opts.shadow!==false; m.receiveShadow=true;
   scene.add(m);
-  if(opts.collide!==false) colliders.push({x:x,z:z,hw:w/2,hd:d/2,h:y+h/2,base:y-h/2});
+  if(opts.collide!==false) colliders.push({x:x,z:z,hw:w/2,hd:d/2,h:y+h/2,base:y-h/2,material:opts.ballisticMaterial||"stone"});
   return m;
 }
 var ground=new THREE.Mesh(new THREE.PlaneGeometry(132,116),
@@ -3159,9 +3194,10 @@ var MAP_CONFIGS={
     atkHome:{x:-14,z:39},defHome:{x:-2,z:-50},bombPos:{x:-14,z:37.6},
     bounds:{minX:-62,maxX:62,minZ:-56,maxZ:52},
     nav:{minX:-62,minZ:-56,step:1.25,nx:100,nz:87},
-    guardSpots:{A:[[-50,-45.5],[-42.5,-39]],B:[[25.8,-45.2],[28.8,-42.5]]},
-    guardFoe:[[-50,-45.5],[-42.5,-39],[25.8,-45.2],[28.8,-42.5],[-46,-38.6]],
-    guardMate:[[-50,-45.5],[25.8,-45.2],[-42.5,-39],[28.8,-42.5]],
+    /* v74：第三名守军使用已存在的 A 小道平台 / B 后场导航节点，避免多人挤在包点同一侧 */
+    guardSpots:{A:[[-50,-45.5],[-42.5,-39],[-38.4,-22]],B:[[25.8,-45.2],[28.8,-42.5],[32.6,-24]]},
+    guardFoe:[[-50,-45.5],[-42.5,-39],[-38.4,-22],[25.8,-45.2],[28.8,-42.5],[32.6,-24]],
+    guardMate:[[-50,-45.5],[25.8,-45.2],[-42.5,-39],[28.8,-42.5],[-38.4,-22],[32.6,-24]],
     spawnAtk:[[-17,41],[-14,41.5],[-11,41],[-17,37.5],[-14,38]],
     spawnDef:[[-5,-52],[-2,-52.5],[1,-52],[-5,-48],[-2,-48]],
     sky:0xbfe0f2,fog:0xe6d3ac,hemiSky:0xcfe4f4,hemiGround:0xc9a06a,sun:0xffe2b0,
@@ -3598,7 +3634,7 @@ function woodBridge(x,z,alongZ){
 }
 /* 木箱 / 石块掩体 */
 function coverBox(x,z,w,h,d,material){
-  box(x,h/2,z,w,h,d,0,{mat:material||crateMat});
+  box(x,h/2,z,w,h,d,0,{mat:material||crateMat,ballisticMaterial:"wood"});
 }
 function stoneBlock(x,z,w,h,d){
   box(x,h/2,z,w,h,d,0,{mat:statueMat});
@@ -3691,7 +3727,7 @@ woodBridge(-38,-38,true); woodBridge(38,-38,true);
 lotusPond(-56.5,-24,5.6,9.5,30);
 stoneBlock(-40,-30,4.4,2.2,3.2);
 coverBox(-52,-16.5,3.6,2.0,3.6);
-box(-52,2.75,-16.5,2.8,1.5,2.8,0,{mat:crateMat2});
+box(-52,2.75,-16.5,2.8,1.5,2.8,0,{mat:crateMat2,ballisticMaterial:"wood"});
 statue(-39.5,-17.5,Math.PI*0.8,1.15);
 stoneBlock(-47,-33.6,7,1.6,1.7);
 coverBox(-41,-23,2.6,1.5,2.6,crateMat2);
@@ -3700,7 +3736,7 @@ lantern(-42,-28); lantern(-52,-20);
 lotusPond(56.5,-24,5.6,9.5,30);
 stoneBlock(40,-30,4.4,2.2,3.2);
 coverBox(52,-16.5,3.6,2.0,3.6);
-box(52,2.75,-16.5,2.8,1.5,2.8,0,{mat:crateMat2});
+box(52,2.75,-16.5,2.8,1.5,2.8,0,{mat:crateMat2,ballisticMaterial:"wood"});
 statue(39.5,-17.5,-Math.PI*0.8,1.15);
 stoneBlock(47,-33.6,7,1.6,1.7);
 coverBox(41,-23,2.6,1.5,2.6,crateMat2);
@@ -4715,11 +4751,180 @@ function wallDist(o,d,maxDist){
   }
   return best;
 }
+/* v78：AI 战术烟幕。烟雾只影响视线，不改变碰撞、伤害或导航。 */
+var tacticalSmokeZones=[];
+function spawnTacticalSmoke(x,y,z){
+  if(tacticalSmokeZones.length>=2)return false;
+  var group=new THREE.Group(); group.position.set(x,y,z);
+  var parts=[],count=9;
+  for(var i=0;i<count;i++){
+    var mat=new THREE.MeshBasicMaterial({color:i%3===0?0xb9c2c8:0x89949c,
+      transparent:true,opacity:0.19+Math.random()*0.09,depthWrite:false});
+    var mesh=new THREE.Mesh(new THREE.SphereGeometry(1,9,7),mat);
+    var a=Math.random()*Math.PI*2,r=Math.random()*2.0;
+    mesh.position.set(Math.cos(a)*r,(Math.random()-0.5)*1.25,Math.sin(a)*r);
+    var sc=1.35+Math.random()*1.25; mesh.scale.set(sc,1.05+Math.random()*0.8,sc);
+    group.add(mesh); parts.push(mesh);
+  }
+  scene.add(group);
+  tacticalSmokeZones.push({group:group,parts:parts,life:8.2,maxLife:8.2,radius:3.35});
+  return true;
+}
+function updateTacticalSmoke(dt){
+  for(var i=tacticalSmokeZones.length-1;i>=0;i--){
+    var z=tacticalSmokeZones[i]; z.life-=dt;
+    var fade=Math.min(1,z.life/1.35);
+    z.parts.forEach(function(m){m.material.opacity=(0.19+0.04*Math.sin((z.maxLife-z.life)*2+m.position.x))*fade;});
+    z.group.scale.setScalar(1+Math.min(0.18,(z.maxLife-z.life)*0.025));
+    if(z.life<=0){scene.remove(z.group);z.parts.forEach(function(m){m.geometry.dispose();m.material.dispose();});
+      tacticalSmokeZones.splice(i,1);}
+  }
+}
+function smokeBlocks(a,b){
+  if(!tacticalSmokeZones.length)return false;
+  var vx=b.x-a.x,vy=b.y-a.y,vz=b.z-a.z,den=vx*vx+vy*vy+vz*vz||1;
+  for(var i=0;i<tacticalSmokeZones.length;i++){
+    var z=tacticalSmokeZones[i],c=z.group.position;
+    var t=Math.max(0,Math.min(1,((c.x-a.x)*vx+(c.y-a.y)*vy+(c.z-a.z)*vz)/den));
+    var dx=a.x+vx*t-c.x,dy=a.y+vy*t-c.y,dz=a.z+vz*t-c.z;
+    if(dx*dx+dy*dy+dz*dz<z.radius*z.radius)return true;
+  }
+  return false;
+}
 function hasLOS(a,b){
   var d=new THREE.Vector3().subVectors(b,a);
   var dist=d.length(); d.normalize();
-  return wallDist(a,d,dist)>=dist-0.4;
+  return wallDist(a,d,dist)>=dist-0.4&&!smokeBlocks(a,b);
 }
+/* v80：玩家战术道具库存、购买与投掷预览。 */
+var grenadeInventory={he:1,flash:1,smoke:1,fire:1},grenadeProjectiles=[],fireZones=[],flashBlindT=0,grenadeToastT=0,grenadeArcLine=null,grenadeArcT=0;
+var grenadePrices={he:300,flash:200,smoke:300,fire:400},GRENADE_MAX=2;
+var defuseKit=false,DEFUSE_KIT_PRICE=400;
+function refreshDefuseKitShop(){
+  var b=document.querySelector("[data-buy-defuse-kit]");
+  if(!b)return;
+  var eligible=S.playerTeam==="def";
+  b.disabled=!eligible||defuseKit||S.money<DEFUSE_KIT_PRICE||S.phase!=="countdown";
+  var n=$("ush-kit");
+  if(n)n.textContent=defuseKit?"已装备 ✓":(!eligible?"仅守方可购买":"拆包时间 7 秒 → 5 秒");
+}
+function buyDefuseKit(){
+  if(S.phase!=="countdown"){buyPhaseToast("拆弹工具包只能在买枪阶段购买");return;}
+  if(S.playerTeam!=="def"){buyToast("只有守方可以购买拆弹工具包",true);return;}
+  if(defuseKit){buyToast("你已经装备拆弹工具包",true);return;}
+  if(S.money<DEFUSE_KIT_PRICE){buyToast("钱不够，还差 $"+(DEFUSE_KIT_PRICE-S.money),true);return;}
+  S.money-=DEFUSE_KIT_PRICE;defuseKit=true;
+  refreshDefuseKitShop();updateHUD();renderBuyMenu();
+  buyToast("已装备拆弹工具包 · 拆包时间缩短至 5 秒");
+  beep(760,0.07,"square",0.05);
+}
+var playerHelmet=false,ARMOR_PRICES={vest:650,helmet:350,full:1000};
+function refreshArmorShop(){
+  var active=S.phase==="countdown";
+  document.querySelectorAll("[data-buy-armor]").forEach(function(b){
+    var k=b.getAttribute("data-buy-armor"),owned=k==="vest"?S.armor>=100:k==="helmet"?playerHelmet:(S.armor>=100&&playerHelmet);
+    b.disabled=!active||owned||S.money<ARMOR_PRICES[k];
+    var n=$("ush-"+(k==="full"?"full":k));
+    if(n)n.textContent=owned?"已装备 ✓":(k==="vest"?"护甲 +100":k==="helmet"?"降低爆头伤害":"全套防护");
+  });
+}
+function buyArmor(k){
+  if(!ARMOR_PRICES[k])return;
+  if(S.phase!=="countdown"){buyPhaseToast("防护装备只能在买枪阶段购买");return;}
+  var hasVest=S.armor>=100,hasHelmet=playerHelmet;
+  if(k==="vest"&&hasVest||k==="helmet"&&hasHelmet||(k==="full"&&hasVest&&hasHelmet)){buyToast("该防护装备已经齐全",true);return;}
+  var cost=ARMOR_PRICES[k];
+  if(k==="full"&&(hasVest||hasHelmet))cost=hasVest?350:650;
+  if(S.money<cost){buyToast("钱不够，还差 $"+(cost-S.money),true);return;}
+  S.money-=cost;
+  if(k==="vest"||k==="full")S.armor=100;
+  if(k==="helmet"||k==="full")playerHelmet=true;
+  refreshArmorShop();updateHUD();renderBuyMenu();
+  buyToast(k==="vest"?"已购买防弹衣":k==="helmet"?"已装备头盔":"已购买全套防护");
+  beep(760,0.07,"square",0.05);
+}
+var grenadeNames={he:"高爆手雷",flash:"闪光弹",smoke:"烟雾弹",fire:"燃烧瓶"};
+function refreshGrenadeHUD(){
+  refreshDefuseKitShop();refreshArmorShop();
+  ["he","flash","smoke","fire"].forEach(function(k){var b=document.querySelector('[data-grenade="'+k+'"]');
+    if(b){b.disabled=grenadeInventory[k]<=0;b.classList.toggle("active",selectedGrenade===k);}
+    var n=$("gcount-"+k);if(n)n.textContent=grenadeInventory[k];
+    var shop=$("ush-"+k);if(shop)shop.textContent="库存 "+grenadeInventory[k]+" / "+GRENADE_MAX;
+    var buyBtn=document.querySelector('[data-buy-utility="'+k+'"]');if(buyBtn){buyBtn.disabled=grenadeInventory[k]>=GRENADE_MAX||S.money<grenadePrices[k]||S.phase!=="countdown";}
+  });
+}
+var selectedGrenade="he";
+function selectGrenade(k){if(!grenadeNames[k]||grenadeInventory[k]<=0)return;selectedGrenade=k;refreshGrenadeHUD();}
+function buyGrenade(k){
+  if(!grenadeNames[k])return;
+  if(S.phase!=="countdown"){buyPhaseToast("战术道具只能在买枪阶段购买");return;}
+  if(grenadeInventory[k]>=GRENADE_MAX){buyToast(grenadeNames[k]+"已达到携带上限",true);return;}
+  var price=grenadePrices[k];if(S.money<price){buyToast("钱不够，还差 $"+(price-S.money),true);return;}
+  S.money-=price;grenadeInventory[k]++;selectedGrenade=k;refreshGrenadeHUD();updateHUD();renderBuyMenu();
+  buyToast("已购买「"+grenadeNames[k]+"」 $"+price);beep(760,0.07,"square",0.05);
+}
+function throwGrenade(k){
+  if(!k)k=selectedGrenade;
+  if(!grenadeNames[k]||grenadeInventory[k]<=0||!S.playerAlive||S.phase!=="playing"||pauseOpen||buyOpen||switchT>0)return;
+  grenadeInventory[k]--;selectedGrenade=k;refreshGrenadeHUD();
+  var dir=new THREE.Vector3();camera.getWorldDirection(dir).normalize();
+  var pos=camera.position.clone().addScaledVector(dir,0.62);pos.y-=0.12;
+  var mesh=new THREE.Mesh(new THREE.SphereGeometry(k==="he"?0.16:0.14,10,8),new THREE.MeshStandardMaterial({color:k==="he"?0x596b54:k==="flash"?0xd9d9c7:k==="smoke"?0x87949b:0x9c5c28,roughness:.72,metalness:.25}));
+  mesh.position.copy(pos);scene.add(mesh);
+  grenadeProjectiles.push({kind:k,mesh:mesh,vel:dir.multiplyScalar(12.5).add(new THREE.Vector3(0,4.4,0)),life:k==="he"?1.65:1.5});
+  beep(300,0.055,"triangle",0.045);var hint=$("hint");if(hint){hint.textContent="已投掷 · "+grenadeNames[k];hint.style.display="block";grenadeToastT=.9;}
+}
+function grenadeDetonate(g){
+  var p=g.mesh.position.clone(),k=g.kind,ownerTeam=g.team||S.playerTeam,ownerName=g.ownerName||PLAYER_NAME;scene.remove(g.mesh);g.mesh.geometry.dispose();g.mesh.material.dispose();
+  if(k==="smoke"){spawnTacticalSmoke(p.x,Math.max(1.1,p.y),p.z);return;}
+  if(k==="flash"){
+    var d=camera.position.distanceTo(p),to=new THREE.Vector3().subVectors(p,camera.position),dist=to.length();
+    if(dist>0.01&&to.normalize().dot(new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,2).negate())>0.12&&wallDist(camera.position,to,dist)>=dist-0.35){
+      flashBlindT=Math.max(flashBlindT,Math.max(0,2.8-d*0.075));}
+    bots.forEach(function(b){if(!b.alive||b.team===ownerTeam)return;var bp=new THREE.Vector3(b.pos.x,1.25+(b.y||0),b.pos.z),v=bp.clone().sub(p),dd=v.length();
+      if(dd<10&&dd>0.01&&wallDist(p,v.normalize(),dd)>=dd-0.3)b.flashBlindT=Math.max(b.flashBlindT,Math.max(0,2.4-dd*0.12));});
+    if(S.playerTeam!==ownerTeam){var pv=new THREE.Vector3(player.pos.x,1.35+(player.y||0),player.pos.z),pd=pv.distanceTo(p),pt=pv.clone().sub(p);if(S.playerAlive&&pd<10&&pd>.01&&wallDist(p,pt.normalize(),pd)>=pd-.3)flashBlindT=Math.max(flashBlindT,Math.max(0,2.4-pd*.12));}
+    beep(1100,0.16,"sine",0.06);return;
+  }
+  if(k==="he"){
+    var boom=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),new THREE.MeshBasicMaterial({color:0xffb45b,transparent:true,opacity:.48,depthWrite:false}));boom.position.copy(p);scene.add(boom);
+    var born=performance.now();(function pulse(){var t=(performance.now()-born)/260;boom.scale.setScalar(1+t*5);boom.material.opacity=Math.max(0,.48*(1-t));if(t<1)requestAnimationFrame(pulse);else{scene.remove(boom);boom.geometry.dispose();boom.material.dispose();}})();
+    bots.forEach(function(b){if(!b.alive||b.team===ownerTeam)return;var bp=new THREE.Vector3(b.pos.x,1.1+(b.y||0),b.pos.z),dd=bp.distanceTo(p);if(dd<6.2&&wallDist(p,bp.clone().sub(p).normalize(),dd)>=dd-.35)damageBot(b,Math.round(58*Math.max(.18,1-dd/7)),ownerName,ownerTeam,true,"body","高爆手雷");});
+    if(S.playerAlive&&S.playerTeam!==ownerTeam){var pp=new THREE.Vector3(player.pos.x,1.1+(player.y||0),player.pos.z),pd=pp.distanceTo(p);if(pd<6.2&&wallDist(p,pp.clone().sub(p).normalize(),pd)>=pd-.35)damagePlayer(Math.round(58*Math.max(.18,1-pd/7)),ownerName,"body",p,"高爆手雷");}
+    return;
+  }
+  if(k==="fire"){
+    var group=new THREE.Group();group.position.set(p.x,0.08,p.z);
+    var mat=new THREE.MeshBasicMaterial({color:0xff6a22,transparent:true,opacity:.36,depthWrite:false});
+    var disc=new THREE.Mesh(new THREE.CircleGeometry(2.25,24),mat);disc.rotation.x=-Math.PI/2;group.add(disc);
+    for(var i=0;i<7;i++){var f=new THREE.Mesh(new THREE.ConeGeometry(.22,.72,6),new THREE.MeshBasicMaterial({color:i%2?0xffb52e:0xff5424,transparent:true,opacity:.78}));var a=i*Math.PI*2/7;f.position.set(Math.cos(a)*(.7+Math.random()),.3,Math.sin(a)*(.7+Math.random()));group.add(f);}
+    scene.add(group);fireZones.push({group:group,life:5.2,tick:0,team:ownerTeam,ownerName:ownerName});
+  }
+}
+function updateGrenadeArc(dt){
+  var show=S.phase==="playing"&&S.playerAlive&&!pauseOpen&&!buyOpen&&grenadeInventory[selectedGrenade]>0;
+  if(!show){if(grenadeArcLine)grenadeArcLine.visible=false;return;}
+  grenadeArcT-=dt;if(grenadeArcT>0&&grenadeArcLine){grenadeArcLine.visible=true;return;}grenadeArcT=0.12;
+  var dir=new THREE.Vector3();camera.getWorldDirection(dir).normalize();
+  var start=camera.position.clone().addScaledVector(dir,.62);start.y-=.12;
+  var points=[];for(var i=0;i<=22;i++){var t=i/22*1.35;points.push(new THREE.Vector3(start.x+dir.x*12.5*t,start.y+(dir.y*12.5+4.4)*t-4.9*t*t,start.z+dir.z*12.5*t));}
+  if(!grenadeArcLine){var geo=new THREE.BufferGeometry().setFromPoints(points);var mat=new THREE.LineDashedMaterial({color:0xffd166,dashSize:.22,gapSize:.13,transparent:true,opacity:.72});grenadeArcLine=new THREE.Line(geo,mat);scene.add(grenadeArcLine);}
+  else{grenadeArcLine.geometry.dispose();grenadeArcLine.geometry=new THREE.BufferGeometry().setFromPoints(points);}
+  grenadeArcLine.computeLineDistances();grenadeArcLine.visible=true;
+}
+function updateGrenades(dt){
+  updateGrenadeArc(dt);
+  if(grenadeToastT>0){grenadeToastT-=dt;if(grenadeToastT<=0){var h=$("hint");if(h)h.style.display="none";}}
+  flashBlindT=Math.max(0,flashBlindT-dt);var fo=$("flashOverlay");if(fo)fo.style.opacity=flashBlindT>0?Math.min(.96,flashBlindT/1.5):0;
+  for(var i=grenadeProjectiles.length-1;i>=0;i--){var g=grenadeProjectiles[i];g.life-=dt;g.vel.y-=9.8*dt;g.mesh.position.addScaledVector(g.vel,dt);
+    if(g.mesh.position.y<.16){g.mesh.position.y=.16;g.vel.y=Math.abs(g.vel.y)*.32;g.vel.x*=.72;g.vel.z*=.72;}
+    if(g.life<=0){grenadeDetonate(g);grenadeProjectiles.splice(i,1);}}
+  for(var j=fireZones.length-1;j>=0;j--){var z=fireZones[j];z.life-=dt;z.tick-=dt;z.group.rotation.y+=dt*.22;z.group.children[0].material.opacity=.22+.12*Math.sin(performance.now()*.009);
+    if(z.tick<=0){z.tick=.45;var c=z.group.position;bots.forEach(function(b){if(b.alive&&b.team!==z.team&&Math.hypot(b.pos.x-c.x,b.pos.z-c.z)<2.35)damageBot(b,5,z.ownerName||PLAYER_NAME,z.team||S.playerTeam,true,"body","燃烧瓶");});
+      if(S.playerAlive&&S.playerTeam!==z.team&&Math.hypot(player.pos.x-c.x,player.pos.z-c.z)<2.1)damagePlayer(4,"燃烧区域","body",c,"燃烧瓶");}
+    if(z.life<=0){scene.remove(z.group);z.group.children.forEach(function(m){if(m.geometry)m.geometry.dispose();if(m.material)m.material.dispose();});fireZones.splice(j,1);}}
+}
+
 /* ===== 原创角色「大肥鱼」鲸鱼女仆：蓝长发 + 女仆装白围裙 + 鲸鱼尾巴 + 鳍耳 =====
    所有人机与玩家统一此形象；第一人称是藏青女仆袖 + 白袖口 + 肤色手。 */
 var AGENTS={
@@ -7366,7 +7571,7 @@ var bots=[];
 var DEF_GUARD_SPOTS=MAP_CONFIGS.campus.guardSpots;
 var DEF_GUARD_FOE=MAP_CONFIGS.campus.guardFoe;
 var DEF_GUARD_MATE=MAP_CONFIGS.campus.guardMate;
-var botMeshPool={};
+var botMeshPool={},BOT_ECONOMY={};
 function spawnBots(){ return perfStage("spawn-bots",function(){ return spawnBotsInner(); }); }
 function spawnBotsInner(){
   /* 模型池复用：回合间/换边不重建 9 个人机模型（旧版每回合全量重建+不释放，
@@ -7437,7 +7642,7 @@ function spawnBotsInner(){
       defusing:0,planting:0,kills:0,deaths:0,bob:Math.random()*6,repathT:Math.random()*0.5,pathTarget:null,
       y:0,vy:0,pathDest:null,wantMove:false,wantDirX:0,wantDirZ:-1,wantSpeed:0,
       stuckT:0,stuckAnchor:null,escapeT:0,escapeCd:0,escapeDirX:0,escapeDirZ:0,
-      slideSide:Math.random()<0.5?-1:1,
+      money:(BOT_ECONOMY[displayName]||800),armor:0,helmet:false,econPlan:"eco",slideSide:Math.random()<0.5?-1:1,
       animPhase:Math.random()*6,speedSm:0,aimSm:0,crouchSm:0,prevX:pos.x,prevZ:pos.z,
       deathT:null,deathRoll:1,lastShot:0});
   }
@@ -8932,12 +9137,12 @@ function updateDesertFx(dt,t){
     desertLanternMat.emissiveIntensity=1.82+Math.sin(t*7.3)*0.10+Math.sin(t*13.7)*0.06;
 }
 
-/* v71 驼铃驿镇地标：只添加无碰撞装饰，不改变原 GLB、碰撞盒和寻路网格。
-   三个门洞分别强化 A大道入口、中路门交汇、B大道入口的空间识别。 */
+/* v71 沙城地标：只添加无碰撞装饰，不改变原 GLB、碰撞盒和寻路网格。
+   三个门洞分别强化 A 大入口、中门交汇、B 隧道入口的空间识别。 */
 var desertLandmarks=null;
 function buildDesertLandmarks(root){
   if(desertLandmarks){if(desertLandmarks.parent!==root)root.add(desertLandmarks);return;}
-  var g=new THREE.Group();g.name="desert-landmarks";
+  var g=new THREE.Group();g.name="dust2-style-callouts";
   var stone=new THREE.MeshStandardMaterial({color:0x9a7955,roughness:0.96});
   var edge=new THREE.MeshStandardMaterial({color:0x6f5339,roughness:0.92});
   var wood=new THREE.MeshStandardMaterial({color:0x68452d,roughness:0.94});
@@ -8951,31 +9156,49 @@ function buildDesertLandmarks(root){
     box(x-width/2+post/2,top/2,z-depth/2-0.035,post*0.16,top*0.82,0.07,edge);
     box(x+width/2-post/2,top/2,z-depth/2-0.035,post*0.16,top*0.82,0.07,edge);
     if(door){
-      /* 双扇门完全敞开贴靠两侧墙面（门扇与通道平行），投影落在可走区之外，
-         无碰撞也不会穿模；中央与两侧通道全宽净空。 */
+      /* 双扇门向两侧敞开，中央保持净空，不遮挡通道。 */
       var leafW=Math.max(0.58,(width-1.0)*0.34);
-      var lz=z-depth/2-leafW/2;
-      var l=box(x-width/2+post-0.14,1.42,lz,0.16,2.84,leafW,wood);
-      var r=box(x+width/2-post+0.14,1.42,lz,0.16,2.84,leafW,wood);
-      [[l,1],[r,-1]].forEach(function(pair){
-        var o=pair[0],side=pair[1];
-        for(var yy=0;yy<3;yy++)box(o.position.x+side*0.095,0.55+yy*0.82,lz,0.035,0.055,leafW*0.82,edge);
-        box(o.position.x+side*0.11,1.42,lz-leafW*0.38,0.05,0.07,0.07,iron);
+      var l=box(x-width/2+post+leafW/2,1.42,z-depth/2-0.12,leafW,2.84,0.16,wood);
+      var r=box(x+width/2-post-leafW/2,1.42,z-depth/2-0.12,leafW,2.84,0.16,wood);
+      [l,r].forEach(function(o){
+        for(var yy=0;yy<3;yy++)box(o.position.x,0.55+yy*0.82,o.position.z-0.095,leafW*0.82,0.055,0.035,edge);
+        box(o.position.x,1.42,o.position.z-0.11,0.07,0.07,0.05,iron);
       });
     }
   }
-  /* A大道入口、中路门、B大道口：门扇靠边敞开，中央保留通行空间。 */
+  /* A 大入口、中央中门、B 隧道口：门扇靠边敞开，中央保留通行空间。 */
   arch(-46,8.8,5.2,0.75,false);
-  arch(-8,-15.5,5.4,0.7,true); /* 宽5.4：门柱在中路可走区 x -10.25..-5.75 之外，木门贴边不窄通道 */
+  arch(-8,-15.5,4.35,0.7,true);
   arch(26,0.0,4.25,0.75,false);
-  /* A大道口与 B大道口的方向牌，作为远距离路线识别点。 */
+  /* A 大道口与 B 隧道口的方向牌，作为远距离路线识别点。 */
   var plaqueMat=new THREE.MeshStandardMaterial({color:0x46382a,roughness:0.9});
   box(-46,3.25,7.95,2.0,0.58,0.12,plaqueMat);
   box(26,3.25,-0.85,2.0,0.58,0.12,plaqueMat);
-  function plaque(text,x,y,z,color){var tex=canvasTex(512,160,function(c){c.fillStyle="rgba(38,28,18,0.94)";c.fillRect(6,6,500,148);c.lineWidth=8;c.strokeStyle="#"+new THREE.Color(color).getHexString();c.strokeRect(10,10,492,140);c.fillStyle="#ffe9c4";c.font="900 82px 'PingFang SC','Microsoft YaHei',sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText(text,256,86);});var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sp.position.set(x,y,z);sp.scale.set(2.0,0.625,1);g.add(sp);}
-  plaque("A大道",-46,3.25,7.86,0xffd18a);
-  plaque("中路门",-8,3.25,-15.9,0xf2dfb8);
-  plaque("B大道",26,3.25,-0.96,0xffd18a);
+  function plaque(text,x,y,z,color){var sp=makeTextSprite(text,color);sp.position.set(x,y,z);sp.scale.set(2.0,0.62,1);g.add(sp);}
+  plaque("A LONG",-46,3.25,7.86,0xffd18a);
+  plaque("MID",-8,3.25,-15.9,0xf2dfb8);
+  plaque("B TUNNELS",26,3.25,-0.96,0xffd18a);
+  /* v72：新增低矮战术掩体。位置贴近路线侧翼，不占据 A 大、MID、B 洞主通道。 */
+  var coverWood=new THREE.MeshStandardMaterial({color:0x765033,roughness:0.96});
+  var coverEdge=new THREE.MeshStandardMaterial({color:0x4c3424,roughness:0.94});
+  function combatCover(x,z,w,d,h,rot){
+    var body=box(x,h/2,z,w,h,d,coverWood);
+    if(rot){body.rotation.y=rot;}
+    /* 视觉木条仅贴在箱体表面；碰撞按主体包围盒处理。 */
+    var slat=box(x,h*0.72,z,w*0.88,0.075,d*1.015,coverEdge);
+    if(rot)slat.rotation.y=rot;
+    if(DESERT_COLLIDERS){
+      DESERT_COLLIDERS.push({x:x,z:z,hw:w/2,hd:d/2,h:h,base:0,rot:rot||0,
+        cos:Math.cos(rot||0),sin:Math.sin(rot||0),_v72Cover:true});
+      /* selectMap 可能已建立导航缓存；新增碰撞后强制重建。 */
+      navBlocked=null;navHeight=null;
+    }
+    body.userData._desertCover=true;slat.userData._desertCover=true;
+  }
+  combatCover(-51.5,-17.8,1.65,1.25,1.18,0.12);  /* A 大侧翼 */
+  combatCover(-13.4,-2.0,1.55,1.25,1.12,-0.18);  /* 中路偏侧，不挡中门 */
+  combatCover(-52.1,-39.0,1.55,1.25,1.22,0.08);  /* A 点外围 */
+  combatCover(32.1,-39.0,1.55,1.25,1.22,-0.08);  /* B 点外围 */
   g.traverse(function(o){if(o.isMesh){o.userData._desertLandmark=true;}});
   g.renderOrder=1;root.add(g);desertLandmarks=g;
 }
@@ -9476,6 +9699,7 @@ function schedulePreviewPump(delay){
       if(!previewAllowed()){schedulePreviewPump(500);return;}
       previewBusy=true;
       var job=previewQueue.shift();
+      if(!job){previewBusy=false;return;}
       try{
         if(job.character)perfStage("character-preview-step",function(){stepCharacterPreview(job);});
         else if(weaponModelId(job.def)&&!V54.weapons[weaponModelId(job.def)]&&
@@ -9496,7 +9720,7 @@ function schedulePreviewPump(delay){
             previewQueue.unshift(job);
           }else delete previewQueued[job.def.id];
         }
-      }catch(e){ if(job.def)delete previewQueued[job.def.id]; }
+      }catch(e){ if(job&&job.def)delete previewQueued[job.def.id]; }
       previewBusy=false;
       schedulePreviewPump(SOFTWARE_GL?150:28); /* v51 单飞+短间隔：逐张填充不连环堵输入 */
     };
@@ -9815,32 +10039,32 @@ function switchPose(dt){ /* 返回当前视觉武器的切枪姿态偏移，并�
 }
 var tracers=[];
 var stickVec=new THREE.Vector2(0,0);
-/* ===== v63 AI 战术包抄配合 =====
+/* ===== v63 AI 战术包抄配合；v75 受击战术脱离 =====
    分工自己选、不跟玩家：攻方 主攻/佯攻/包抄 三路，带包人跟主攻、主攻一人护包掩护；
    佯攻组到假点外围开火造势引守方转点，主攻接火/下包/超时后佯攻转点汇合；
    守方分点交叉火力站位，听见某点持续枪声或队友在点内阵亡就转点回防
    （一路直扑、一路绕后包抄），拆包一人拆、其余架枪看入口。
    队友阵亡附近的人机补枪压上；开枪前必查视线，不穿墙透视；反应时间逐次随机像人。 */
 var TAC={noise:[],mainSite:null,feintSite:null,feintDone:false,
-  defRotateSite:null,defRotateT:-99};
+  defRotateSite:null,defRotateT:-99,flashLockT:0,flashLeader:null,callT:0,callSite:null,roundCall:0};
 function tacNow(){return performance.now()/1000;}
 function tacElapsed(){return Math.max(0,115-(S.time||115));} /* 开打后秒数（下包后 S.time=28，恒大于包抄延迟） */
 /* 守方交叉火力朝向：同点两人各看一条来路（yaw 约定 forward=(-sin,-cos)） */
 var TAC_GUARD_YAW={
   campus:{A:[-2.36,1.91],B:[2.50,-2.56],C:[2.36,-1.91]},
-  desert:{A:[Math.PI,-Math.PI/2],B:[Math.PI,-Math.PI/2]} /* 看大道/B大 + 看东门 */
+  desert:{A:[Math.PI,-Math.PI/2,0],B:[Math.PI,-Math.PI/2,0]} /* A点看大道/东侧/A小道；B点看B大/东门/B后场 */
 };
-function tacFlankRoute(site){ /* 包抄路线：绕侧翼/北侧后路切入主攻点，不和主攻走同一条道 */
+function tacFlankRoute(site){ /* 包抄路线：严格沿沙城现有连通节点绕侧切入 */
   if(MAP_ID==="desert"){
-    return site==="A"?[[-8,-15.5],[-24,-15.5],[-38.4,-22],[-34,-42],[-44,-42]]
-                     :[[-8,-15.5],[14.5,-15.5],[14.5,-12.4],[32.6,-12.4],[32.6,-42],[27,-42]];
+    return site==="A"?[[-8,-15.5],[-24,-15.5],[-38.4,-22],[-34,-42],[-46,-42]]
+                     :[[-8,-15.5],[14.5,-15.5],[14.5,-12.4],[32.6,-24],[32.6,-42],[26,-42]];
   }
   if(site==="A")return [[-14,18],[-18,-40],[-42,-37]];
   if(site==="C")return [[14,18],[18,-40],[42,-37]];
   return Math.random()<0.5?[[-26,12],[-24,-41],[-9,-41]]:[[26,12],[24,-41],[9,-41]];
 }
-function tacRotateVia(site){ /* 回防包抄：从侧后切入，不正对攻方枪口直冲 */
-  if(MAP_ID==="desert")return site==="A"?[[-20,-29],[-34,-29],[-34,-40]]:[[14,-20.2],[32.6,-20.2],[32.6,-40]];
+function tacRotateVia(site){ /* 回防包抄：沿防守方已连通的侧路节点切入包点 */
+  if(MAP_ID==="desert")return site==="A"?[[-20,-29],[-34,-42],[-46,-42]]:[[16,-20.2],[32.6,-24],[32.6,-42],[26,-42]];
   if(site==="A")return [[-22,-44],[-42,-36]];
   if(site==="C")return [[22,-44],[42,-36]];
   return Math.random()<0.5?[[-22,-44],[-9,-40]]:[[22,-44],[9,-40]];
@@ -9944,9 +10168,24 @@ function tacOnBotDeath(bot,attackerName){
     if(!mainAlive)TAC.feintDone=true; /* 主攻打没了，佯攻/包抄转正汇合 */
   }
 }
-function tacOnBotHurt(bot,attackerName){ /* 被打先转头看枪口方向（只预瞄，不隔墙开枪） */
+function tacOnBotHurt(bot,attackerName){ /* v75：受击后短暂脱离原交火线，避免站桩吃伤害 */
   var ap=tacAttackerPos(attackerName);
-  if(ap){bot.heardX=ap.x;bot.heardZ=ap.z;bot.heardT=tacNow();}
+  if(ap){
+    bot.heardX=ap.x;bot.heardZ=ap.z;bot.heardT=tacNow();
+    /* 受击冷却防止连续命中反复改向；方向为远离枪口并带少量侧移 */
+    if((bot.combatEvadeCd||0)<=0){
+      var dx=bot.pos.x-ap.x,dz=bot.pos.z-ap.z,dl=Math.hypot(dx,dz)||1;
+      dx/=dl;dz/=dl;
+      var side=(bot.slot%2===0)?1:-1;
+      var ex=dx*0.82+(-dz)*side*0.58;
+      var ez=dz*0.82+dx*side*0.58;
+      var el=Math.hypot(ex,ez)||1;
+      bot.combatEvadeX=ex/el;bot.combatEvadeZ=ez/el;
+      bot.combatEvadeT=0.72+Math.random()*0.22;
+      bot.combatEvadeCd=1.65;
+      resetBotNav(bot);
+    }
+  }
 }
 function tacCarrierCheck(bot){ /* 带包人跟主攻：佯攻/包抄捡到包立刻转主攻路线 */
   if(bot.tacRole!=="main"){
@@ -9991,6 +10230,29 @@ function tryBotShoot(bot,target){ /* 开枪前必查视线：不穿墙透视开�
 function updateTactics(dt){
   if(S.planted)TAC.feintDone=true; /* 已下包，佯攻收队守包 */
   else if(S.time<38)TAC.feintDone=true; /* 时间不够，佯攻转汇合打主攻点 */
+  /* v85：团队指令层。攻方统一推进节奏，守方按真实交火/包点状态组织回防。 */
+  var now=tacNow();
+  TAC.flashLockT=Math.max(0,(TAC.flashLockT||0)-dt);
+  TAC.callT=Math.max(0,(TAC.callT||0)-dt);
+  var atk=bots.filter(function(b){return b.alive&&b.team==="atk";});
+  if(!S.planted&&atk.length){
+    var site=TAC.mainSite||S.atkSite||"B",sp=SITES[site];
+    var near=atk.filter(function(b){return Math.hypot(b.pos.x-sp.x,b.pos.z-sp.z)<25;});
+    /* 主攻组到位后发起团队推进；佯攻组收到同一指令后停止无意义拖延并汇合。 */
+    if(near.length>=2&&TAC.callT<=0){
+      TAC.callSite=site;TAC.roundCall=(TAC.roundCall||0)+1;TAC.callT=5.5;
+      atk.forEach(function(b){
+        if(b.tacRole==="feint")TAC.feintDone=true;
+        b.teamCallAt=now;b.teamCallSite=site;
+      });
+    }
+  }
+  /* 下包后，守方拆包分工持续刷新：最近者拆，其余人拉开角度架枪。 */
+  if(S.planted&&S.spikePos){
+    var roles=tacDefuseRoles();
+    roles.defusers.forEach(function(b){b.postPlantRole="defuse";});
+    roles.cover.forEach(function(b,i){b.postPlantRole="cover";b.coverIndex=i;});
+  }
 }
 function assignAttackerPaths(){
   var counters={atk:0,def:0};
@@ -10036,6 +10298,7 @@ function assignBotPlans(){
   S.atkSite=mainSite; S.enemySite=mainSite; S.secondSite=feintSite;
   TAC.mainSite=mainSite; TAC.feintSite=feintSite; TAC.feintDone=false;
   TAC.noise=[]; TAC.defRotateSite=null; TAC.defRotateT=-99;
+  TAC.flashLockT=0;TAC.flashLeader=null;TAC.callT=0;TAC.callSite=null;TAC.roundCall=0;
   TAC.defusePeak=0;
   /* 攻方三路分工（与玩家走位无关）：主攻 2 人直扑、包抄 1 人绕后、佯攻 1~2 人假点造势；
      谁捡到包谁跟主攻走，佯攻/包抄带包自动转主攻路线 */
@@ -10210,6 +10473,30 @@ function plantSpike(site,pos,byPlayer){
   beep(520,0.15,"square",0.09); setTimeout(function(){beep(780,0.2,"square",0.09);},160);
   updateHUD();
 }
+/* v83：人机独立经济与购买决策。金钱跨回合保留，按团队胜负/击杀获得奖励。 */
+var BOT_WEAPON_PRICE={p9:0,mpl:1200,smg9:1400,umpx:1700,r47:2700,m4c:2900,vowl:3000,ssgh:2200,l96:3200};
+function buyBotLoadouts(){
+  bots.forEach(function(b,i){
+    var cash=Math.max(0,b.money||0),plan=cash>=3200?"full":cash>=2200?"half":"eco";
+    b.econPlan=plan;b.armor=0;b.helmet=false;
+    if(plan==="full"){
+      b.armor=100;b.helmet=cash>=3550;cash-=b.helmet?1000:650;
+    }else if(plan==="half"&&cash>=650){b.armor=100;cash-=650;}
+    var pool=plan==="full"?["m4c","r47","vowl","l96","ssgh"]:
+      plan==="half"?["mpl","smg9","umpx","ssgh"]:["p9"];
+    var affordable=pool.filter(function(id){return (BOT_WEAPON_PRICE[id]||0)<=cash;});
+    var chosen=affordable.length?affordable[(i+S.round)%affordable.length]:"p9";
+    b.weaponId=chosen;cash-=BOT_WEAPON_PRICE[chosen]||0;
+    /* v84：AI 用剩余资金购买战术道具，库存按回合消耗。 */
+    b.utilityStock={he:0,flash:0,smoke:0};
+    if(cash>=200){b.utilityStock.flash=1;cash-=200;}
+    if(cash>=300){b.utilityStock.he=1;cash-=300;}
+    if(cash>=300){b.utilityStock.smoke=1;cash-=300;}
+    b.money=cash;BOT_ECONOMY[b.name]=b.money;
+    syncBotWeapon(b);
+    if(b.weaponId&&!V54.weapons[b.weaponId])loadWeapon54(b.weaponId,false).catch(function(){});
+  });
+}
 function startRound(opts){ return perfStage("start-round",function(){ return startRoundInner(opts||{}); }); }
 function startRoundInner(opts){
   /* 换边：打完第 4 回合（不管打赢还是打输）第 5 回合起攻守互换。
@@ -10222,6 +10509,7 @@ function startRoundInner(opts){
     var tmpScore=S.scoreAtk; S.scoreAtk=S.scoreDef; S.scoreDef=tmpScore;
   }
   if(!opts.skipSpawn)spawnBots();
+  buyBotLoadouts();
   perfStage("round-convert-materials",function(){convertSoftwareMaterials();});
   perfStage("round-assign-plans",function(){assignAttackerPaths();assignBotPlans();});
   var isAtk=S.playerTeam==="atk";
@@ -10232,7 +10520,7 @@ function startRoundInner(opts){
   else{ player.pos.set(DEF_HOME.x,0,DEF_HOME.z-3.4); player.yaw=Math.PI; }
   player.grounded=true; player.groundY=0;
   player.pitch=0; player.y=0; player.vy=0;
-  S.playerHp=100; S.playerAlive=true; S.armor=100;
+  S.playerHp=100; S.playerAlive=true; S.armor=0; playerHelmet=false;
   spectateTarget=null; updateSpectateBar(); /* 新回合复活：退出观战，隐藏观战条 */
   if(buyOpen)closeBuy(true);
   WEAPONS[0].ammo=WEAPONS[0].mag; WEAPONS[0].reserve=WEAPONS[0].reserveMax; /* 回合间保留已购武器，弹药补满 */
@@ -10240,6 +10528,7 @@ function startRoundInner(opts){
   scopeHeld=false; scopeTouch=false; scoped=false; crouchTouch=false; zoomFov=74;
   applyWeaponLook();
   curWeapon=0; visualWeapon=0; switchAnim=null; switchT=0; swingT=0; triggerPressed=false;
+  grenadeInventory={he:1,flash:1,smoke:1,fire:1};selectedGrenade="he";defuseKit=false;refreshGrenadeHUD();
   S.time=115; S.planted=false; /* 地图扩大：回合 115 秒 */ S.plantSite=null; S.spikePos=null; S.defuseProgress=0;
   plantProgress=0; defuseProgress=0; reloadT=0; firing=false; plantHeld=false;
   crouch=0; plantingNow=false; crouchTouch=false; syncTouchToggles();
@@ -10277,6 +10566,7 @@ function endRound(atkWin,reason){
   S.phase="roundEnd";
   if(atkWin)S.scoreAtk++; else S.scoreDef++;
   S.money+=(atkWin===(S.playerTeam==="atk"))?1400:800;
+  bots.forEach(function(b){b.money=Math.min(10000,(b.money||0)+(b.team===(atkWin?"atk":"def")?1400:800));BOT_ECONOMY[b.name]=b.money;});
   if(!S.playerAlive)S.deaths++;
   beep(atkWin?660:220,0.35,"triangle",0.12,atkWin?330:-80);
   updateHUD();
@@ -10371,7 +10661,7 @@ function updateHUD(){ /* v50 只写变化的 DOM，换弹/受击等高频调用�
   _hudText("hpNum",Math.max(0,Math.ceil(S.playerHp)));
   _hudStyle("hpFill","width",Math.max(0,S.playerHp)+"%");
   _hudStyle("hpFill","background",S.playerHp>35?"#f5eedd":"#ff4655");
-  _hudText("armorNum",Math.max(0,Math.ceil(S.armor)));
+  _hudText("armorNum",Math.max(0,Math.ceil(S.armor))+(playerHelmet?" 🪖":""));
   _hudStyle("armorFill","width",Math.max(0,S.armor)+"%");
   _hudText("moneyNum","$"+S.money);
   var w=WEAPONS[curWeapon],isKnife=w.cat==="近战"||w.cat==="近战刀";
@@ -10392,6 +10682,7 @@ function updateHUD(){ /* v50 只写变化的 DOM，换弹/受击等高频调用�
     _hudText("wlabel"+wi,WEAPONS[wi].short);
   }
   _hudText("btnFire",isKnife?"挥砍":"开火");
+  refreshGrenadeHUD();
   refreshBombTag(); /* 下包/没包/拆包按钮与 C4 状态提示随带包情况走 */
   if(_hudCache.team!==S.playerTeam){_hudCache.team=S.playerTeam;
     var tst=TEAM_STYLE[S.playerTeam];
@@ -10586,14 +10877,16 @@ function updateDeadBot(bot,dt){
 }
 function damageBot(bot,dmg,attackerName,attackerTeam,isPlayer,part,weaponName){
   if(!bot.alive)return;
-  bot.hp-=dmg; /* 人机没有护甲：按武器部位伤害全额结算 */
+  if(part==="head"&&bot.helmet)dmg*=0.65;
+  if(bot.armor>0){var absorbed=Math.min(bot.armor,dmg);bot.armor-=absorbed;dmg-=absorbed*0.5;}
+  bot.hp-=dmg; /* v83：人机购买的护甲/头盔参与伤害结算 */
   if(bot.hp<=0){
     bot.alive=false; bot.hp=0; bot.deaths++; bot.planting=0; bot.defusing=0;
     physImpulse(bot,-2.4,Math.random()<0.5?-1.4:1.4); /* 倒地惯性：头发裙摆先甩后沉降 */
     if(bomb.carrier===bot)dropBombAt(bot.pos.x,bot.pos.z,bot.y||0,null); /* 带包者阵亡：C4 掉落原地 */
     bot.deathT=0; bot.deathRoll=Math.random()<0.5?-1:1;
     bot.mesh.scale.y=1;
-    bots.forEach(function(x){if(x.name===attackerName)x.kills++;});
+    bots.forEach(function(x){if(x.name===attackerName){x.kills++;x.money=Math.min(10000,(x.money||0)+300);BOT_ECONOMY[x.name]=x.money;}});
     var bu=bot.mesh.userData;
     if(bu.glb){ bu.gear.visible=false;
       if(bu.actions&&bu.actions.Death){setBotClip(bu,"Death",0.12);bot.deathT=1;
@@ -10613,6 +10906,7 @@ function damageBot(bot,dmg,attackerName,attackerTeam,isPlayer,part,weaponName){
 }
 function damagePlayer(dmg,attackerName,part,sourcePos,weaponName){
   if(!S.playerAlive||S.phase!=="playing")return;
+  if(part==="head"&&playerHelmet)dmg*=0.65; /* 头盔：爆头伤害降低 35% */
   if(S.armor>0){ S.armor=Math.max(0,S.armor-dmg); dmg*=0.5; } /* 护甲规则：护甲按全额扣，血量只掉一半 */
   S.playerHp-=dmg; shake=Math.min(0.5,shake+(part==="head"?0.32:0.18));
   $("damage").style.opacity=1;
@@ -10755,6 +11049,15 @@ function hitmark(kind,dmg){
     d._hideTimer=setTimeout(function(){d.style.opacity=0;},kind==="kill"?700:450);
   }
 }
+/* v87：按武器类别与实际射程计算伤害衰减，避免远距离所有枪械伤害完全一致。 */
+function weaponRangeDamageScale(weapon,distance){
+  var cat=(weapon&&weapon.cat)||"步枪";
+  var start=cat==="狙击枪"?34:(cat==="冲锋枪"?9:18);
+  var end=cat==="狙击枪"?100:(cat==="冲锋枪"?42:72);
+  if(distance<=start)return 1;
+  var floor=cat==="狙击枪"?0.86:(cat==="冲锋枪"?0.52:0.68);
+  return Math.max(floor,1-(1-floor)*Math.min(1,(distance-start)/(end-start)));
+}
 function playerShoot(){
   var w=WEAPONS[curWeapon];
   triggerPull=1; inspectT=0; /* 食指扣扳机；开火取消检视 */
@@ -10788,7 +11091,29 @@ function playerShoot(){
      .addScaledVector(upV,(Math.random()+Math.random()-1)*spreadRad).normalize();
   applyRecoilShot(w); /* 本发后坐计入下一发轨迹 */
   var origin=camera.position.clone();
-  var maxD=wallDist(origin,dir,90);
+  /* v88：首个木质掩体允许有限穿透；石墙仍完全阻挡。最多穿透一只木箱。 */
+  var firstWall=90,firstWallBox=null;
+  for(var wi=0;wi<colliders.length;wi++){
+    var wc=colliders[wi],wt=rayBox(origin,dir,wc);
+    if(wt>0.01&&wt<firstWall){firstWall=wt;firstWallBox=wc;}
+  }
+  var maxD=firstWall,penetrationScale=1,penetrationExit=0;
+  if(firstWallBox&&firstWallBox.material==="wood"){
+    var wd=dir;
+    if(firstWallBox.rot)wd={x:dir.x*firstWallBox.cos-dir.z*firstWallBox.sin,y:dir.y,z:dir.x*firstWallBox.sin+dir.z*firstWallBox.cos};
+    var spans=[];
+    if(Math.abs(wd.x)>1e-5)spans.push(2*firstWallBox.hw/Math.abs(wd.x));
+    if(Math.abs(wd.z)>1e-5)spans.push(2*firstWallBox.hd/Math.abs(wd.z));
+    if(Math.abs(wd.y)>1e-5)spans.push((firstWallBox.h-(firstWallBox.base||0))/Math.abs(wd.y));
+    penetrationExit=firstWall+(spans.length?Math.min.apply(Math,spans):1.2)+0.04;
+    var nextWall=90;
+    for(var wj=0;wj<colliders.length;wj++){
+      if(colliders[wj]===firstWallBox)continue;
+      var nt=rayBox(origin,dir,colliders[wj]);
+      if(nt>penetrationExit&&nt<nextWall)nextWall=nt;
+    }
+    maxD=nextWall;penetrationScale=0.62;
+  }
   var bestBot=null,bestT=maxD,hitPart="body";
   bots.forEach(function(b){
     if(!b.alive||b.team!==enemyTeam())return; /* 只打敌人，队友免伤 */
@@ -10811,8 +11136,9 @@ function playerShoot(){
   spawnShell(w);
   if(Math.random()<0.7)spawnMuzzleSmoke(tipWorld.clone().addScaledVector(dir,0.18));
   if(bestBot){
+    if(penetrationScale<1)spawnImpact(origin.clone().addScaledVector(dir,firstWall),0xd69a55,15,1.8,0.07,0.55);
     spawnImpact(end,hitPart==="head"?0xffd166:0xff8b5e,hitPart==="head"?24:17,2.5,0.085,0.7);
-    damageBot(bestBot,w[hitPart],PLAYER_NAME,S.playerTeam,true,hitPart,w.short); /* 按当前武器部位伤害结算（商店小字标注） */
+    damageBot(bestBot,w[hitPart]*weaponRangeDamageScale(w,bestT)*penetrationScale,PLAYER_NAME,S.playerTeam,true,hitPart,w.short); /* v87射程 + v88木箱穿透衰减 */
   }else if(bestT<89){
     spawnImpact(end,0xd8c9a3,13,1.55,0.075,0.45); /* 墙面/地面尘土 */
     noiseBurst(0.05,650,0.035,"lowpass");
@@ -10857,6 +11183,13 @@ function startReload(){
   reloadStageSound(0);                                 /* 阶段音效由主循环按 30/70% 触发，可被切枪打断 */
   updateHUD();
 }
+function botCombatProfile(bot){ /* v76：按实际装备区分交火距离与节奏 */
+  var w=(typeof V54!=="undefined"&&V54.weapons)?V54.weapons[bot.weaponId]:null;
+  var cat=w&&w.cat||"步枪";
+  if(cat==="狙击枪")return{cat:cat,min:20,max:38,ideal:29,move:0.78,hit:1.16,cd:1.25};
+  if(cat==="冲锋枪")return{cat:cat,min:4,max:17,ideal:10,move:1.18,hit:0.88,cd:0.16};
+  return{cat:"步枪",min:10,max:27,ideal:18,move:1,hit:1,cd:0.23};
+}
 function botShoot(bot,target){
   bot.lastShot=performance.now()/1000;
   shotSound(true);
@@ -10869,7 +11202,11 @@ function botShoot(bot,target){
   var aim=new THREE.Vector3(target.pos.x,aimY,target.pos.z);
   var dist=from.distanceTo(aim);
   var moving=target.isPlayer&&(keys[binds.forward]||keys[binds.back]||keys[binds.left]||keys[binds.right]||stickVec.lengthSq()>0.05);
-  var hitChance=0.40-dist*0.006-(moving?0.13:0);
+  var profile=botCombatProfile(bot);
+  var hitChance=(0.40-dist*0.006-(moving?0.13:0))*profile.hit;
+  if((bot.crouchSm||0)>0.5)hitChance+=0.035; /* v86：蹲姿小幅稳定枪线 */
+  if(!target.isPlayer&&target.ref&&(target.ref.crouchSm||0)>0.5)hitChance-=0.065; /* v86：蹲姿目标更难命中 */
+  if(bot.flashBlindT>0)hitChance*=0.12; /* v79 闪光致盲：短时间大幅降低命中率 */
   if(target.isPlayer&&crouch>0.5)hitChance-=0.07; /* 蹲下下包/拆包身位更低，更难被打中 */
   if(GAME_MODE==="practice"&&bot.team!==S.playerTeam)hitChance*=modeConfig().enemyHit; /* 练习：敌方枪法更宽容，队友保持正常 */
   hitChance=Math.max(0.06,Math.min(0.48,hitChance));
@@ -10878,10 +11215,14 @@ function botShoot(bot,target){
   if(!hit){ end.x+=(Math.random()-0.5)*2.6; end.y+=(Math.random()-0.5)*1.5; end.z+=(Math.random()-0.5)*2.6; }
   addTracer(from,end,bot.team==="atk"?0xff8b96:0x8fc6ff);
   if(hit){
-    var dmg={head:128,body:32,leg:25}[part]; /* 人机步枪固定：头128 / 身32 / 腿25（v62 步枪表） */
+    var baseDamage={head:128,body:32,leg:25}[part];
+    var weaponDef=(typeof V54!=="undefined"&&V54.weapons)?V54.weapons[bot.weaponId]:null;
+    var dmg=weaponDef?({head:weaponDef.head,body:weaponDef.body,leg:weaponDef.leg}[part]||baseDamage):baseDamage;
+    dmg*=weaponRangeDamageScale(weaponDef||{cat:"步枪"},dist); /* v87：AI 同样遵循武器射程 */
     spawnImpact(end,part==="head"?0xffd166:0xff8b5e,13,2.0,0.075,0.55);
-    if(target.isPlayer)damagePlayer(dmg,bot.name,part,bot.pos,"突击步枪");
-    else damageBot(target.ref,dmg,bot.name,bot.team,false,part,"突击步枪");
+    var weaponLabel=weaponDef?weaponDef.short:"突击步枪";
+    if(target.isPlayer)damagePlayer(dmg,bot.name,part,bot.pos,weaponLabel);
+    else damageBot(target.ref,dmg,bot.name,bot.team,false,part,weaponLabel);
   }else if(end.y<2.2){
     spawnImpact(end,0xd8c9a3,8,1.25,0.065,0.35);
   }
@@ -11282,11 +11623,29 @@ function botSupportY(bot){
   }
   return best;
 }
+function botThrowUtility(bot,kind,target){
+  /* v84：人机道具来自购买库存，不再无限投掷。 */
+  bot.utilityStock=bot.utilityStock||{he:0,flash:0,smoke:0};
+  if((bot.utilityStock[kind]||0)<=0)return false;
+  var dir=new THREE.Vector3(target.pos.x-bot.pos.x,0,target.pos.z-bot.pos.z);var dist=dir.length();if(dist<.01)return false;dir.normalize();
+  var start=new THREE.Vector3(bot.pos.x,1.05+(bot.y||0),bot.pos.z).addScaledVector(dir,.55);
+  var mesh=new THREE.Mesh(new THREE.SphereGeometry(.14,8,7),new THREE.MeshStandardMaterial({color:kind==="he"?0x596b54:0xd9d9c7,roughness:.75}));mesh.position.copy(start);scene.add(mesh);
+  var aim=new THREE.Vector3(target.pos.x,1.1+(target.y||0),target.pos.z).sub(start);aim.y=Math.max(-.3,Math.min(1.2,dist*.035));aim.normalize();
+  grenadeProjectiles.push({kind:kind,mesh:mesh,vel:aim.multiplyScalar(Math.min(13,10+dist*.08)).add(new THREE.Vector3(0,3.6,0)),life:Math.min(1.55,Math.max(.8,dist/11)),team:bot.team,ownerName:bot.name});
+  bot.utilityStock[kind]--;bot.utilityCd=kind==="he"?17:21;bot.utilityLast=kind;return true;
+}
 function updateBot(bot,dt){
   if(!bot.alive)return;
   if(bot.y==null){bot.y=0;bot.vy=0;bot.slideSide=Math.random()<0.5?-1:1;}
   bot.wantMove=false;
+  bot.flashBlindT=Math.max(0,(bot.flashBlindT||0)-dt);
   bot.escapeCd=Math.max(0,(bot.escapeCd||0)-dt);
+  bot.combatEvadeCd=Math.max(0,(bot.combatEvadeCd||0)-dt);
+  bot.combatEvadeT=Math.max(0,(bot.combatEvadeT||0)-dt);
+  bot.combatCrouchT=Math.max(0,(bot.combatCrouchT||0)-dt);
+  bot.combatCrouchCd=Math.max(0,(bot.combatCrouchCd||0)-dt);
+  if(bot.smokeCd==null)bot.smokeCd=9+(bot.slot||0)*1.8;
+  else bot.smokeCd=Math.max(0,bot.smokeCd-dt);
   var escaping=(bot.escapeT||0)>0;
   if(escaping)bot.escapeT-=dt;
   bot.shootCd-=dt; bot.strafeT-=dt;
@@ -11353,15 +11712,59 @@ function updateBot(bot,dt){
     bot.planting=0; bot.defusing=0;
     bot.reaction+=dt;
     var tp=visible.pos;
-    bot.yaw=Math.atan2(-(tp.x-bot.pos.x),-(tp.z-bot.pos.z));
+    /* v86：预瞄转向有有限转速，保留反应时间，不再瞬间吸附目标。 */
+    var aimYaw=Math.atan2(-(tp.x-bot.pos.x),-(tp.z-bot.pos.z));
+    bot.yaw=lerpAngle(bot.yaw,aimYaw,Math.min(1,dt*(bot.reaction>(bot.reactionNeed||0.42)?10:5.2)));
+    /* 只在真实看见敌人且距离适中时投烟；烟落在交火线中段，给双方制造短暂视线断点。 */
+    bot.utilityStock=bot.utilityStock||{he:0,flash:0,smoke:0};
+    if(bot.smokeCd<=0&&(bot.utilityStock.smoke||0)>0&&visDist>9&&visDist<31&&tacticalSmokeZones.length<2&&Math.random()<dt*0.12){
+      var smokeX=bot.pos.x+(tp.x-bot.pos.x)*0.56;
+      var smokeZ=bot.pos.z+(tp.z-bot.pos.z)*0.56;
+      if(spawnTacticalSmoke(smokeX,1.55+(bot.y||0),smokeZ)){
+        bot.utilityStock.smoke--;bot.smokeCd=20+Math.random()*8;
+        bot.lastSmokeT=tacNow();
+      }
+    }
+    /* v84：道具购买与战术使用联动；近距离优先闪光，中距离用手雷，均只针对真实目视目标。 */
+    bot.utilityCd=Math.max(0,(bot.utilityCd==null?8+(bot.slot||0)*2:bot.utilityCd)-dt);
+    if(bot.utilityCd<=0&&visDist>6&&visDist<23){
+      var nearbyMates=bots.filter(function(m){return m!==bot&&m.alive&&m.team===bot.team&&Math.hypot(m.pos.x-bot.pos.x,m.pos.z-bot.pos.z)<12;});
+      var isSupport=bot.tacRole==="feint"||bot.tacRole==="flank"||bot.siteSlot%2===1;
+      var utilityKind=(visDist<19&&nearbyMates.length>0&&isSupport&&
+        (bot.utilityStock.flash||0)>0&&TAC.flashLockT<=0)?"flash":"he";
+      if((bot.utilityStock[utilityKind]||0)>0&&Math.random()<dt*(utilityKind==="flash"?0.42:0.22)){
+        if(botThrowUtility(bot,utilityKind,visible)&&utilityKind==="flash"){
+          TAC.flashLockT=5.5;TAC.flashLeader=bot.name;
+          /* 闪光后队友短暂获得推进意图，实际射击仍必须通过 LOS 检查。 */
+          nearbyMates.forEach(function(m){m.flashPushUntil=tacNow()+2.2;});
+        }
+      }
+    }
     var side=new THREE.Vector3(Math.cos(bot.yaw),0,-Math.sin(bot.yaw));
-    var want=visDist<9?-1:visDist>20?0.6:0;
+    /* v85：交叉火力站位。避免队友挤在同一射线上，按队友相对方位选择相反横移方向。 */
+    var nearestMate=null,nearestMateD=1e9;
+    bots.forEach(function(m){if(m===bot||!m.alive||m.team!==bot.team)return;
+      var md=Math.hypot(m.pos.x-bot.pos.x,m.pos.z-bot.pos.z);
+      if(md<8&&md<nearestMateD){nearestMate=m;nearestMateD=md;}});
+    if(nearestMate&&nearestMateD>0.1){
+      var cross=(nearestMate.pos.x-bot.pos.x)*side.x+(nearestMate.pos.z-bot.pos.z)*side.z;
+      if(Math.abs(cross)<3.2)bot.strafeDir=cross>=0?-1:1;
+    }
+    if((bot.flashPushUntil||0)>tacNow()&&visDist>botCombatProfile(bot).ideal)
+      bot.strafeDir=bot.strafeDir||1;
+    var combatProfile=botCombatProfile(bot);
+    var want=visDist<combatProfile.min?-0.72:visDist>combatProfile.max?0.62:
+      (visDist>combatProfile.ideal+3?0.18:visDist<combatProfile.ideal-3?-0.18:0);
     var fwd=new THREE.Vector3(tp.x-bot.pos.x,0,tp.z-bot.pos.z).normalize();
     if(escaping){
       /* 自救移动在下方统一执行，这里只保留射击 */
     }else{
-      var vx=side.x*bot.strafeDir*1.7+fwd.x*want*2.2;
-      var vz=side.z*bot.strafeDir*1.7+fwd.z*want*2.2;
+      /* v75：受击后短暂横撤/后撤，随后恢复正常左右移动与距离控制 */
+      var evading=(bot.combatEvadeT||0)>0;
+      var vx=evading?(bot.combatEvadeX||side.x)*3.25:
+        side.x*bot.strafeDir*(combatProfile.cat==="狙击枪"?0.95:1.7)+fwd.x*want*2.2*combatProfile.move;
+      var vz=evading?(bot.combatEvadeZ||side.z)*3.25:
+        side.z*bot.strafeDir*(combatProfile.cat==="狙击枪"?0.95:1.7)+fwd.z*want*2.2*combatProfile.move;
       var vl=Math.hypot(vx,vz);
       if(vl>0.1){
         bot.wantMove=true; bot.wantDirX=vx/vl; bot.wantDirZ=vz/vl; bot.wantSpeed=vl;
@@ -11372,8 +11775,22 @@ function updateBot(bot,dt){
     var reactionNeed=bot.reactionNeed||0.42;
     if(bot.reaction>reactionNeed&&bot.shootCd<=0){
       if(tryBotShoot(bot,visible)){ /* 开枪前必查视线，不穿墙透视 */
+        var shotProfile=botCombatProfile(bot);
         bot.burst++;
-        if(bot.burst>=3){bot.burst=0;bot.shootCd=(GAME_MODE==="practice"&&bot.team!==S.playerTeam)?modeConfig().enemyBurstCd:1.0;}else bot.shootCd=0.2;
+        if(shotProfile.cat==="狙击枪"){
+          bot.burst=0;
+          bot.shootCd=shotProfile.cd+(Math.random()*0.18);
+        }else if(bot.burst>=3){
+          bot.burst=0;
+          bot.shootCd=(GAME_MODE==="practice"&&bot.team!==S.playerTeam)?modeConfig().enemyBurstCd:
+            (shotProfile.cat==="冲锋枪"?0.72:1.0);
+        }else bot.shootCd=shotProfile.cd;
+        /* v86：中距离短蹲压枪，短促触发并带冷却；不影响下包/拆包交互。 */
+        if(!channeling&&bot.combatCrouchCd<=0&&visDist>8&&visDist<27&&
+           shotProfile.cat!=="狙击枪"&&Math.random()<0.24){
+          bot.combatCrouchT=0.62+Math.random()*0.42;
+          bot.combatCrouchCd=3.8+Math.random()*2.0;
+        }
       }else{bot.visibleTarget=null;bot.seenKey=null;bot.reaction*=0.4;}
     }
   }else if(!escaping){
@@ -11400,6 +11817,17 @@ function updateBot(bot,dt){
       moveBotAlong(bot,investigate,Math.min(5.0,bot.pushSpeed||5.0),dt);
       bot.yaw=lerpAngle(bot.yaw,
         Math.atan2(-(investigate.x-bot.pos.x),-(investigate.z-bot.pos.z)),Math.min(1,dt*4));
+    }else if(bot.heardT&&nowS-bot.heardT<2.4&&
+             bot.heardT>(bot.heardInvestigatedT||0)&&
+             !(S.planted&&bot.team==="def")){
+      /* v77：失去目视目标后，短暂调查最近听到的敌方枪声位置；只走向声源，不获得透视或隔墙射击能力 */
+      var soundDist=Math.hypot(bot.heardX-bot.pos.x,bot.heardZ-bot.pos.z);
+      if(soundDist>2.6){
+        var soundPoint=new THREE.Vector3(bot.heardX,0,bot.heardZ);
+        moveBotAlong(bot,soundPoint,Math.min(4.6,bot.pushSpeed||4.6),dt);
+        bot.yaw=lerpAngle(bot.yaw,
+          Math.atan2(-(soundPoint.x-bot.pos.x),-(soundPoint.z-bot.pos.z)),Math.min(1,dt*4));
+      }else bot.heardInvestigatedT=bot.heardT; /* 到达后不在原地反复触发调查 */
     }else if(bot.team==="atk"){
       /* 攻方人机（队友或敌方都一样）：按自己分到的点独立推进（主攻组/分推组）；
          包在地上时最近的人机去捡，带包者在自己所在的点下包、其余掩护；下包后守包。 */
@@ -11641,7 +12069,7 @@ function updateBot(bot,dt){
   bot.prevX=bot.pos.x; bot.prevZ=bot.pos.z;
   bot.mesh.position.set(bot.pos.x,bot.y,bot.pos.z);
   bot.mesh.rotation.y=bot.yaw;
-  animateBot(bot,dt,channeling?0:moveSpeed,!!visible,channeling);
+  animateBot(bot,dt,channeling?0:moveSpeed,!!visible,channeling||((bot.combatCrouchT||0)>0));
   updateSecondaryMotion(bot,dt); /* 弹簧骨骼：头发/裙摆/蝴蝶结/草帽/尾巴惯性 */
 }
 function jump(){ if(S.playerAlive&&player.grounded&&!plantingNow){player.vy=6.0;player.grounded=false;
@@ -11691,6 +12119,10 @@ addEventListener("keydown",function(e){
     inspectT=inspectT>0?0:2.4; beep(740,0.06,"square",0.04);
   }
   if(e.code===binds.drop&&!e.repeat)dropBombByPlayer(); /* G 丢弃 C4 */
+  if(!e.repeat&&e.code==="KeyH")throwGrenade("he");
+  if(!e.repeat&&e.code==="KeyJ")throwGrenade("flash");
+  if(!e.repeat&&e.code==="KeyK")throwGrenade("smoke");
+  if(!e.repeat&&e.code==="KeyL")throwGrenade("fire");
   if(e.code===binds.weapon1||e.code==="Numpad1")switchWeapon(0);   /* 主武器步枪 */
   if(e.code===binds.weapon2||e.code==="Numpad2")switchWeapon(1);   /* 副武器手枪 */
   if(e.code===binds.weapon3||e.code==="Numpad3")switchWeapon(2);   /* 刀 */
@@ -11937,7 +12369,7 @@ function dmgBar(label,val,max){
 var buyGridBuiltFor=null,lastBuyOpenMs=0,buyOpenCount=0;
 function renderBuyMenu(){ return perfStage("buy-render",function(){ return renderBuyMenuInner(); }); }
 function renderBuyMenuInner(){
-  $("buyMoneyNum").textContent="$"+S.money;
+  $("buyMoneyNum").textContent="$"+S.money;refreshGrenadeHUD();
   if(buyGridBuiltFor===buyFilter&&$("buyGrid").children.length){
     /* DOM 复用：只更新价格/状态，不重建卡片、不重复解码预览图 */
     $("buyLoadout").innerHTML=modeConfig().label+" · 主武器 <b>"+WEAPONS[0].short+"</b> · 副武器 <b>"+WEAPONS[1].short+
@@ -12608,7 +13040,7 @@ function renderBinds(){
     [keyLabel(binds.weapon1)+"/"+keyLabel(binds.weapon2)+"/"+keyLabel(binds.weapon3),"切步枪·手枪·刀"],
     ["滚轮","切武器"],[keyLabel(binds.reload),"换弹"],
     [keyLabel(binds.plant)+" 按住","下包/拆包（自动蹲下）"],[keyLabel(binds.drop),"丢弃 C4"],
-    [keyLabel(binds.crouch),"蹲下"],[keyLabel(binds.walk),"慢走"],
+    [keyLabel(binds.crouch),"蹲下"],[keyLabel(binds.walk),"慢走"],["H / J / K / L","手雷 / 闪光 / 烟雾 / 燃烧瓶"],
     [keyLabel(binds.jump),"跳"],[keyLabel(binds.buy),"买枪"],["右键","狙击开镜"],
     [keyLabel(binds.scoreboard),"记分板"],["ESC","退出全屏 / 菜单"]
   ];
@@ -13577,7 +14009,7 @@ function tickInner(){
             if(Math.random()<dt*3)beep(880,0.05,"square",0.04);
             if(plantProgress>=1){ plantProgress=0; plantSpike(site,player.pos,true); }
           }else if(plantingNow&&canDefuse){
-            defuseProgress+=dt/7;
+            defuseProgress+=dt/(defuseKit?5:7);
             if(Math.random()<dt*4)beep(660,0.05,"square",0.04);
             if(defuseProgress>=1){ defuseProgress=0; endRound(false,"你拆除了 C4"); }
           }else{
@@ -13588,6 +14020,7 @@ function tickInner(){
           plantingNow=false; playerMoving=false;
           if(tick._hint){tick._hint="";$("hint").style.display="none";}
         }
+        updateTacticalSmoke(dt); /* v79：烟幕寿命与淡出，每帧只更新一次 */
         if(S.phase==="playing"){
           updateTactics(dt); /* v63 佯攻汇合时机 */
           bots.forEach(function(b,bi){
@@ -13719,6 +14152,7 @@ function tickInner(){
       if(tracers[i].t<=0){tracers[i].mesh.visible=false;tracers.splice(i,1);}
     }
     updateImpactBursts(dt);
+    updateGrenades(dt);
     updateShellsAndSmoke(dt);
     var _renderSkip=!SOFTWARE_GL?1:(_dynFrameEma>160?5:_dynFrameEma>80?4:3);
     if(tickFrame%_renderSkip===0)renderScene(); /* 软件渲染自适应跳帧绘制，输入每帧处理 */
@@ -13726,6 +14160,11 @@ function tickInner(){
     if(window.console)console.error(err);
   }
 }
+/* v79：战术道具栏，桌面点击选择后投掷；移动端点按图标直接投掷。 */
+document.querySelectorAll(".gslot").forEach(function(btn){btn.addEventListener("click",function(){var k=btn.getAttribute("data-grenade");throwGrenade(k);});});
+document.querySelectorAll("[data-buy-utility]").forEach(function(btn){btn.addEventListener("click",function(){audio();buyGrenade(btn.getAttribute("data-buy-utility"));});});
+document.querySelector("[data-buy-defuse-kit]").addEventListener("click",function(){audio();buyDefuseKit();});
+document.querySelectorAll("[data-buy-armor]").forEach(function(btn){btn.addEventListener("click",function(){audio();buyArmor(btn.getAttribute("data-buy-armor"));});});
 /* 先停在封面主菜单，点「快速加入对局」才开局（5 秒倒计时） */
 S.phase="menu";
 (function stagedLobbyInit(){ /* v51 分阶段空闲初始化：每阶段单独计时，不连环长阻塞 */
@@ -14322,7 +14761,7 @@ function perfSnapshot(){
   }
   var info=renderer.info||{};
   return {
-    version:"v71",softwareGL:SOFTWARE_GL,quality:savedQuality,isPhone:IS_PHONE,assetTier:v54Tier(),texScale:TEX_SCALE,aniso:TEX_ANISO,
+    version:"v68",softwareGL:SOFTWARE_GL,quality:savedQuality,isPhone:IS_PHONE,assetTier:v54Tier(),texScale:TEX_SCALE,aniso:TEX_ANISO,
     pixelRatio:perfRound(renderer.getPixelRatio()*100)/100,
     drawingBuffer:(function(){var v=new THREE.Vector2();
       renderer.getDrawingBufferSize(v);return [v.x,v.y];})(),
@@ -14392,7 +14831,7 @@ function perfSnapshot(){
 }
 perfMark("lobby-script-ready");
 /* 调试/自测钩子：控制台可查人机寻路与卡住状态 */
-window.__wuwei={version:"v71",mode:function(){return GAME_MODE;},selectMode:selectMode,S:S,getBots:function(){return bots;},
+window.__wuwei={version:"v88",mode:function(){return GAME_MODE;},selectMode:selectMode,S:S,getBots:function(){return bots;},
   getStrawGirl:function(){return bots.filter(function(b){return b.variant==="straw";})[0]||null;},
   characterViews:characterPreviewURLs,player:player,bomb:bomb,
   startRound:startRound,assignBotPlans:assignBotPlans,dropBomb:dropBombByPlayer,
