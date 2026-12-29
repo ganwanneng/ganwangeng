@@ -1369,7 +1369,7 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
   </div>
 </div>
 <div id="selfTestPanel" class="hidden" role="dialog" aria-label="性能与玩法自检">
-  <h2>性能与玩法自检 · v68</h2>
+  <h2>性能与玩法自检 · v69</h2>
   <p id="selfTestSummary">尚未运行</p>
   <ul id="selfTestList"></ul>
   <button type="button" id="selfTestClose">关闭自检面板</button>
@@ -1448,7 +1448,7 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
         <div class="cover-mark" aria-hidden="true">五</div>
         <div>
           <div class="cover-logo-name">五位契约</div>
-          <div class="cover-logo-sub">FIVE PACT · v68</div>
+          <div class="cover-logo-sub">FIVE PACT · v69</div>
         </div>
       </div>
       <div class="cover-actions">
@@ -1511,7 +1511,8 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
         <div class="panel-row"><span>当前模式</span><b id="panelMode">竞技 5v5 人机</b></div>
         <div class="panel-row"><span>地图</span><b id="panelMap">青蓝校园 · A/B/C 三点</b></div>
         <div class="panel-row"><span>胜利 / 换边</span><b>先赢 5 回合 · 第 4 回合后</b></div>
-        <div class="panel-row"><span>版本</span><b>v68 · 第一人称右手重做（无左手）</b></div>
+        <div class="panel-row"><span>版本</span><b>v69 · 后台省帧与恢复稳定性优化</b></div>
+        <div class="panel-row"><span>v69 更新</span><b>切后台暂停重型帧更新；回前台重置帧时钟并刷新画布尺寸，降低后台耗电与恢复瞬间异常。</b></div>
         <section class="lobby-section" aria-label="当前装备">
           <h3>当前装备 · 主题皮肤</h3>
           <div id="lobbyLoadout"></div>
@@ -13262,8 +13263,23 @@ function advanceCountdown(dt){ /* 买枪阶段倒计时：商店打开时也继�
     beep(990,0.22,"square",0.09);
   }
 }
+/* v69：页面切到后台时暂停昂贵的游戏更新/渲染；回到前台重置时钟，
+   避免后台节流造成的超大 dt、角色瞬移和回前台首帧卡顿。 */
+document.addEventListener("visibilitychange",function(){
+  clock._last=performance.now();
+  PERF.frames.lastAt=0;
+  if(!document.hidden){
+    _dynFrameEma=33.3;
+    if(typeof resizeCanvas==="function")resizeCanvas();
+  }
+});
 function tick(_frameNow){
   requestAnimationFrame(tick);
+  if(document.hidden){
+    clock._last=performance.now();
+    PERF.frames.lastAt=0;
+    return;
+  }
   var _tickT0=performance.now();
   if(_frameNow){
     if(PERF.frames.lastAt){
@@ -14221,7 +14237,7 @@ function perfSnapshot(){
   }
   var info=renderer.info||{};
   return {
-    version:"v68",softwareGL:SOFTWARE_GL,quality:savedQuality,isPhone:IS_PHONE,assetTier:v54Tier(),texScale:TEX_SCALE,aniso:TEX_ANISO,
+    version:"v69",softwareGL:SOFTWARE_GL,quality:savedQuality,isPhone:IS_PHONE,assetTier:v54Tier(),texScale:TEX_SCALE,aniso:TEX_ANISO,
     pixelRatio:perfRound(renderer.getPixelRatio()*100)/100,
     drawingBuffer:(function(){var v=new THREE.Vector2();
       renderer.getDrawingBufferSize(v);return [v.x,v.y];})(),
@@ -14291,7 +14307,7 @@ function perfSnapshot(){
 }
 perfMark("lobby-script-ready");
 /* 调试/自测钩子：控制台可查人机寻路与卡住状态 */
-window.__wuwei={version:"v68",mode:function(){return GAME_MODE;},selectMode:selectMode,S:S,getBots:function(){return bots;},
+window.__wuwei={version:"v69",mode:function(){return GAME_MODE;},selectMode:selectMode,S:S,getBots:function(){return bots;},
   getStrawGirl:function(){return bots.filter(function(b){return b.variant==="straw";})[0]||null;},
   characterViews:characterPreviewURLs,player:player,bomb:bomb,
   startRound:startRound,assignBotPlans:assignBotPlans,dropBomb:dropBombByPlayer,
