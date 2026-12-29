@@ -1369,7 +1369,7 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
   </div>
 </div>
 <div id="selfTestPanel" class="hidden" role="dialog" aria-label="性能与玩法自检">
-  <h2>性能与玩法自检 · v69</h2>
+  <h2>性能与玩法自检 · v71</h2>
   <p id="selfTestSummary">尚未运行</p>
   <ul id="selfTestList"></ul>
   <button type="button" id="selfTestClose">关闭自检面板</button>
@@ -1448,7 +1448,7 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
         <div class="cover-mark" aria-hidden="true">五</div>
         <div>
           <div class="cover-logo-name">五位契约</div>
-          <div class="cover-logo-sub">FIVE PACT · v69</div>
+          <div class="cover-logo-sub">FIVE PACT · v71</div>
         </div>
       </div>
       <div class="cover-actions">
@@ -1486,7 +1486,7 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
             <b>青蓝校园</b><span>A / B / C 三点爆破</span><span class="mc-tag">已选</span>
           </button>
           <button type="button" class="map-card" id="mapDesert" data-map="desert" aria-pressed="false">
-            <b>驼铃驿镇</b><span>A / B 两点 · 大道 / 中路 / B小绕后</span><span class="mc-tag" id="mapDesertTag">GLB 地图</span>
+            <b>驼铃驿镇</b><span>A / B 两点 · A大 / 中门 / B大道三路</span><span class="mc-tag" id="mapDesertTag">GLB 地图</span>
           </button>
         </div>
         <div class="lobby-secondary">
@@ -1511,14 +1511,15 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
         <div class="panel-row"><span>当前模式</span><b id="panelMode">竞技 5v5 人机</b></div>
         <div class="panel-row"><span>地图</span><b id="panelMap">青蓝校园 · A/B/C 三点</b></div>
         <div class="panel-row"><span>胜利 / 换边</span><b>先赢 5 回合 · 第 4 回合后</b></div>
-        <div class="panel-row"><span>版本</span><b>v69 · 后台省帧与恢复稳定性优化</b></div>
-        <div class="panel-row"><span>v69 更新</span><b>切后台暂停重型帧更新；回前台重置帧时钟并刷新画布尺寸，降低后台耗电与恢复瞬间异常。</b></div>
+        <div class="panel-row"><span>版本</span><b>v71 · 驼铃驿镇地标强化</b></div>
         <section class="lobby-section" aria-label="当前装备">
           <h3>当前装备 · 主题皮肤</h3>
           <div id="lobbyLoadout"></div>
         </section>
         <section class="lobby-section update-note" aria-label="更新说明">
           <h3>更新说明</h3>
+          <b>v70</b> AI 新增“最后目击位置”记忆：只有真实视线确认敌人时才记录位置，失去视线后可短暂前往最后目击点搜索；记忆 2.6 秒过期，到达后停止，不会隔墙追踪敌人或穿墙开火。<br><b>v71</b> 驼铃驿镇三路攻防地标强化：A大道入口、中路门交汇与B大道入口加石质门框地标，中路门带敞开式木门，远处一眼认路；保留 A/B 双包点、原有 GLB 建筑、碰撞盒与寻路数据，不改变可走路线。<br>
+          <b>v69</b> 页面切到后台或手机锁屏时，暂停游戏模拟与 3D 渲染，清空持续射击/移动输入并释放鼠标锁定；回到游戏后重置帧时钟、重新适配画布与相机，避免后台时间造成回场瞬移、倒计时异常或首帧卡顿。WebGL 上下文丢失期间也跳过游戏帧，等待浏览器恢复。
           <b>v68</b> 第一人称持枪手部模型按规格重新生成：只做右手+小臂（到深青袖口金边），左手整体移除，v67 左臂黑斑不再出现。默认姿势紧紧握住突击步枪握把：食指伸在扳机上方（开火三节扣动）、中/无名/小指三节逐段环绕扣住握把前侧、拇指横压握把顶部。手指粗壮短实，每节指节膨起、关节收腰，分段清楚，不是光滑塑料手；纯色扁平着色、无贴图无凹凸、不受阴影，杜绝黑斑/破损/脏污；干净略风格化卡通低模，整手三角面控制在 2500 以内（自检实测计数）；手腕角度自然，右下伸入稳固。换弹保留 v67 三段节奏，弹匣自行退出/装入/拍实，右手不离握把。保留少女 V2 定版、驼铃驿镇 GLB、15 武器紫曜金纹、倒计时买枪、AI 三路战术、青蓝校园，手机电脑同模型同画质。<br><b>v67</b> 照 Grok 方案调切枪换弹节奏 + 重做第一人称手模方案A：切枪总时长 0.45–0.60 秒（手枪 0.45 / 步枪冲锋枪 0.52 / 狙击 0.60 / 刀 0.48），收枪占 38%、掏枪占 62%，镜头随切枪下沉再回弹，收枪/掏枪/落位三段音效，切枪全程不能开火但可以正常移动。换弹分战术/空仓：战术换弹 1.60–2.00 秒、空仓换弹 2.05–2.45 秒，三段 30% 卸匣 / 40% 装匣 / 30% 上膛拍实，左手轨迹与三段音效对齐，子弹只在动画播完才进弹匣，中途切枪打断换弹且不补弹。手模方案A：右手小臂+深色战术袖口（收小不再白糊屏）、指节隆起/指甲/关节褶皱、皮肤血色粗糙带 AO 暗部，食指贴扳机、其余四指包紧握把、拇指压枪身不留空隙；左手托紧护木；拿刀左手改左下格挡半拳，不再悬空张开。保留 v66 驼铃驿镇 GLB、少女 V2 定版、15 武器紫曜金纹、倒计时买枪、AI 三路战术、青蓝校园，手机电脑同模型同画质。<br><b>v66</b> 驼铃驿镇照 Grok 步骤落地：统一基础颜色/简单材质（沙色墙、屋顶、地面、木箱、门窗、灯笼等统一调色板，防过曝白块）→ 清理场景、同材质合并（1472 个网格合并为 71 个）→ 导出真实 .glb 地图文件放 assets/maps/ → Three.js 加载 GLB 渲染、碰撞盒与路线沿用已验证数据（四路线测时不变、B小绕后不变）。同时修第一人称右手：五指包握把、食指扣扳机、左手托护木，枪托比例收小不再又大又白。保留人物 V2 定版、15 武器紫曜金纹、倒计时买枪、AI 三路战术、青蓝校园；手机电脑同模型同画质，加载慢可等、进度真实、失败可重试。
         <button type="button" class="panel-start" id="panelStartBtn">开始对局 →</button>
       </aside>
@@ -8896,6 +8897,7 @@ function loadDesert54(priority){ /* v66 Three.js 加载 GLB 地图（分片 base
     desertRoot=root;
     root.visible=(MAP_ID==="desert");
     scene.add(root);
+    buildDesertLandmarks(root);
     buildDesertMarkers();
     if(desertMarkers)desertMarkers.visible=(MAP_ID==="desert");
     desertState="ready";
@@ -8928,6 +8930,54 @@ function updateDesertFx(dt,t){
   }
   if(desertLanternMat)
     desertLanternMat.emissiveIntensity=1.82+Math.sin(t*7.3)*0.10+Math.sin(t*13.7)*0.06;
+}
+
+/* v71 驼铃驿镇地标：只添加无碰撞装饰，不改变原 GLB、碰撞盒和寻路网格。
+   三个门洞分别强化 A大道入口、中路门交汇、B大道入口的空间识别。 */
+var desertLandmarks=null;
+function buildDesertLandmarks(root){
+  if(desertLandmarks){if(desertLandmarks.parent!==root)root.add(desertLandmarks);return;}
+  var g=new THREE.Group();g.name="desert-landmarks";
+  var stone=new THREE.MeshStandardMaterial({color:0x9a7955,roughness:0.96});
+  var edge=new THREE.MeshStandardMaterial({color:0x6f5339,roughness:0.92});
+  var wood=new THREE.MeshStandardMaterial({color:0x68452d,roughness:0.94});
+  var iron=new THREE.MeshStandardMaterial({color:0x403b35,roughness:0.85});
+  function box(x,y,z,w,h,d,mat){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=!SOFTWARE_GL;m.receiveShadow=true;g.add(m);return m;}
+  function arch(x,z,width,depth,door){
+    var post=0.48,top=3.65;
+    box(x-width/2+post/2,top/2,z,post,top,depth,stone);
+    box(x+width/2-post/2,top/2,z,post,top,depth,stone);
+    box(x,top-0.22,z,width,0.48,depth,stone);
+    box(x-width/2+post/2,top/2,z-depth/2-0.035,post*0.16,top*0.82,0.07,edge);
+    box(x+width/2-post/2,top/2,z-depth/2-0.035,post*0.16,top*0.82,0.07,edge);
+    if(door){
+      /* 双扇门完全敞开贴靠两侧墙面（门扇与通道平行），投影落在可走区之外，
+         无碰撞也不会穿模；中央与两侧通道全宽净空。 */
+      var leafW=Math.max(0.58,(width-1.0)*0.34);
+      var lz=z-depth/2-leafW/2;
+      var l=box(x-width/2+post-0.14,1.42,lz,0.16,2.84,leafW,wood);
+      var r=box(x+width/2-post+0.14,1.42,lz,0.16,2.84,leafW,wood);
+      [[l,1],[r,-1]].forEach(function(pair){
+        var o=pair[0],side=pair[1];
+        for(var yy=0;yy<3;yy++)box(o.position.x+side*0.095,0.55+yy*0.82,lz,0.035,0.055,leafW*0.82,edge);
+        box(o.position.x+side*0.11,1.42,lz-leafW*0.38,0.05,0.07,0.07,iron);
+      });
+    }
+  }
+  /* A大道入口、中路门、B大道口：门扇靠边敞开，中央保留通行空间。 */
+  arch(-46,8.8,5.2,0.75,false);
+  arch(-8,-15.5,5.4,0.7,true); /* 宽5.4：门柱在中路可走区 x -10.25..-5.75 之外，木门贴边不窄通道 */
+  arch(26,0.0,4.25,0.75,false);
+  /* A大道口与 B大道口的方向牌，作为远距离路线识别点。 */
+  var plaqueMat=new THREE.MeshStandardMaterial({color:0x46382a,roughness:0.9});
+  box(-46,3.25,7.95,2.0,0.58,0.12,plaqueMat);
+  box(26,3.25,-0.85,2.0,0.58,0.12,plaqueMat);
+  function plaque(text,x,y,z,color){var tex=canvasTex(512,160,function(c){c.fillStyle="rgba(38,28,18,0.94)";c.fillRect(6,6,500,148);c.lineWidth=8;c.strokeStyle="#"+new THREE.Color(color).getHexString();c.strokeRect(10,10,492,140);c.fillStyle="#ffe9c4";c.font="900 82px 'PingFang SC','Microsoft YaHei',sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText(text,256,86);});var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sp.position.set(x,y,z);sp.scale.set(2.0,0.625,1);g.add(sp);}
+  plaque("A大道",-46,3.25,7.86,0xffd18a);
+  plaque("中路门",-8,3.25,-15.9,0xf2dfb8);
+  plaque("B大道",26,3.25,-0.96,0xffd18a);
+  g.traverse(function(o){if(o.isMesh){o.userData._desertLandmark=true;}});
+  g.renderOrder=1;root.add(g);desertLandmarks=g;
 }
 
 function buildDesertMarkers(){
@@ -11296,6 +11346,9 @@ function updateBot(bot,dt){
   }
   var channeling=false; /* 正在下包/拆包：蹲下不动 */
   if(visible){
+    /* v70：只记录真实视线确认过的位置；失去视线后短暂调查，不追踪墙后移动 */
+    bot.lastKnownX=visible.pos.x; bot.lastKnownZ=visible.pos.z;
+    bot.lastKnownT=tacNow();
     /* 看见敌人先打人：下包/拆包被打断，清完人再继续 */
     bot.planting=0; bot.defusing=0;
     bot.reaction+=dt;
@@ -11339,6 +11392,14 @@ function updateBot(bot,dt){
           Math.atan2(-(tr.ax-bot.pos.x),-(tr.az-bot.pos.z)),Math.min(1,dt*7));
       else
         bot.yaw=lerpAngle(bot.yaw,Math.atan2(-tdx,-tdz),Math.min(1,dt*7));
+    }else if(bot.lastKnownT&&nowS-bot.lastKnownT<2.6&&
+             Math.hypot(bot.lastKnownX-bot.pos.x,bot.lastKnownZ-bot.pos.z)>2.2&&
+             !(S.planted&&bot.team==="def")){
+      /* 只去最后看见的位置；到达后停止，不会隔墙更新目标位置或开火 */
+      var investigate=new THREE.Vector3(bot.lastKnownX,0,bot.lastKnownZ);
+      moveBotAlong(bot,investigate,Math.min(5.0,bot.pushSpeed||5.0),dt);
+      bot.yaw=lerpAngle(bot.yaw,
+        Math.atan2(-(investigate.x-bot.pos.x),-(investigate.z-bot.pos.z)),Math.min(1,dt*4));
     }else if(bot.team==="atk"){
       /* 攻方人机（队友或敌方都一样）：按自己分到的点独立推进（主攻组/分推组）；
          包在地上时最近的人机去捡，带包者在自己所在的点下包、其余掩护；下包后守包。 */
@@ -13263,23 +13324,47 @@ function advanceCountdown(dt){ /* 买枪阶段倒计时：商店打开时也继�
     beep(990,0.22,"square",0.09);
   }
 }
-/* v69：页面切到后台时暂停昂贵的游戏更新/渲染；回到前台重置时钟，
-   避免后台节流造成的超大 dt、角色瞬移和回前台首帧卡顿。 */
-document.addEventListener("visibilitychange",function(){
-  clock._last=performance.now();
-  PERF.frames.lastAt=0;
-  if(!document.hidden){
-    _dynFrameEma=33.3;
-    if(typeof resizeCanvas==="function")resizeCanvas();
+/* ===== v69 页面生命周期保护 =====
+   标签页隐藏/手机锁屏时冻结模拟与 WebGL 绘制；恢复时重置时钟和画布。
+   不自动打开暂停菜单，避免移动端切回时被意外遮挡；当前按键/连射状态会清空。 */
+var _pageSuspended=!!document.hidden;
+var _pageSuspendAt=0;
+function suspendPageWork(reason){
+  if(_pageSuspended)return;
+  _pageSuspended=true;
+  _pageSuspendAt=performance.now();
+  firing=false; triggerPressed=false; scopeHeld=false; scopeTouch=false;
+  keys={};
+  if(typeof document!="undefined"&&document.exitPointerLock&&document.pointerLockElement){
+    try{document.exitPointerLock();}catch(e){}
   }
-});
+  if(AC&&AC.state==="running")try{AC.suspend();}catch(e){}
+  if(window.__wuwei&&window.__wuwei.perf)try{perfMark("page-suspend-"+reason);}catch(e){}
+}
+function resumePageWork(reason){
+  _pageSuspended=false;
+  /* 消耗掉隐藏期间的时钟差，避免恢复首帧产生异常 dt。 */
+  try{if(clock&&clock.getDelta)clock.getDelta();}catch(e){}
+  PERF.frames.lastAt=0;
+  _dynFrameEma=33;
+  try{resizeCanvas();}catch(e){}
+  try{if(camera)camera.updateProjectionMatrix();}catch(e){}
+  try{if(renderer&&renderer.setSize){var _vs=viewSize();renderer.setSize(_vs.w,_vs.h);}}catch(e){}
+  try{perfMark("page-resume-"+reason);}catch(e){}
+}
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden)suspendPageWork("visibility");
+  else resumePageWork("visibility");
+},{passive:true});
+window.addEventListener("pagehide",function(){suspendPageWork("pagehide");},{passive:true});
+window.addEventListener("pageshow",function(e){if(!document.hidden)resumePageWork(e&&e.persisted?"bfcache":"pageshow");},{passive:true});
+window.addEventListener("blur",function(){
+  /* 失焦只清输入，不冻结游戏；切换标签页由 visibilitychange 负责暂停。 */
+  firing=false;triggerPressed=false;scopeHeld=false;scopeTouch=false;keys={};
+},{passive:true});
 function tick(_frameNow){
   requestAnimationFrame(tick);
-  if(document.hidden){
-    clock._last=performance.now();
-    PERF.frames.lastAt=0;
-    return;
-  }
+  if(_pageSuspended||document.hidden||_ctxLost)return;
   var _tickT0=performance.now();
   if(_frameNow){
     if(PERF.frames.lastAt){
@@ -14237,7 +14322,7 @@ function perfSnapshot(){
   }
   var info=renderer.info||{};
   return {
-    version:"v69",softwareGL:SOFTWARE_GL,quality:savedQuality,isPhone:IS_PHONE,assetTier:v54Tier(),texScale:TEX_SCALE,aniso:TEX_ANISO,
+    version:"v71",softwareGL:SOFTWARE_GL,quality:savedQuality,isPhone:IS_PHONE,assetTier:v54Tier(),texScale:TEX_SCALE,aniso:TEX_ANISO,
     pixelRatio:perfRound(renderer.getPixelRatio()*100)/100,
     drawingBuffer:(function(){var v=new THREE.Vector2();
       renderer.getDrawingBufferSize(v);return [v.x,v.y];})(),
@@ -14307,7 +14392,7 @@ function perfSnapshot(){
 }
 perfMark("lobby-script-ready");
 /* 调试/自测钩子：控制台可查人机寻路与卡住状态 */
-window.__wuwei={version:"v69",mode:function(){return GAME_MODE;},selectMode:selectMode,S:S,getBots:function(){return bots;},
+window.__wuwei={version:"v71",mode:function(){return GAME_MODE;},selectMode:selectMode,S:S,getBots:function(){return bots;},
   getStrawGirl:function(){return bots.filter(function(b){return b.variant==="straw";})[0]||null;},
   characterViews:characterPreviewURLs,player:player,bomb:bomb,
   startRound:startRound,assignBotPlans:assignBotPlans,dropBomb:dropBombByPlayer,
@@ -14322,6 +14407,7 @@ window.__wuwei={version:"v69",mode:function(){return GAME_MODE;},selectMode:sele
   handInfo:function(){return{rightOnly:true,left:null,tris:[FP_HANDS.primary,FP_HANDS.pistol,FP_HANDS.knife].map(function(h){return h.right.tris;}),fingers:Object.keys(FP_HANDS.primary.right.fingers),thumbJoints:FP_HANDS.primary.right.thumb.length};},
   weapons:function(){return WEAPONS;},curWeapon:function(){return curWeapon;},
   buyOpen:function(){return buyOpen;},pauseOpen:function(){return pauseOpen;},
+  lifecycle:function(){return{pageSuspended:_pageSuspended,hidden:!!document.hidden,contextLost:!!_ctxLost};},
   inspectT:function(){return inspectT;},weaponSkin:weaponSkin,
   previewStatus:function(){return{cached:Object.keys(previewCache).length,
     queued:previewQueue.length,character:!!characterPreviewCache};},
