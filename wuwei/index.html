@@ -578,11 +578,8 @@
       radial-gradient(circle at 50% 50%,rgba(10,14,10,.92) 0 1.7px,transparent 2.4px),
       radial-gradient(circle at 50% 50%,transparent 32.8vmin,rgba(8,12,10,.9) 33.1vmin,
         rgba(8,12,10,.9) 33.8vmin,rgba(8,12,10,.30) 34.8vmin,rgba(8,12,10,.42) 100%)}
-  #scopeOverlay::before,#scopeOverlay::after{content:"";position:absolute}
-  #scopeOverlay::before{left:50%;top:calc(50% - 33vmin);width:1.5px;height:66vmin;transform:translateX(-50%);
-    background:linear-gradient(180deg,rgba(10,14,10,.88) 0 45.5%,transparent 45.5% 54.5%,rgba(10,14,10,.88) 54.5% 100%)}
-  #scopeOverlay::after{top:50%;left:calc(50% - 33vmin);height:1.5px;width:66vmin;transform:translateY(-50%);
-    background:linear-gradient(90deg,rgba(10,14,10,.88) 0 45.5%,transparent 45.5% 54.5%,rgba(10,14,10,.88) 54.5% 100%)}
+  /* v89 开镜只留中心点，不再画上下/左右延伸的十字线（用户截图中间竖线） */
+  #scopeOverlay::before,#scopeOverlay::after{content:none;display:none}
   /* ===== 击杀反馈徽章（仅玩家击杀时弹，屏幕下方中央，不挡准心） ===== */
   #killBadge{position:fixed;left:50%;bottom:15%;transform:translateX(-50%);z-index:9;
     pointer-events:none;text-align:center;opacity:0;visibility:hidden}
@@ -981,8 +978,8 @@
   body.touch .set-select{padding:10px 12px;font-size:14px}
   body.touch .bind-section,body.touch .pause-keys,body.touch .pause-foot{display:none}
   /* ===== v48 成熟战术 FPS 大厅 / HUD / 商店层 ===== */
-  #crosshair{--gap:6px;width:42px;height:42px}
-  #crosshair i{position:absolute;background:#7cfc00;box-shadow:0 0 0 1px rgba(0,0,0,.9),0 1px 3px rgba(0,0,0,.8)}
+  #crosshair{--gap:6px;width:42px;height:42px;overflow:visible}
+  #crosshair i{position:absolute;max-width:10px;max-height:10px;background:#7cfc00;box-shadow:0 0 0 1px rgba(0,0,0,.9),0 1px 3px rgba(0,0,0,.8)}
   #crosshair i:nth-child(1){left:50%;top:calc(50% - var(--gap) - 10px);width:2px;height:10px;transform:translateX(-50%)}
   #crosshair i:nth-child(2){left:50%;top:calc(50% + var(--gap));width:2px;height:10px;transform:translateX(-50%)}
   #crosshair i:nth-child(3){top:50%;left:calc(50% - var(--gap) - 10px);height:2px;width:10px;transform:translateY(-50%)}
@@ -1386,7 +1383,7 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
   </div>
 </div>
 <div id="selfTestPanel" class="hidden" role="dialog" aria-label="性能与玩法自检">
-  <h2>性能与玩法自检 · v88</h2>
+  <h2>性能与玩法自检 · v89</h2>
   <p id="selfTestSummary">尚未运行</p>
   <ul id="selfTestList"></ul>
   <button type="button" id="selfTestClose">关闭自检面板</button>
@@ -1483,7 +1480,7 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
         <div class="cover-mark" aria-hidden="true">五</div>
         <div>
           <div class="cover-logo-name">五位契约</div>
-          <div class="cover-logo-sub">FIVE PACT · v88</div>
+          <div class="cover-logo-sub">FIVE PACT · v89</div>
         </div>
       </div>
       <div class="cover-actions">
@@ -1546,16 +1543,11 @@ img.bc-model:not([src]),img[data-inv-preview]:not([src]),img[data-loadout-previe
         <div class="panel-row"><span>当前模式</span><b id="panelMode">竞技 5v5 人机</b></div>
         <div class="panel-row"><span>地图</span><b id="panelMap">青蓝校园 · A/B/C 三点</b></div>
         <div class="panel-row"><span>胜利 / 换边</span><b>先赢 5 回合 · 第 4 回合后</b></div>
-        <div class="panel-row"><span>版本</span><b>v88 · 木箱穿透衰减</b></div>
+        <div class="panel-row"><span>版本</span><b>v89</b></div>
         <section class="lobby-section" aria-label="当前装备">
           <h3>当前装备 · 主题皮肤</h3>
           <div id="lobbyLoadout"></div>
         </section>
-        <section class="lobby-section update-note" aria-label="更新说明">
-          <h3>更新说明</h3>
-          <b>v70</b> AI 新增“最后目击位置”记忆：只有真实视线确认敌人时才记录位置，失去视线后可短暂前往最后目击点搜索；记忆 2.6 秒过期，到达后停止，不会隔墙追踪敌人或穿墙开火。<br><b>v71</b> 驼铃驿镇地图向经典沙城爆破地图的三路攻防结构靠拢：强化 A 大道入口、中门交汇与 B 隧道入口的辨识地标，加入可通行的石质门框和敞开式木门装饰；保留 A/B 双包点、原有 GLB 建筑、碰撞盒与寻路数据，不改变可走路线。<br><b>v72</b> 沙城交火空间强化：在 A 大道侧线、中路侧翼与 A/B 包点外围加入低矮木箱掩体，补充对应碰撞体并刷新导航阻挡缓存；掩体避开主通道与关键寻路点，改善交火时的临时遮挡和推进节奏。<br><b>v73</b> 沙城三路战术路线优化：攻方 A 大包抄严格沿中门→A 小道→平台→东侧切入，B 包抄沿中门→B 小道→后场→B 门切入；守方轮转改用现有连通节点绕侧回防，减少无效折返与偏离路线。保留原地图几何、碰撞与包点。<br><b>v74</b> 沙城分层防守站位：A 点第三名守军前压至 A 小道平台，B 点第三名守军前压至 B 后场；两处均复用现有导航节点，不新增地图碰撞。更新三人防守朝向，使守军分别覆盖主入口、侧翼与后场来路，减少多人挤在包点同一侧。<br><b>v75</b> 受击战术脱离：人机在确认攻击者位置后，短暂沿远离枪口的斜向路线横撤/后撤，避免持续站桩；加入动作冷却，随后恢复原有交火、扫射与寻路逻辑。撤离方向经过现有墙体滑动处理，不新增碰撞或改变地图导航。<br><b>v76</b> 武器风格战术 AI：人机根据实际装备区分狙击枪、冲锋枪与步枪的理想交火距离；狙击手保持远距离并采用单发慢节奏，冲锋枪主动缩短距离并快速短点射，步枪维持中距离；命中伤害与击杀播报读取对应武器数据。<br><b>v77</b> 枪声调查与战术意识：人机听到敌方枪声后记录短时声源；失去目视目标、且没有更新的最后目击线索时，可在 2.4 秒内向声源位置调查，到达后停止，不会因为听声获得敌人实时位置、隔墙视野或穿墙射击能力。保留原有队友补枪、枪声转点与包点防守逻辑。<br><b>v78</b> AI 战术烟幕：人机真实目视发现中距离敌人后，有冷却地向交火线中段投放烟幕；烟雾持续约 8 秒并逐渐淡出，烟区会遮断双方视线与开火判定，但不改变实体碰撞、伤害、地图导航或玩家移动。全场同时最多存在 2 团烟雾，避免特效与视线计算过载。<br><b>v79</b> CS 风格战术道具：玩家每回合获得高爆手雷、闪光弹、烟雾弹与燃烧瓶各一枚；手雷对敌方范围伤害，闪光按距离/视线产生致盲并降低受闪人机命中率，烟雾沿用视线遮挡，燃烧瓶形成持续伤害区域。桌面 H/J/K/L 快捷投掷，点击道具栏选择；触屏可直接点按投掷。<br><b>v82</b> 守方专属拆弹工具包：买枪阶段花费 $400 购买，装备后玩家拆除 C4 的时间由 7 秒缩短至 5 秒；每回合重置，攻方不可购买。<br><b>v84</b> AI 道具经济：人机购买武器后用剩余资金购买闪光弹/高爆手雷/烟雾弹；每回合库存有限，投掷或释放烟幕后消耗对应道具，近距离且有队友协同时优先使用闪光弹。<br><b>v80</b> 道具经济与 AI 战术投掷：买枪阶段可用游戏币补购四类道具，单类携带上限 2 枚并实时显示库存；投掷时显示短暂抛物线预览。人机在确认视线、距离与冷却后会尝试向敌方投掷高爆手雷或闪光弹，爆炸/致盲按投掷者阵营结算，避免误伤同队。<br><b>v86</b> 战斗身法与预瞄：AI 在真实目视目标后平滑转向，不再瞬间锁定；中距离交火时会间歇性短蹲压枪，蹲姿略微提升自身射击稳定性，同时让敌方更难命中蹲姿目标。加入蹲姿冷却，避免连续蹲起抖动；拆包/下包原有蹲姿不受影响。<br><b>v87</b> 武器距离伤害：玩家与 AI 命中后均按实际射击距离计算伤害衰减；狙击枪保持较远有效射程，冲锋枪远距离衰减更明显，步枪居中。近距离伤害不变，保留原有爆头/身体/腿部倍率、护甲头盔结算与命中判定。<br><b>v88</b> 木箱弹道穿透：玩家子弹可穿过第一层木箱掩体，穿透后伤害衰减至 62%；木箱后若还有石墙仍会被阻挡，最多穿透一层木箱。木箱入口增加木屑/火花命中反馈；石质建筑与墙体保持不可穿透。保留 v87 武器距离伤害衰减及既有换弹系统。<br>
-          <b>v69</b> 页面切到后台或手机锁屏时，暂停游戏模拟与 3D 渲染，清空持续射击/移动输入并释放鼠标锁定；回到游戏后重置帧时钟、重新适配画布与相机，避免后台时间造成回场瞬移、倒计时异常或首帧卡顿。WebGL 上下文丢失期间也跳过游戏帧，等待浏览器恢复。
-          <b>v68</b> 第一人称持枪手部模型按规格重新生成：只做右手+小臂（到深青袖口金边），左手整体移除，v67 左臂黑斑不再出现。默认姿势紧紧握住突击步枪握把：食指伸在扳机上方（开火三节扣动）、中/无名/小指三节逐段环绕扣住握把前侧、拇指横压握把顶部。手指粗壮短实，每节指节膨起、关节收腰，分段清楚，不是光滑塑料手；纯色扁平着色、无贴图无凹凸、不受阴影，杜绝黑斑/破损/脏污；干净略风格化卡通低模，整手三角面控制在 2500 以内（自检实测计数）；手腕角度自然，右下伸入稳固。换弹保留 v67 三段节奏，弹匣自行退出/装入/拍实，右手不离握把。保留少女 V2 定版、驼铃驿镇 GLB、15 武器紫曜金纹、倒计时买枪、AI 三路战术、青蓝校园，手机电脑同模型同画质。<br><b>v67</b> 照 Grok 方案调切枪换弹节奏 + 重做第一人称手模方案A：切枪总时长 0.45–0.60 秒（手枪 0.45 / 步枪冲锋枪 0.52 / 狙击 0.60 / 刀 0.48），收枪占 38%、掏枪占 62%，镜头随切枪下沉再回弹，收枪/掏枪/落位三段音效，切枪全程不能开火但可以正常移动。换弹分战术/空仓：战术换弹 1.60–2.00 秒、空仓换弹 2.05–2.45 秒，三段 30% 卸匣 / 40% 装匣 / 30% 上膛拍实，左手轨迹与三段音效对齐，子弹只在动画播完才进弹匣，中途切枪打断换弹且不补弹。手模方案A：右手小臂+深色战术袖口（收小不再白糊屏）、指节隆起/指甲/关节褶皱、皮肤血色粗糙带 AO 暗部，食指贴扳机、其余四指包紧握把、拇指压枪身不留空隙；左手托紧护木；拿刀左手改左下格挡半拳，不再悬空张开。保留 v66 驼铃驿镇 GLB、少女 V2 定版、15 武器紫曜金纹、倒计时买枪、AI 三路战术、青蓝校园，手机电脑同模型同画质。<br><b>v66</b> 驼铃驿镇照 Grok 步骤落地：统一基础颜色/简单材质（沙色墙、屋顶、地面、木箱、门窗、灯笼等统一调色板，防过曝白块）→ 清理场景、同材质合并（1472 个网格合并为 71 个）→ 导出真实 .glb 地图文件放 assets/maps/ → Three.js 加载 GLB 渲染、碰撞盒与路线沿用已验证数据（四路线测时不变、B小绕后不变）。同时修第一人称右手：五指包握把、食指扣扳机、左手托护木，枪托比例收小不再又大又白。保留人物 V2 定版、15 武器紫曜金纹、倒计时买枪、AI 三路战术、青蓝校园；手机电脑同模型同画质，加载慢可等、进度真实、失败可重试。
         <button type="button" class="panel-start" id="panelStartBtn">开始对局 →</button>
       </aside>
     </main>
@@ -1726,11 +1718,36 @@ function assetBase(){
 }
 var BASE=assetBase();
 var E=window.__wuweiEarly={
-  ready:false,softwareGL:softwareGL,tier:tier,mode:"competitive",map:null,
+  ready:false,bootError:null,mainStarted:false,mainStage:"",bootAt:Date.now(),
+  softwareGL:softwareGL,tier:tier,mode:"competitive",map:null,
   modeClicked:false,mapClicked:false,startQueued:false,pendingNickname:null,
   assets:{},tracked:[],fetchAsset:fetchAsset,stats:stats,retryFailed:retryFailed,
-  labelOf:labelOf};
+  labelOf:labelOf,bootFail:bootFail};
+function bootFail(msg){
+  if(E.ready||E.bootError)return;
+  E.bootError="引擎启动失败："+msg+"。点刷新重试，或先回大厅。";
+  var stageEl=$("assetLoadingStage");
+  if(stageEl)stageEl.textContent=E.bootError;
+  var panel=$("assetLoading");
+  if(panel){panel.classList.remove("done");panel.classList.remove("hidden");}
+  var retryBtn=$("assetRetryBtn");
+  if(retryBtn){retryBtn.style.display="inline-block";retryBtn.textContent="刷新重试";}
+  renderUI();
+}
+/* v89 主脚本 ready 前的报错不再静默卡死：脚本加载失败/运行时错误/未处理 Promise 都摆到界面上 */
+window.addEventListener("error",function(ev){
+  if(E.ready)return;
+  var t=ev&&ev.target;
+  if(t&&t.tagName==="SCRIPT"){bootFail("引擎脚本加载失败（"+(t.getAttribute("src")||"")+"）");return;}
+  if(ev&&ev.message)bootFail(ev.message);
+},true);
+window.addEventListener("unhandledrejection",function(ev){
+  if(E.ready)return;
+  var r=ev&&ev.reason;
+  bootFail(r&&r.message?r.message:String(r||"未知异步错误"));
+});
 function labelOf(rel){
+  if(!rel)return "高清资产"; /* v89 pending 为空时不再误报武器模型 */
   if(rel.indexOf("maps/")===0)return "驼铃驿镇地图";
   if(rel.indexOf("girl-")>=0&&rel.indexOf("hands")<0)return "银蓝少女高清模型";
   if(rel.indexOf("hands")>=0)return "第一人称右手";
@@ -1905,7 +1922,8 @@ function renderUI(){
     if(bytesEl)bytesEl.textContent=fmtMB(st.loaded)+" / "+fmtMB(st.total)+
       " · "+st.done+"/"+st.count+" 件";
     if(stageEl){
-      if(st.failed.length)
+      if(E.bootError)stageEl.textContent=E.bootError;
+      else if(st.failed.length)
         stageEl.textContent="有 "+st.failed.length+" 件下载失败（"+
           labelOf(st.failed[0])+"），点重试继续";
       else if(allDone)
@@ -1915,8 +1933,9 @@ function renderUI(){
         stageEl.textContent="正在并行下载"+labelOf(cur)+"… 大厅按钮可先点";
       }
     }
-    if(retryBtn)retryBtn.style.display=st.failed.length?"inline-block":"none";
-    if(allDone&&E.ready){
+    if(retryBtn){retryBtn.style.display=(st.failed.length||E.bootError)?"inline-block":"none";
+      if(E.bootError)retryBtn.textContent="刷新重试";}
+    if(allDone&&E.ready&&!E.bootError){
       panel.classList.add("done");
       setTimeout(function(){panel.classList.add("hidden");},1400);
     }else{
@@ -1929,16 +1948,18 @@ function renderUI(){
       ml.classList.remove("hidden");
       var ms=$("matchLoadingStage"),mb=$("matchLoadingBar"),
           mp=$("matchLoadingPct"),mm=$("matchLoadingMs");
-      if(ms)ms.textContent=st.failed.length
-        ?"资产下载失败，点下方重试；也可以先回大厅"
-        :"已收到！高清资产加载完成自动进局（"+labelOf(st.pending[0]||"")+"）";
+      if(ms)ms.textContent=E.bootError?E.bootError
+        :st.failed.length?"资产下载失败，点下方重试；也可以先回大厅"
+        :st.pending.length?"已收到！高清资产加载完成自动进局（"+labelOf(st.pending[0])+"）"
+        :"资产下载完成，正在启动引擎…";
       if(mb)mb.style.width=Math.max(4,st.pct)+"%";
       if(mp)mp.textContent=st.pct+"%";
       if(mm)mm.textContent=fmtMB(st.loaded)+" / "+fmtMB(st.total);
       var acts=$("matchLoadingActions");
       if(acts)acts.style.display="flex";
       var rb=$("matchRetryBtn");
-      if(rb)rb.style.display=st.failed.length?"inline-block":"none";
+      if(rb){rb.style.display=(st.failed.length||E.bootError)?"inline-block":"none";
+        rb.textContent=E.bootError?"刷新重试":"重试下载";}
       var fb=$("matchFallbackBtn");
       if(fb)fb.style.display="none";
     }
@@ -2088,28 +2109,42 @@ on("quickBtn",queueStart);
 on("panelStartBtn",queueStart);
 on("characterStartBtn",queueStart);
 on("startBtn",queueStart);
-on("assetRetryBtn",function(){retryFailed();});
-on("matchRetryBtn",function(){retryFailed();});
+on("assetRetryBtn",function(){if(E.bootError)location.reload();else retryFailed();});
+on("matchRetryBtn",function(){if(E.bootError)location.reload();else retryFailed();});
 on("matchCancelBtn",function(){
   E.startQueued=false;
   var ml=$("matchLoading"); if(ml)ml.classList.add("hidden");
 });
-/* 引擎迟迟不就绪：给明确提示+刷新重试，大厅按钮仍可点 */
-setTimeout(function(){
-  if(E.ready)return;
-  var stageEl=$("assetLoadingStage");
-  if(stageEl)stageEl.textContent="引擎加载较慢，资产仍在后台下载；按钮可先点，久等无反应请刷新重试";
-  var retryBtn=$("assetRetryBtn");
-  if(retryBtn){
-    retryBtn.style.display="inline-block";
-    retryBtn.textContent="刷新重试";
-    retryBtn.onclick=function(){location.reload();};
+/* v89 启动看门狗：资产全下载完后引擎 15 秒仍未 ready，或打开 90 秒引擎仍未 ready，
+   就明确报启动失败给刷新重试，不再静默卡在 100%/正在启动引擎。
+   主脚本同步长阻塞期间定时器会被推迟，阻塞结束若已 ready 不会误报。 */
+var _assetsDoneAt=0,_slowHintShown=false;
+var _bootWatch=setInterval(function(){
+  if(E.ready){clearInterval(_bootWatch);return;}
+  if(E.bootError)return;
+  var st=stats(),now=Date.now();
+  if(st.count&&st.done===st.count&&!_assetsDoneAt)_assetsDoneAt=now;
+  if(_assetsDoneAt&&now-_assetsDoneAt>15000){
+    bootFail("资产已下载完成，但引擎启动超时"+
+      (E.mainStage?"（停在 "+E.mainStage+"）":"（主脚本未开始执行）"));
+    return;
   }
-},45000);
+  if(now-E.bootAt>90000){
+    bootFail("引擎启动超时"+
+      (E.mainStage?"（停在 "+E.mainStage+"）":"（主脚本未开始执行）"));
+    return;
+  }
+  if(!_slowHintShown&&now-E.bootAt>45000){
+    _slowHintShown=true;
+    var stageEl=$("assetLoadingStage");
+    if(stageEl&&!st.failed.length)
+      stageEl.textContent="引擎加载较慢，资产仍在后台下载；按钮可先点，久等无反应请刷新重试";
+  }
+},1000);
 })();
 </script>
-<script src="assets/three.min.js"></script>
-<script src="assets/meshopt-decoder.js"></script>
+<script src="assets/three.min.js" onerror="window.__wuweiEarly&&__wuweiEarly.bootFail('three.min.js 加载失败')"></script>
+<script src="assets/meshopt-decoder.js" onerror="window.__wuweiEarly&&__wuweiEarly.bootFail('meshopt-decoder.js 加载失败')"></script>
 <script>
 (function(){
 "use strict";
@@ -2125,6 +2160,7 @@ var PERF={boot:performance.now(),marks:{},stages:{},interactions:{},events:[],
 function perfRound(v){return Math.round(v*10)/10;}
 function perfMark(name){
   var now=performance.now();
+  if(window.__wuweiEarly){__wuweiEarly.mainStarted=true;__wuweiEarly.mainStage=name;}
   PERF.marks[name]=perfRound(now-PERF.boot);
   try{performance.mark("wuwei:"+name);}catch(e){}
   return now;
@@ -9295,7 +9331,7 @@ function selectMap(id,opts){
     (id==="desert"?"两点":"三点")+"爆破 · 先赢 5 回合 · 第 4 回合后换边";
   var mmName=$("minimapName"); if(mmName)mmName.textContent=cfg.name;
   if(!opts.skipSave)saveSettings();
-  buildNav();
+  if(!opts.deferNav)buildNav(); /* v89 首次进大厅寻路延后到 ready 后分阶段建，进局前 enterGame 会兜底补建 */
   if(S.phase==="menu"&&!opts.skipSpawn)spawnBots();
   resetBomb();
   updateHUD();
@@ -13282,7 +13318,7 @@ $("lobbyVolRange").addEventListener("input",function(){
   saveSettings(); syncLobbySettings();
 });
 $("lobbyVolRange").addEventListener("change",function(){audio();beep(760,0.1,"square",0.09);});
-var enteringGame=false,_enterFirstFrameCb=null;
+var enteringGame=false,_enterFirstFrameCb=null,_enterFailed=false;
 function setMatchLoading(stage,pct,t0){
   var el=$("matchLoading"); if(!el)return;
   el.classList.remove("hidden");
@@ -13313,6 +13349,7 @@ function essentialReady(){
 async function waitEssentialAssets(t0){
   if(essentialReady())return true;
   _matchWaitCancelled=false;
+  var _waitStart=Date.now(); /* v89 解析卡住/下载无进展时超时给选择，不无限等 */
   boot54();
   var early=window.__wuweiEarly;
   while(!essentialReady()){
@@ -13323,8 +13360,10 @@ async function waitEssentialAssets(t0){
       V54.weaponState.m4c==="failed"||V54.weaponState.p9==="failed"||
       V54.weaponState.qingfeng==="failed"||
       (st&&st.failed.length>0));
-    if(failed){
-      setMatchLoading("高清资产下载失败，可重试，或用兜底模型先开始",
+    var _timedOut=Date.now()-_waitStart>40000;
+    if(failed||_timedOut){
+      setMatchLoading(failed?"高清资产下载失败，可重试，或用兜底模型先开始"
+        :"高清资产等待超时（下载或解析卡住），可重试、用兜底模型先开始，或回大厅",
         st?st.pct:0,t0);
       var acts=$("matchLoadingActions"); if(acts)acts.style.display="flex";
       if($("matchRetryBtn"))$("matchRetryBtn").style.display="inline-block";
@@ -13340,6 +13379,7 @@ async function waitEssentialAssets(t0){
       if(desertState==="failed")desertState="idle";
       ["m4c","p9","qingfeng"].forEach(function(id){
         if(V54.weaponState[id]==="failed")V54.weaponState[id]="idle";});
+      _waitStart=Date.now();
       boot54();
       continue;
     }
@@ -13357,6 +13397,7 @@ async function waitEssentialAssets(t0){
   return true;
 }
 $("matchRetryBtn").addEventListener("click",function(){
+  if(_enterFailed){location.reload();return;}
   if(_matchWaitChoice)_matchWaitChoice("retry");
   else if(window.__wuweiEarly)window.__wuweiEarly.retryFailed();
 });
@@ -13366,6 +13407,7 @@ $("matchFallbackBtn").addEventListener("click",function(){
 $("matchCancelBtn").addEventListener("click",function(){
   _matchWaitCancelled=true;
   if(_matchWaitChoice)_matchWaitChoice("cancel");
+  else{_enterFailed=false;hideMatchLoading();}
 });
 function enterGame(){
   if(enteringGame)return;
@@ -13433,8 +13475,14 @@ function enterGame(){
         },700);
       }
     }catch(err){
-      hideMatchLoading();
+      /* v89 进局失败不再静默回大厅：明确报错 + 刷新重试/回大厅 */
       if(window.console)console.error(err);
+      _enterFailed=true;
+      setMatchLoading("进入对局失败："+(err&&err.message?err.message:err)+"。点刷新重试，或回大厅。",100,_enterT0);
+      var _acts=$("matchLoadingActions"); if(_acts)_acts.style.display="flex";
+      if($("matchRetryBtn")){$("matchRetryBtn").style.display="inline-block";
+        $("matchRetryBtn").textContent="刷新重试";}
+      if($("matchFallbackBtn"))$("matchFallbackBtn").style.display="none";
     }finally{
       enteringGame=false;
       ["quickBtn","panelStartBtn","startBtn","characterStartBtn"].forEach(function(id){
@@ -13473,7 +13521,7 @@ document.querySelectorAll("[data-map]").forEach(function(card){
   });
 });
 selectMap(window.__wuweiEarly&&window.__wuweiEarly.mapClicked
-  ?window.__wuweiEarly.map:MAP_ID,{skipSave:true,skipSpawn:true});
+  ?window.__wuweiEarly.map:MAP_ID,{skipSave:true,skipSpawn:true,deferNav:true});
 boot54();
 renderLobbyLoadout();
 /* v50 商店预览预热已并入分阶段空闲初始化（见 stagedLobbyInit） */
@@ -13694,7 +13742,7 @@ function renderSceneInner(){
   var alpha=zooming?Math.max(0,Math.min(1,(70-zoomFov)/10)):0;
   var ov=$("scopeOverlay");
   var ovShow=alpha>0.02;
-  if(ovShow!==renderScene._ov){renderScene._ov=ovShow;ov.style.display=ovShow?"block":"none";}
+  if(ovShow!==renderScene._ov){renderScene._ov=ovShow;ov.style.display=ovShow?"block":"none";if(!ovShow)ov.style.opacity=0;}
   if(ovShow&&Math.abs(alpha-(renderScene._ova||0))>0.03){renderScene._ova=alpha;ov.style.opacity=alpha;}
   if(!zooming){
     var adsFov=74-13*(typeof adsBlend!=="undefined"?adsBlend:0); /* 机瞄轻微拉近 */
@@ -14061,7 +14109,7 @@ function tickInner(){
       updateFeel(dt); /* v62 后坐恢复/扩散状态/机瞄过渡 */
       crosshairBloom=Math.max(0,crosshairBloom-dt*42);
       shake=Math.max(0,shake-dt*1.6);
-      var gap=Math.max(2,3.5+spreadDegNow*13+crosshairBloom*0.4+(scoped?-3:0));
+      var gap=Math.min(13,Math.max(2,3.5+spreadDegNow*13+crosshairBloom*0.4+(scoped?-3:0))); /* v89 扩散再大准星刻度也不飞出中心 */
       if(Math.abs(gap-(tick._gap||0))>0.15){tick._gap=gap;
         crosshairEl.style.setProperty("--gap",gap.toFixed(1)+"px");}
       var compassDirs=["北 ↑","东北 ↗","东 →","东南 ↘","南 ↓","西南 ↙","西 ←","西北 ↖"];
@@ -14831,7 +14879,7 @@ function perfSnapshot(){
 }
 perfMark("lobby-script-ready");
 /* 调试/自测钩子：控制台可查人机寻路与卡住状态 */
-window.__wuwei={version:"v88",mode:function(){return GAME_MODE;},selectMode:selectMode,S:S,getBots:function(){return bots;},
+window.__wuwei={version:"v89",mode:function(){return GAME_MODE;},selectMode:selectMode,S:S,getBots:function(){return bots;},
   getStrawGirl:function(){return bots.filter(function(b){return b.variant==="straw";})[0]||null;},
   characterViews:characterPreviewURLs,player:player,bomb:bomb,
   startRound:startRound,assignBotPlans:assignBotPlans,dropBomb:dropBombByPlayer,
