@@ -7,18 +7,18 @@
 <title>极限岭线</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(180deg,#2f7ccb,#a8d4f2 70%,#e8f4fb);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#fff;user-select:none}
-  #game{position:fixed;inset:0;background:linear-gradient(180deg,#2f7ccb,#a8d4f2 70%,#e8f4fb)}
+  html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(180deg,#35406e,#e07a4a 62%,#ffd9a0);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#fff;user-select:none}
+  #game{position:fixed;inset:0;background:linear-gradient(180deg,#35406e,#e07a4a 62%,#ffd9a0)}
   canvas{display:block}
   .hud{position:fixed;z-index:5;pointer-events:none}
-  .panel{background:rgba(8,18,32,.55);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.18);border-radius:14px}
-  #topLeft{top:calc(12px + env(safe-area-inset-top,0px));left:14px;padding:10px 14px;min-width:198px}
-  #topLeft .course{font-size:13px;letter-spacing:.14em;opacity:.85}
-  #topLeft .course b{color:#ffe600;font-size:15px}
-  #dist{font-size:26px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+  .panel{background:rgba(38,18,10,.34);backdrop-filter:blur(6px);border:1px solid rgba(255,205,150,.28);border-radius:14px}
+  #topLeft{top:calc(12px + env(safe-area-inset-top,0px));left:16px;padding:4px 6px;min-width:198px;background:transparent;border:0;backdrop-filter:none;text-shadow:0 2px 10px rgba(60,20,0,.65)}
+  #topLeft .course{font-size:12px;letter-spacing:.22em;opacity:.95}
+  #topLeft .course b{color:#eaff00;font-size:14px;letter-spacing:.08em}
+  #dist{font-size:38px;font-weight:900;font-style:italic;line-height:1.08;font-variant-numeric:tabular-nums}
   #dist small{font-size:13px;font-weight:600;opacity:.8}
   #scoreRow{display:flex;gap:14px;font-size:14px;font-variant-numeric:tabular-nums;align-items:center}
-  #scoreRow b{color:#ffe600}
+  #scoreRow b{color:#eaff00}
   #combo{color:#7CFC98;font-weight:800;display:inline-block}
   #combo.pulse{animation:comboPulse .45s ease-out}
   @keyframes comboPulse{0%{transform:scale(1.9);color:#ffe600}100%{transform:scale(1)}}
@@ -29,19 +29,16 @@
   #progressTicks{position:absolute;inset:0;border-radius:99px;background:repeating-linear-gradient(90deg,transparent 0 calc(8.7% - 2px),rgba(255,255,255,.75) calc(8.7% - 2px) 8.7%)}
   #progressFill{position:absolute;left:0;top:0;height:100%;width:0%;background:linear-gradient(90deg,#ffe600,#ff7a1a);border-radius:99px}
   #progressDot{position:absolute;top:50%;left:0%;width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid #ff7a1a;transform:translate(-50%,-50%);box-shadow:0 1px 6px rgba(0,0,0,.4)}
-  #rivalDot{position:absolute;top:50%;left:0%;width:11px;height:11px;border-radius:50%;background:#c77dff;border:2px solid #fff;transform:translate(-50%,-50%);box-shadow:0 1px 6px rgba(0,0,0,.45)}
-  #rivalRow{font-size:12.5px;margin-top:2px;font-variant-numeric:tabular-nums}
-  #rivalRow b{color:#d9a7ff}
   #modes{top:calc(12px + env(safe-area-inset-top,0px));right:14px;display:flex;gap:7px;pointer-events:auto}
-  .modeBtn{width:64px;padding:7px 0 6px;text-align:center;border-radius:12px;background:rgba(8,18,32,.55);border:2px solid rgba(255,255,255,.2);cursor:pointer;color:#fff;font-family:inherit;min-height:56px;transition:transform .12s,border-color .12s,background .12s}
+  .modeBtn{width:60px;padding:6px 0 5px;text-align:center;border-radius:12px;background:rgba(38,18,10,.38);border:2px solid rgba(255,255,255,.22);cursor:pointer;color:#fff;font-family:inherit;min-height:56px;transition:transform .12s,border-color .12s,background .12s}
   .modeBtn .ic{font-size:21px;line-height:1.1;display:block}
   .modeBtn .nm{font-size:11px;display:block;margin-top:1px}
-  .modeBtn.on{border-color:#ffe600;background:rgba(90,75,0,.65);box-shadow:0 0 16px rgba(255,230,0,.45);transform:translateY(2px) scale(1.05)}
+  .modeBtn.on{border-color:#eaff00;background:rgba(70,60,0,.55);box-shadow:0 0 16px rgba(234,255,0,.45);transform:translateY(2px) scale(1.05)}
   #speedo{right:20px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));text-align:right;text-shadow:0 2px 14px rgba(0,0,0,.45)}
-  #speedNum{font-size:76px;font-weight:900;font-style:italic;line-height:.95;font-variant-numeric:tabular-nums;transition:color .2s}
+  #speedNum{font-size:92px;font-weight:900;font-style:italic;line-height:.95;font-variant-numeric:tabular-nums;transition:color .2s}
   #speedNum.hot{color:#ffb300}
   #speedNum.max{color:#ff5722}
-  #speedo .unit{font-size:16px;font-weight:700;letter-spacing:.2em}
+  #speedo .unit{font-size:16px;font-weight:900;font-style:italic;letter-spacing:.2em;color:#eaff00}
   #speedBar{width:170px;height:6px;background:rgba(255,255,255,.3);border-radius:99px;margin:6px 0 0 auto;overflow:hidden}
   #speedFill{height:100%;width:0%;background:#ffe600}
   #energyWrap{margin-top:8px}
@@ -50,9 +47,9 @@
   #energyFill{height:100%;width:100%;background:linear-gradient(90deg,#00e5ff,#7CFC98);border-radius:99px}
   #energyFill.low{background:linear-gradient(90deg,#ff5722,#ffb300)}
   #airPrompt{top:19%;left:50%;transform:translateX(-50%);text-align:center;display:none}
-  #airPrompt .big{font-size:44px;font-weight:900;font-style:italic;color:#ffe600;text-shadow:0 0 22px rgba(255,230,0,.8),0 3px 0 rgba(0,0,0,.35);letter-spacing:.04em}
+  #airPrompt .big{font-size:56px;font-weight:900;font-style:italic;color:#eaff00;text-shadow:0 0 26px rgba(234,255,0,.85),0 3px 0 rgba(40,20,0,.55);letter-spacing:.04em}
   #airPrompt .sub{font-size:16px;font-weight:700;text-shadow:0 2px 8px rgba(0,0,0,.65);background:rgba(8,18,32,.45);border-radius:99px;padding:3px 16px;margin-top:4px}
-  #toast{top:33%;left:50%;transform:translate(-50%,-50%);font-size:34px;font-weight:900;font-style:italic;color:#ffe600;text-shadow:0 0 20px rgba(255,230,0,.7),0 3px 0 rgba(0,0,0,.4);opacity:0;transition:opacity .25s;text-align:center;white-space:nowrap}
+  #toast{top:33%;left:50%;transform:translate(-50%,-50%);font-size:36px;font-weight:900;font-style:italic;color:#eaff00;text-shadow:0 0 22px rgba(234,255,0,.75),0 3px 0 rgba(40,20,0,.5);opacity:0;transition:opacity .25s;text-align:center;white-space:nowrap}
   #zoneBanner{top:15%;left:50%;transform:translate(-50%,-50%) scale(.9);text-align:center;opacity:0;transition:opacity .5s,transform .5s}
   #zoneBanner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
   #zoneBanner .zname{font-size:46px;font-weight:900;font-style:italic;letter-spacing:.12em;text-shadow:0 0 26px rgba(0,60,120,.55),0 3px 0 rgba(0,0,0,.3)}
@@ -63,8 +60,8 @@
   #vignette{position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at center,transparent 52%,rgba(0,10,30,.42) 100%);opacity:.65}
   #speedLines{position:fixed;inset:-6%;pointer-events:none;z-index:3;opacity:0;background:repeating-conic-gradient(from 0deg at 50% 50%,transparent 0deg 5deg,rgba(255,255,255,.14) 5deg 5.7deg,transparent 5.7deg 11deg);-webkit-mask-image:radial-gradient(ellipse at center,transparent 46%,#000 78%);mask-image:radial-gradient(ellipse at center,transparent 46%,#000 78%)}
   #flash{position:fixed;inset:0;pointer-events:none;z-index:4;background:#ff2a1a;opacity:0}
-  .overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(6,20,44,.22),rgba(6,20,44,.6));padding:14px 14px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  .card{max-width:660px;width:100%;text-align:center;padding:26px 28px 22px;border-radius:22px;background:rgba(7,17,34,.72);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.22);max-height:94vh;overflow:auto}
+  .overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(43,20,8,.14),rgba(43,20,8,.52));padding:14px 14px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .card{max-width:660px;width:100%;text-align:center;padding:26px 28px 22px;border-radius:22px;background:rgba(38,18,10,.74);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.22);max-height:94vh;overflow:auto}
   .card h1{margin:0;font-size:52px;font-weight:900;font-style:italic;letter-spacing:.06em}
   .card h1 span{color:#ffe600}
   .card .tag{margin:6px 0 18px;font-size:15px;opacity:.92;line-height:1.6}
@@ -124,8 +121,8 @@
   }
   body.prestart .hud,body.prestart #touch,body.prestart #pauseBtn{display:none!important}
   #boot{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;
-    background:linear-gradient(180deg,#2f7ccb,#a8d4f2 70%,#e8f4fb);padding:20px;text-align:center}
-  #boot .bootCard{max-width:460px;width:100%;background:rgba(7,17,34,.78);border:1px solid rgba(255,255,255,.25);
+    background:linear-gradient(180deg,#35406e,#e07a4a 62%,#ffd9a0);padding:20px;text-align:center}
+  #boot .bootCard{max-width:460px;width:100%;background:rgba(38,18,10,.8);border:1px solid rgba(255,255,255,.25);
     border-radius:20px;padding:30px 26px 26px;backdrop-filter:blur(10px)}
   #boot .bootTitle{font-size:30px;font-weight:900;font-style:italic;letter-spacing:.06em}
   #boot .bootTitle span{color:#ffe600}
@@ -149,15 +146,14 @@
 <div id="flash"></div>
 
 <div class="hud panel" id="topLeft">
-  <div class="course">岭线速降 · <b id="zoneName">雪峰之巅</b></div>
+  <div class="course">岭线速降 · <b id="zoneName">夕阳岭口</b></div>
   <div id="dist">0 <small>/ 4600 m</small></div>
   <div id="scoreRow"><span>分数 <b id="score">0</b></span><span id="combo">×1</span><span id="timer">0:00.0</span></div>
-  <div id="rivalRow">对手 <b id="rivalGap">并排</b></div>
 </div>
 
 <div class="hud panel" id="progressWrap">
   <div class="lbl"><span>山顶</span><span id="ringHint">穿环 +500 · 回能量</span><span>终点</span></div>
-  <div id="progressBar"><div id="progressTicks"></div><div id="progressFill"></div><div id="rivalDot"></div><div id="progressDot"></div></div>
+  <div id="progressBar"><div id="progressTicks"></div><div id="progressFill"></div><div id="progressDot"></div></div>
 </div>
 
 <div class="hud" id="modes">
@@ -195,7 +191,7 @@
   <div class="bootCard">
     <div class="bootTitle">极限<span>岭线</span></div>
     <div id="bootSpin"></div>
-    <p id="bootMsg">正在加载雪山…</p>
+    <p id="bootMsg">正在加载岭线…</p>
     <div id="bootErr"><button id="bootReload" type="button">重新加载</button></div>
   </div>
 </div>
@@ -203,14 +199,14 @@
 <div class="overlay" id="startOverlay">
   <div class="card">
     <h1>极限<span>岭线</span></h1>
-    <p class="tag">从雪峰冲下 4600 米——雪坡、草甸、红岩峡谷、落日河谷。<br>四种玩法随时切换，一路腾空做特技!</p>
+    <p class="tag">沿盘山公路冲下 4600 米——夕阳岭口、干旱山地、红岩峡谷、落日河谷。<br>四种装备随时切换，高速下坡、腾空做特技!</p>
     <div class="modeCards">
-      <div class="modeCard"><div class="ic">🚵</div><div class="nm">山地车</div><div class="ds">土路抓地稳<br>过弯灵活</div></div>
-      <div class="modeCard"><div class="ic">🏂</div><div class="nm">单板滑雪</div><div class="ds">雪坡最快<br>刻滑漂移</div></div>
+      <div class="modeCard"><div class="ic">🚵</div><div class="nm">山地车</div><div class="ds">盘山路抓地稳<br>过弯灵活</div></div>
+      <div class="modeCard"><div class="ic">🏂</div><div class="nm">单板滑行</div><div class="ds">贴地刻滑<br>漂移加速</div></div>
       <div class="modeCard"><div class="ic">🦅</div><div class="nm">翼装飞行</div><div class="ds">俯冲滑翔<br>乘上升气流</div></div>
       <div class="modeCard"><div class="ic">🚀</div><div class="nm">火箭翼装</div><div class="ds">喷气推进<br>强力爬升</div></div>
     </div>
-    <div class="tips">🟣 紫色对手全程跟你竞速,别让他先冲线 · 🟡 跳台<b>腾空做特技</b> · 穿环<b>回能量</b> · 赛道边青色<b>加速带</b>敢压就快 · 贴树超车<b>近距离加分</b></div>
+    <div class="tips">🟡 跳台<b>腾空做特技</b> · 穿环<b>回能量</b> · 路边荧光<b>加速带</b>敢压就快 · 贴树<b>近距离加分</b> · 一个人冲，拼用时和总分</div>
     <button class="bigBtn" id="startBtn">开始速降</button>
   </div>
 </div>
@@ -282,11 +278,10 @@ window.addEventListener("unhandledrejection",function(ev){
 });
 setTimeout(function(){
   if(!window.__boot.ready&&!window.__boot.failed)
-    window.__boot.fail("加载超时，雪山没出来。可能是网络或显卡卡住了，点下面重新加载试试。");
+    window.__boot.fail("加载超时，岭线没出来。可能是网络或显卡卡住了，点下面重新加载试试。");
 },20000);
 </script>
 <script>
-/* Three.js r160 (MIT) — inlined for single-file GitHub Pages publish, no external requests */
 /**
  * @license
  * Copyright 2010-2021 Three.js Authors
@@ -337,8 +332,8 @@ function slopeAlong(x,z,yaw){
   return (terrainH(x+fx*s,z+fz*s)-terrainH(x-fx*s,z-fz*s))/(2*s);
 }
 function zoneOf(z){
-  if(z<1500)return{name:"雪峰之巅",sub:"SNOW PEAK · 单板最快"};
-  if(z<2750)return{name:"高山草甸",sub:"ALPINE MEADOW · 山地车主场"};
+  if(z<1500)return{name:"夕阳岭口",sub:"SUNSET RIDGE · 全速下坡"};
+  if(z<2750)return{name:"盘山公路",sub:"SWITCHBACKS · 山地车主场"};
   if(z<3850)return{name:"红岩峡谷",sub:"RED CANYON · 翼装穿谷"};
   return{name:"落日河谷",sub:"SUNSET VALLEY · 全力冲线"};
 }
@@ -378,12 +373,12 @@ try{
 var maxPR=softwareGL?1:Math.min(window.devicePixelRatio||1,1.6),curPR=maxPR;
 renderer.setPixelRatio(curPR);
 renderer.setSize(Math.max(innerWidth,1),Math.max(innerHeight,1));
-renderer.setClearColor(0x6fb1e6,1);
+renderer.setClearColor(0xf7a95c,1);
 renderer.shadowMap.enabled=!softwareGL;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.04;
+renderer.toneMappingExposure=1.12;
 var maxAniso=Math.min(renderer.capabilities.getMaxAnisotropy(),4);
 /* procedural detail textures (grain multiplies vertex/instance colours) */
 function noiseTex(base,spots,size,rep){
@@ -439,11 +434,11 @@ renderer.domElement.addEventListener("webglcontextrestored",function(){
 });
 
 var scene=new THREE.Scene();
-scene.background=new THREE.Color(0x6fb1e6);
-scene.fog=new THREE.Fog(0xa8cfee,300,1780);
+scene.background=new THREE.Color(0xf7a95c);
+scene.fog=new THREE.Fog(0xf2b183,260,1650);
 var camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,0.1,1950);
 
-var sun=new THREE.DirectionalLight(0xfff1d6,1.5);
+var sun=new THREE.DirectionalLight(0xffb36b,1.7);
 sun.castShadow=!softwareGL;
 sun.shadow.mapSize.set(softwareGL?1024:2048,softwareGL?1024:2048);
 sun.shadow.camera.left=-62;sun.shadow.camera.right=62;
@@ -451,8 +446,8 @@ sun.shadow.camera.top=62;sun.shadow.camera.bottom=-62;
 sun.shadow.camera.near=1;sun.shadow.camera.far=460;
 sun.shadow.bias=-0.00025;sun.shadow.normalBias=0.12;
 scene.add(sun);scene.add(sun.target);
-scene.add(new THREE.HemisphereLight(0xcfe8ff,0x4a5a44,0.4));
-var fill=new THREE.DirectionalLight(0xbfd9ff,0.17);
+scene.add(new THREE.HemisphereLight(0xffd2a8,0x6b4a2e,0.5));
+var fill=new THREE.DirectionalLight(0xff9a7a,0.2);
 fill.position.set(-80,60,-120);scene.add(fill);
 
 /* sky dome + sun glow sprite */
@@ -460,8 +455,8 @@ var skyMesh,sunSprite;
 (function(){
   var cv=document.createElement("canvas");cv.width=4;cv.height=512;
   var g=cv.getContext("2d"),gr=g.createLinearGradient(0,0,0,512);
-  gr.addColorStop(0,"#144a96");gr.addColorStop(.34,"#2f7ccb");gr.addColorStop(.62,"#6db3e8");
-  gr.addColorStop(.84,"#b3dcf5");gr.addColorStop(.96,"#e8f4fb");gr.addColorStop(1,"#f6ecd8");
+  gr.addColorStop(0,"#35406e");gr.addColorStop(.3,"#8a5570");gr.addColorStop(.55,"#e07a4a");
+  gr.addColorStop(.78,"#f7a95c");gr.addColorStop(.92,"#ffd9a0");gr.addColorStop(1,"#ffe9c4");
   g.fillStyle=gr;g.fillRect(0,0,4,512);
   skyMesh=new THREE.Mesh(new THREE.SphereGeometry(1650,32,20),
     new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),side:THREE.BackSide,fog:false}));
@@ -472,13 +467,13 @@ var skyMesh,sunSprite;
   sgr.addColorStop(.5,"rgba(255,220,140,.35)");sgr.addColorStop(1,"rgba(255,220,140,0)");
   sg.fillStyle=sgr;sg.fillRect(0,0,128,128);
   sunSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(sc),fog:false,depthWrite:false,transparent:true}));
-  sunSprite.scale.set(280,280,1);scene.add(sunSprite);
+  sunSprite.scale.set(340,340,1);scene.add(sunSprite);
 })();
 
 /* ---------- terrain mesh with vertex colours ---------- */
-var snowC=new THREE.Color(0xd3e3f4),grassC=new THREE.Color(0x5da047),forestC=new THREE.Color(0x3d7c3e),
-    dryC=new THREE.Color(0xa8a24e),rockC=new THREE.Color(0x8a8578),canyonC=new THREE.Color(0xb26a3c),
-    canyonLight=new THREE.Color(0xd18a52),dirtC=new THREE.Color(0x9a6b42),tmpC=new THREE.Color();
+var sandC=new THREE.Color(0xd9a05f),scrubC=new THREE.Color(0x8a7a3e),dryC=new THREE.Color(0xb57a3e),
+    rockC=new THREE.Color(0x8a5a3a),canyonC=new THREE.Color(0xb26a3c),
+    canyonLight=new THREE.Color(0xd98d54),paleC=new THREE.Color(0xe6bd8f),tmpC=new THREE.Color();
 (function buildTerrain(){
   /* 8 chunks along the course so frustum culling only draws nearby terrain */
   var W=760,SX=176,CH=8,chunkL=5400/CH,chunkSZ=100;
@@ -495,22 +490,16 @@ var snowC=new THREE.Color(0xd3e3f4),grassC=new THREE.Color(0x5da047),forestC=new
     var ad=Math.abs(x-trackCenter(z));
     var slope=Math.abs(terrainH(x+3,z)-h)/3+Math.abs(terrainH(x,z+3)-h)/3;
     var patch=0.5+0.5*Math.sin(x*0.07+Math.sin(z*0.05)*2.1)*Math.cos(z*0.045-x*0.02);
-    if(z<1500){
-      tmpC.copy(snowC).lerp(new THREE.Color(0x7498c4),patch*0.7);
-      var sast=0.5+0.5*Math.sin(x*0.24+z*0.6+patch*4.2);   /* wind-carved bands */
-      tmpC.multiplyScalar(0.85+sast*0.21);
-    }
-    else if(z<2750)tmpC.copy(grassC).lerp(forestC,patch*0.75);
-    else if(z<3850){
-      tmpC.copy(canyonC);
-      if(Math.sin(h*0.34)>0.25)tmpC.lerp(canyonLight,0.55);   /* rock strata */
-      if(Math.sin(h*0.09+1.7)>0.72)tmpC.lerp(new THREE.Color(0x7c4526),0.5);
-    }
-    else tmpC.copy(grassC).lerp(dryC,0.3+patch*0.4);
-    if(slope>0.38)tmpC.lerp(z>2750&&z<3850?canyonC:(z<1500?new THREE.Color(0x7d9cc0):rockC),clamp((slope-0.38)*1.6,0,0.92));
-    if(h>330)tmpC.lerp(snowC,smooth(330,430,h));
-    if(ad<10.5)tmpC.lerp(z<1500?new THREE.Color(0xb9d2ee):dirtC,0.85);
-    var v=z<1500?0.88+rand(i)*0.2:0.92+rand(i)*0.15;
+    /* arid mountain: ochre sand, dry scrub patches, terracotta strata */
+    tmpC.copy(sandC).lerp(dryC,patch*0.65);
+    if(patch>0.62)tmpC.lerp(scrubC,smooth(0.62,0.92,patch)*0.55);
+    if(Math.sin(h*0.3+z*0.004)>0.3)tmpC.lerp(canyonLight,0.42);
+    if(Math.sin(h*0.085+1.7)>0.72)tmpC.lerp(new THREE.Color(0x7c4526),0.45);
+    if(z>2750&&z<3850)tmpC.lerp(canyonC,0.55);
+    if(slope>0.38)tmpC.lerp(rockC,clamp((slope-0.38)*1.6,0,0.92));
+    if(h>330)tmpC.lerp(paleC,smooth(330,430,h)*0.7);
+    if(ad<10.5)tmpC.lerp(new THREE.Color(0xa9743f),0.85);
+    var v=0.92+rand(i)*0.15;
     colors[i*3]=tmpC.r*v;colors[i*3+1]=tmpC.g*v;colors[i*3+2]=tmpC.b*v;
   }
   geo.setAttribute("color",new THREE.BufferAttribute(colors,3));
@@ -527,9 +516,9 @@ var snowC=new THREE.Color(0xd3e3f4),grassC=new THREE.Color(0x5da047),forestC=new
   var rows=[],z0=-24,z1=COURSE_LEN+40,step=4;
   for(var z=z0;z<=z1;z+=step)rows.push(z);
   var verts=new Float32Array(rows.length*cols*3),colors=new Float32Array(rows.length*cols*3);
-  var idx=[],cSnow=new THREE.Color(0x93bce4),cDirt=new THREE.Color(0xa1734a),
-      cEdge=new THREE.Color(0xff6200),cLip=new THREE.Color(0xffd600),
-      cLine=new THREE.Color(0xf5f0e2),cBlend=new THREE.Color();
+  var idx=[],cAsphalt=new THREE.Color(0x3d3638),cShoulder=new THREE.Color(0xc98d52),
+      cRumble=new THREE.Color(0xe85d1f),cLip=new THREE.Color(0xeaff00),
+      cLine=new THREE.Color(0xf7f2e4),cCentre=new THREE.Color(0xffd600),cBlend=new THREE.Color();
   rows.forEach(function(z,r){
     var cx=trackCenter(z);
     var nearKicker=false;
@@ -538,13 +527,14 @@ var snowC=new THREE.Color(0xd3e3f4),grassC=new THREE.Color(0x5da047),forestC=new
       var x=cx+off,y=terrainH(x,z)+0.08,vi=r*cols+c;
       verts[vi*3]=x;verts[vi*3+1]=y;verts[vi*3+2]=z;
       var ao=Math.abs(off);
-      if(ao>8)cBlend.copy(z<1500?snowC:(z>2750&&z<3850?canyonC:grassC));
-      else if(ao>6.0)cBlend.copy(cEdge);
+      if(ao>8)cBlend.copy(cShoulder);
+      else if(ao>7.0)cBlend.copy(((z%16)+16)%16<8?cRumble:cLine);   /* rumble strip */
+      else if(ao>6.0)cBlend.copy(cLine);                            /* edge line */
       else{
-        cBlend.copy(z<1500?cSnow:cDirt);
-        if(z<1500)cBlend.multiplyScalar(0.86+0.2*(0.5+0.5*Math.sin(off*3.4+z*0.015))); /* corduroy */
-        if(nearKicker&&ao<6.5)cBlend.lerp(cLip,0.75);
-        else if(off===0&&((z%24)+24)%24<12)cBlend.lerp(z<1500?cEdge:cLine,0.75);
+        cBlend.copy(cAsphalt);
+        cBlend.multiplyScalar(0.92+0.14*(0.5+0.5*Math.sin(off*2.2+z*0.02)));
+        if(nearKicker&&ao<6.5)cBlend.lerp(cLip,0.8);
+        else if(off===0&&((z%24)+24)%24<12)cBlend.copy(cCentre);    /* dashed centre line */
         var v=0.94+rand(r*13+c*7)*0.11;cBlend.multiplyScalar(v);
       }
       colors[vi*3]=cBlend.r;colors[vi*3+1]=cBlend.g;colors[vi*3+2]=cBlend.b;
@@ -585,7 +575,8 @@ function bucketKey(z){return Math.floor(z/60);}
     for(var i=0;i<target*3&&trees.length<target;i++){
       var z=-70+rand(i*3+1)*(COURSE_LEN+320);
       var side=rand(i*3+2)>0.5?1:-1;
-      var species=z<1500?"pine":(z<2750?"broad":(z<3850?(rand(i*13+4)<0.42?"cactus":"dead"):"broad"));
+      var spR=rand(i*13+4);
+      var species=spR<0.3?"cactus":(spR<0.52?"dead":(spR<0.72?"pine":"broad"));
       var minOff=species==="cactus"?14.5:15.5;
       var off=minOff+Math.pow(rand(i*3+3),1.5)*150;
       /* clearings so the forest breathes */
@@ -683,17 +674,17 @@ function bucketKey(z){return Math.floor(z/60);}
           var tr=(2.35-fr*1.5)*sc,th=2.7*sc;
           var q2=yawQ(t.rot+i*0.63);
           put(tiers,t.x,ty+th/2,t.z,q2.x,q2.y,q2.z,q2.w,tr,th,tr,
-            col.set(0x0f4d2c).offsetHSL((rand(t.seed+i)-0.5)*0.03,0.05,(rand(t.seed+i*3)-0.5)*0.06+fr*0.02));
+            col.set(0x556b2f).offsetHSL((rand(t.seed+i)-0.5)*0.03,0.05,(rand(t.seed+i*3)-0.5)*0.06+fr*0.02));
           /* small snow cap near the top of the upper tiers only */
           if(i>=2)put(snowTiers,t.x,ty+th*0.86,t.z,q2.x,q2.y,q2.z,q2.w,tr*0.5,th*0.34,tr*0.5,
-            col.set(0xd9e9f6).offsetHSL(0,0,(rand(t.seed+i*7)-0.5)*0.03));
+            col.set(0xd9b380).offsetHSL(0,0,(rand(t.seed+i*7)-0.5)*0.03));
         }
       }else if(t.species==="broad"){
         trunkR=0.42*sc;trunkH=2.7*sc;collH=trunkH+1.6*sc;
         var qb=yawQ(t.rot);
         put(trunks,t.x,baseY+trunkH/2,t.z,qb.x,qb.y,qb.z,qb.w,trunkR,trunkH,trunkR,
           col.set(0x6e4f33).offsetHSL(0,0,(rand(t.seed)-0.5)*0.07));
-        var autumn=t.valley&&rand(t.seed+31)<0.38;
+        var autumn=true;
         var blobs=[[0,4.5,0,2.15],[1.35,3.9,0.5,1.55],[-1.3,4.05,-0.4,1.6],[0.45,5.25,-0.7,1.45],[-0.55,3.65,1.0,1.35]];
         blobs.forEach(function(b,bi){
           var bx=lx(b[0]*sc,b[2]*sc),bz=lz(b[0]*sc,b[2]*sc),by=baseY+b[1]*sc;
@@ -701,7 +692,7 @@ function bucketKey(z){return Math.floor(z/60);}
             col.set(0x6e4f33));
           var qc=yawQ(t.rot+bi*1.37);
           var c=autumn?
-            col.set([0xd97b2f,0xc94f2e,0xe0a83c,0xb85c33][Math.floor(rand(t.seed+bi*3)*4)]):
+            col.set([0xb5651d,0x8a7a2e,0xc98a3a,0x6b7a35][Math.floor(rand(t.seed+bi*3)*4)]):
             col.set(0x1d6124).offsetHSL((rand(t.seed+bi)-0.5)*0.045,0.08,(rand(t.seed+bi*5)-0.5)*0.1);
           put(canopy,bx,by,bz,qc.x,qc.y,qc.z,qc.w,b[3]*sc,b[3]*sc*0.8,b[3]*sc,c);
         });
@@ -726,7 +717,7 @@ function bucketKey(z){return Math.floor(z/60);}
       }else{ /* cactus */
         trunkR=0.44*sc;trunkH=(3.1+rand(t.seed)*1.3)*sc;collH=trunkH;
         var qk=yawQ(t.rot);
-        var green=col.set(0x1e663c).offsetHSL((rand(t.seed)-0.5)*0.02,0,(rand(t.seed+2)-0.5)*0.06);
+        var green=col.set(0x3f7040).offsetHSL((rand(t.seed)-0.5)*0.02,0,(rand(t.seed+2)-0.5)*0.06);
         put(cactusBody,t.x,baseY+trunkH/2,t.z,qk.x,qk.y,qk.z,qk.w,trunkR,trunkH,trunkR,green);
         put(cactusTop,t.x,baseY+trunkH,t.z,qk.x,qk.y,qk.z,qk.w,trunkR,trunkR*0.8,trunkR,green);
         var arms=1+Math.floor(rand(t.seed+9)*2);
@@ -758,11 +749,10 @@ function bucketKey(z){return Math.floor(z/60);}
 
   /* bushes + meadow flowers */
   var bush=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.85,0),
-    new THREE.MeshStandardMaterial({color:0x4a8a3d,map:leafTex,roughness:1,flatShading:true}),320);
-  for(var b2=0;b2<320;b2++){
-    var bz=1400+rand(b2*3+5)*(COURSE_LEN-1300),bs=rand(b2*3+6)>0.5?1:-1,
+    new THREE.MeshStandardMaterial({color:0x7a7a3a,map:leafTex,roughness:1,flatShading:true}),420);
+  for(var b2=0;b2<420;b2++){
+    var bz=-40+rand(b2*3+5)*(COURSE_LEN+120),bs=rand(b2*3+6)>0.5?1:-1,
         bo=10.5+rand(b2*3+7)*46,bx=trackCenter(bz)+bs*bo,bsc=0.6+rand(b2*9)*1.3;
-    if(bz>2750&&bz<3850&&bo<40){bsc=0.001;}
     e.set(0,rand(b2)*6.28,0);q.setFromEuler(e);
     p.set(bx,terrainH(bx,bz)+0.4*bsc,bz);s.set(bsc,bsc*0.62,bsc);m.compose(p,q,s);
     bush.setMatrixAt(b2,m);
@@ -770,9 +760,9 @@ function bucketKey(z){return Math.floor(z/60);}
   scene.add(bush);
   var flowers=new THREE.InstancedMesh(new THREE.ConeGeometry(0.16,0.5,5),
     new THREE.MeshStandardMaterial({roughness:.8,flatShading:true}),420);
-  var fcols=[0xff5d8f,0xffd600,0xffffff,0xb388ff,0xff8a50];
+  var fcols=[0xd9b380,0xc98a3a,0xe8d9a8,0xa8894a,0xb5651d];
   for(var f2=0;f2<420;f2++){
-    var fz=1520+rand(f2*5+2)*1180;if(f2%2)fz=3880+rand(f2*5+2)*700;
+    var fz=-30+rand(f2*5+2)*(COURSE_LEN+60);
     var fs=rand(f2*5+3)>0.5?1:-1,fo=9.6+rand(f2*5+4)*22,fx2=trackCenter(fz)+fs*fo;
     e.set(0,0,0);q.setFromEuler(e);
     p.set(fx2,terrainH(fx2,fz)+0.25,fz);s.set(1,1,1);m.compose(p,q,s);
@@ -789,30 +779,30 @@ function bucketKey(z){return Math.floor(z/60);}
     e.set(rand(j)*3,rand(j+9)*3,rand(j+4)*3);q.setFromEuler(e);
     p.set(rx,terrainH(rx,rz)+rsc*0.35,rz);s.set(rsc,rsc*0.8,rsc);m.compose(p,q,s);
     rocks.setMatrixAt(j,m);
-    rocks.setColorAt(j,col.set(rz>2750&&rz<3850?0xa05f36:0x8d877b).offsetHSL(0,0,(rand(j*3)-0.5)*0.08));
+    rocks.setColorAt(j,col.set(rz>2750&&rz<3850?0xa05f36:0x9a6a44).offsetHSL(0,0,(rand(j*3)-0.5)*0.08));
   }
   scene.add(rocks);
 
-  /* snow drifts: low blue-shadowed mounds either side of the piste */
+  /* sand mounds either side of the road */
   var drifts=new THREE.InstancedMesh(new THREE.SphereGeometry(1,12,8),
     new THREE.MeshStandardMaterial({roughness:0.95,flatShading:true}),210);
   for(var dr=0;dr<210;dr++){
-    var dz2=-40+rand(dr*7+3)*1530,ds=rand(dr*7+4)>0.5?1:-1,
+    var dz2=-40+rand(dr*7+3)*(COURSE_LEN+80),ds=rand(dr*7+4)>0.5?1:-1,
         doff=12.5+Math.pow(rand(dr*7+5),1.4)*68,dx=trackCenter(dz2)+ds*doff;
     var dsx=1.0+rand(dr*11)*2.0,dsy=0.26+rand(dr*13)*0.38,dsz=0.8+rand(dr*17)*1.5;
     e.set(0,rand(dr*19)*3.14,0);q.setFromEuler(e);
     p.set(dx,terrainH(dx,dz2)+dsy*0.22,dz2);s.set(dsx,dsy,dsz);m.compose(p,q,s);
     drifts.setMatrixAt(dr,m);
-    drifts.setColorAt(dr,col.set(0xdfeaf8).offsetHSL(0,0.04,-rand(dr*23)*0.13));
+    drifts.setColorAt(dr,col.set(0xe0aa6a).offsetHSL(0,0.04,-rand(dr*23)*0.13));
   }
   drifts.castShadow=true;drifts.receiveShadow=true;
   scene.add(drifts);
 
-  /* distant peaks + snow caps */
+  /* distant arid peaks + pale crests */
   var peaks=new THREE.InstancedMesh(new THREE.ConeGeometry(1,1,9),
-    new THREE.MeshStandardMaterial({color:0x6d8cab,map:rockTex,roughness:1,flatShading:true}),28);
+    new THREE.MeshStandardMaterial({color:0x9a6a52,map:rockTex,roughness:1,flatShading:true}),28);
   var caps=new THREE.InstancedMesh(new THREE.ConeGeometry(1,1,9),
-    new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.95,flatShading:true}),28);
+    new THREE.MeshStandardMaterial({color:0xe6bd8f,roughness:0.95,flatShading:true}),28);
   for(var k=0;k<28;k++){
     var pz=-320+k*195+rand(k*3)*120,ps=k%2?1:-1,
         px=trackCenter(pz)+ps*(520+rand(k*7)*380),ph=290+rand(k*11)*280,pr=165+rand(k*13)*140;
@@ -834,7 +824,7 @@ function bucketKey(z){return Math.floor(z/60);}
       puffs.push({x:cxp+b3*12-n*6,y:cyp+rand(b3+c2)*5,z:cz+rand(b3*3+c2)*9,r:7+rand(c2*9+b3)*11});
   }
   var cloudMesh=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),
-    new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x8899aa,emissiveIntensity:0.35,transparent:true,opacity:0.62,flatShading:true}),puffs.length);
+    new THREE.MeshStandardMaterial({color:0xffd9c2,emissive:0xcc7755,emissiveIntensity:0.4,transparent:true,opacity:0.62,flatShading:true}),puffs.length);
   puffs.forEach(function(pf,i2){
     e.set(0,rand(i2)*3,0);q.setFromEuler(e);
     p.set(pf.x,pf.y,pf.z);s.set(pf.r,pf.r*0.55,pf.r);m.compose(p,q,s);
@@ -857,7 +847,7 @@ function bucketKey(z){return Math.floor(z/60);}
       p.set(fx3,fy+1.75,fzz);s.set(1,1,1);m.compose(p,q,s);poles.setMatrixAt(fi,m);
       e.set(0,sd<0?0:Math.PI,0);q.setFromEuler(e);
       p.set(fx3,fy+3.1,fzz);m.compose(p,q,s);flags.setMatrixAt(fi,m);
-      flags.setColorAt(fi,col.set(sd<0?0xff3b30:0x1e90ff));
+      flags.setColorAt(fi,col.set(sd<0?0xe85d1f:0xf7f2e4));
       fi++;
     });
   });
@@ -867,7 +857,7 @@ function bucketKey(z){return Math.floor(z/60);}
   var boardZ=[];for(var bz2=240;bz2<COURSE_LEN;bz2+=290)boardZ.push(bz2);
   var boards=new THREE.InstancedMesh(new THREE.BoxGeometry(4.6,1.15,0.16),
     new THREE.MeshStandardMaterial({roughness:.55}),boardZ.length);
-  var bcols=[0xff5722,0x2979ff,0x00bfa5,0xffd600,0xd81b60,0x651fff];
+  var bcols=[0xe85d1f,0x8a4a1e,0xd9a05f,0xffd600,0xb5651d,0x556b2f];
   boardZ.forEach(function(bzz,i3){
     var sd=i3%2?1:-1,bx2=trackCenter(bzz)+sd*11.5;
     e.set(0,trackYaw(bzz)+(sd<0?0.5:-0.5)+Math.PI/2*0,0);q.setFromEuler(e);
@@ -893,6 +883,97 @@ function bucketKey(z){return Math.floor(z/60);}
     sign.rotation.y=trackYaw(dm)+0.35;
     scene.add(sign);
   }
+})();
+
+
+/* roadside delineator posts + power pylons (original low-poly props) */
+(function roadsideProps(){
+  var m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),
+      sv=new THREE.Vector3(),pv=new THREE.Vector3();
+  /* delineator posts: white post, orange reflector facing the road */
+  var postZ=[];for(var pz=10;pz<COURSE_LEN;pz+=42)postZ.push(pz);
+  var posts=new THREE.InstancedMesh(new THREE.BoxGeometry(0.16,1.05,0.16),
+    new THREE.MeshStandardMaterial({color:0xf7f2e4,roughness:.6}),postZ.length*2);
+  var refl=new THREE.InstancedMesh(new THREE.BoxGeometry(0.2,0.22,0.06),
+    new THREE.MeshStandardMaterial({color:0xe85d1f,emissive:0x7a2a00,emissiveIntensity:.6,roughness:.4}),
+    postZ.length*2);
+  var pi=0;
+  postZ.forEach(function(z){
+    [-1,1].forEach(function(sd){
+      var x=trackCenter(z)+sd*9.7,y=terrainH(x,z);
+      e.set(0,trackYaw(z),0);q.setFromEuler(e);
+      pv.set(x,y+0.52,z);sv.set(1,1,1);m.compose(pv,q,sv);posts.setMatrixAt(pi,m);
+      pv.set(x-sd*0.12,y+0.88,z);m.compose(pv,q,sv);refl.setMatrixAt(pi,m);
+      pi++;
+    });
+  });
+  posts.frustumCulled=false;refl.frustumCulled=false;
+  scene.add(posts);scene.add(refl);
+
+  /* power pylons marching along the right shoulder, wires sagging between */
+  var towers=[];
+  for(var tz=160;tz<COURSE_LEN+200;tz+=360){
+    var tx=trackCenter(tz)+38+rand(tz)*10;
+    towers.push({x:tx,z:tz,y:terrainH(tx,tz),yaw:trackYaw(tz)});
+  }
+  var segs=[];
+  function seg(ax,ay,az,bx,by,bz,r){segs.push([ax,ay,az,bx,by,bz,r]);}
+  towers.forEach(function(t){
+    var H=27,cosY=Math.cos(t.yaw),sinY=Math.sin(t.yaw);
+    function L(ox,oy,oz){return[t.x+ox*cosY+oz*sinY,t.y+oy,t.z-ox*sinY+oz*cosY];}
+    var base=[[-3.4,-3.4],[3.4,-3.4],[-3.4,3.4],[3.4,3.4]];
+    base.forEach(function(b){
+      var a=L(b[0],0,b[1]),c=L(b[0]*0.22,H,b[1]*0.22);
+      seg(a[0],a[1],a[2],c[0],c[1],c[2],0.16);
+    });
+    [0.3,0.55,0.8].forEach(function(fr){
+      var w=3.4*(1-fr*0.78),yy=H*fr;
+      var c1=L(-w,yy,-w),c2=L(w,yy,-w),c3=L(w,yy,w),c4=L(-w,yy,w);
+      seg(c1[0],c1[1],c1[2],c2[0],c2[1],c2[2],0.09);
+      seg(c2[0],c2[1],c2[2],c3[0],c3[1],c3[2],0.09);
+      seg(c3[0],c3[1],c3[2],c4[0],c4[1],c4[2],0.09);
+      seg(c4[0],c4[1],c4[2],c1[0],c1[1],c1[2],0.09);
+      seg(c1[0],c1[1],c1[2],c3[0],c3[1],c3[2],0.06);
+    });
+    [[20.5,6.2],[23.5,5.2],[26.5,4.2]].forEach(function(arm){
+      var a=L(-arm[1],arm[0],0),b=L(arm[1],arm[0],0);
+      seg(a[0],a[1],a[2],b[0],b[1],b[2],0.13);
+      var d1=L(0,arm[0]-2.4,0);
+      seg(d1[0],d1[1],d1[2],a[0],a[1],a[2],0.07);
+      seg(d1[0],d1[1],d1[2],b[0],b[1],b[2],0.07);
+    });
+    t.arms=[[20.5,6.2],[23.5,5.2],[26.5,4.2]].map(function(arm){
+      return[L(-arm[1],arm[0],0),L(arm[1],arm[0],0)];
+    });
+  });
+  var steel=new THREE.InstancedMesh(new THREE.CylinderGeometry(1,1,1,6),
+    new THREE.MeshStandardMaterial({color:0x4a3a30,roughness:.7,metalness:.35}),segs.length);
+  var up=new THREE.Vector3(0,1,0),dir=new THREE.Vector3();
+  segs.forEach(function(sg,i){
+    dir.set(sg[3]-sg[0],sg[4]-sg[1],sg[5]-sg[2]);
+    var len=dir.length();dir.normalize();
+    q.setFromUnitVectors(up,dir);
+    pv.set((sg[0]+sg[3])/2,(sg[1]+sg[4])/2,(sg[2]+sg[5])/2);
+    sv.set(sg[6],len,sg[6]);m.compose(pv,q,sv);steel.setMatrixAt(i,m);
+  });
+  steel.frustumCulled=false;steel.castShadow=true;scene.add(steel);
+  var wirePts=[];
+  for(var wi=0;wi<towers.length-1;wi++){
+    for(var ai=0;ai<3;ai++)for(var ei=0;ei<2;ei++){
+      var A=towers[wi].arms[ai][ei],B=towers[wi+1].arms[ai][ei];
+      for(var k=0;k<10;k++){
+        var t0=k/10,t1=(k+1)/10;
+        wirePts.push(
+          lerp(A[0],B[0],t0),lerp(A[1],B[1],t0)-Math.sin(Math.PI*t0)*4.5,lerp(A[2],B[2],t0),
+          lerp(A[0],B[0],t1),lerp(A[1],B[1],t1)-Math.sin(Math.PI*t1)*4.5,lerp(A[2],B[2],t1));
+      }
+    }
+  }
+  var wireGeo=new THREE.BufferGeometry();
+  wireGeo.setAttribute("position",new THREE.BufferAttribute(new Float32Array(wirePts),3));
+  var wires=new THREE.LineSegments(wireGeo,
+    new THREE.LineBasicMaterial({color:0x2e2018,transparent:true,opacity:0.55}));
+  wires.frustumCulled=false;scene.add(wires);
 })();
 
 /* r128 culls InstancedMesh by its unit geometry at the origin, which made
@@ -969,8 +1050,8 @@ var boostPads=[];
 (function makeBoostPads(){
   var cv=document.createElement("canvas");cv.width=128;cv.height=128;
   var g=cv.getContext("2d");
-  g.fillStyle="rgba(0,40,50,.55)";g.fillRect(0,0,128,128);
-  g.strokeStyle="#00e5ff";g.lineWidth=13;g.lineCap="round";
+  g.fillStyle="rgba(40,30,0,.55)";g.fillRect(0,0,128,128);
+  g.strokeStyle="#eaff00";g.lineWidth=13;g.lineCap="round";
   [26,62,98].forEach(function(y){
     g.beginPath();g.moveTo(22,y+16);g.lineTo(64,y-14);g.lineTo(106,y+16);g.stroke();
   });
@@ -993,7 +1074,7 @@ var CHECKPOINTS=[1150,2300,3450];
 (function makeCheckpoints(){
   CHECKPOINTS.forEach(function(z,i){
     var cx=trackCenter(z),cy=terrainH(cx,z);
-    var matP=new THREE.MeshStandardMaterial({color:0x00bfa5,roughness:.5});
+    var matP=new THREE.MeshStandardMaterial({color:0x8a4a1e,roughness:.5});
     [-8.2,8.2].forEach(function(off){
       var post=new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.32,9.5,10),matP);
       post.position.set(cx+off,terrainH(cx+off,z)+4.75,z);post.castShadow=true;scene.add(post);
@@ -1002,21 +1083,21 @@ var CHECKPOINTS=[1150,2300,3450];
       ball.position.set(cx+off,terrainH(cx+off,z)+9.8,z);scene.add(ball);
     });
     var cv=document.createElement("canvas");cv.width=512;cv.height=72;
-    var g=cv.getContext("2d");g.fillStyle="#063b34";g.fillRect(0,0,512,72);
-    g.fillStyle="#7dffd4";g.font="900 42px sans-serif";g.textAlign="center";g.textBaseline="middle";
+    var g=cv.getContext("2d");g.fillStyle="#3a1e08";g.fillRect(0,0,512,72);
+    g.fillStyle="#eaff00";g.font="900 42px sans-serif";g.textAlign="center";g.textBaseline="middle";
     g.fillText("检查点 "+(i+1)+" / 3 · "+z+"m",256,38);
     var tex=new THREE.CanvasTexture(cv);tex.encoding=THREE.sRGBEncoding;
     var banner=new THREE.Mesh(new THREE.PlaneGeometry(15.5,2.15),
       new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));
     banner.position.set(cx,cy+8.4,z);banner.rotation.y=Math.PI;scene.add(banner);
     var strip=new THREE.Mesh(new THREE.PlaneGeometry(16.4,1.1),
-      new THREE.MeshBasicMaterial({color:0x00e5c0,transparent:true,opacity:0.4,depthWrite:false}));
+      new THREE.MeshBasicMaterial({color:0xeaff00,transparent:true,opacity:0.35,depthWrite:false}));
     strip.rotation.x=-Math.PI/2;strip.rotation.z=-trackYaw(z);
     strip.position.set(cx,cy+0.16,z);scene.add(strip);
   });
 })();
 
-/* ---------- player + rival models ----------
+/* ---------- player model ----------
    Adult proportions (~1.75 m standing), jointed limbs posed per discipline:
    hands wrap the bar grips, boots sit in board bindings, arms spread into
    the wingsuit membrane. Gear gets its own silhouette per mode. */
@@ -1328,12 +1409,6 @@ var PALETTES={
     board:{suit:0x2979ff,suitDark:0x174a9e,pants:0x1c2733,accent:0xff2e88,helmet:0xf5f7fa,boot:0x1c2733,frame:0xff2e88},
     wing:{suit:0x00a152,suitDark:0x00693a,pants:0x007a44,accent:0xffe600,helmet:0xff9100,boot:0x263238,frame:0xff6d00},
     rocket:{suit:0x651fff,suitDark:0x3d12a8,pants:0x2a1a5e,accent:0xffe600,helmet:0xffe600,boot:0x1c2733,frame:0xff9100}
-  },
-  rival:{
-    bike:{suit:0xd81b60,suitDark:0x8e0f3e,pants:0x1a1a22,accent:0xffffff,helmet:0xffffff,boot:0x1a1a22,frame:0x00e5ff},
-    board:{suit:0xd81b60,suitDark:0x8e0f3e,pants:0x1a1a22,accent:0xffffff,helmet:0xffffff,boot:0x1a1a22,frame:0x7b1fa2},
-    wing:{suit:0xd81b60,suitDark:0x8e0f3e,pants:0x8e0f3e,accent:0xffffff,helmet:0xffffff,boot:0x1a1a22,frame:0x00e5ff},
-    rocket:{suit:0xd81b60,suitDark:0x8e0f3e,pants:0x1a1a22,accent:0xffffff,helmet:0xffffff,boot:0x1a1a22,frame:0x00e5ff}
   }
 };
 function buildRacer(mode,pal){
@@ -1349,28 +1424,10 @@ function buildRacer(mode,pal){
   return g;
 }
 var player=new THREE.Group();player.scale.setScalar(1.16);scene.add(player);
-var rivalPlateRef=null;
-var models={},rivalModels={};
+var models={};
 ["bike","board","wing","rocket"].forEach(function(mode){
   models[mode]=buildRacer(mode,PALETTES.player[mode]);player.add(models[mode]);
 });
-var rival=new THREE.Group();rival.scale.setScalar(1.16);scene.add(rival);
-["bike","board","wing","rocket"].forEach(function(mode){
-  rivalModels[mode]=buildRacer(mode,PALETTES.rival[mode]);rival.add(rivalModels[mode]);
-});
-/* rival name plate */
-(function(){
-  var cv=document.createElement("canvas");cv.width=256;cv.height=72;
-  var g=cv.getContext("2d");
-  g.fillStyle="rgba(20,8,32,.72)";
-  g.beginPath();g.roundRect?g.roundRect(28,8,200,54,16):g.rect(28,8,200,54);g.fill();
-  g.fillStyle="#e9b8ff";g.font="900 34px sans-serif";g.textAlign="center";g.textBaseline="middle";
-  g.fillText("对手",128,37);
-  var tex=new THREE.CanvasTexture(cv);tex.encoding=THREE.sRGBEncoding;
-  var plate=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
-  plate.scale.set(1.55,0.44,1);plate.position.y=2.42;plate.name="rivalPlate";rivalPlateRef=plate;
-  rival.add(plate);
-})();
 
 /* landing shadow blob (helps judge height) */
 var blob=new THREE.Mesh(new THREE.CircleGeometry(1.05,20),
@@ -1511,30 +1568,27 @@ function toggleMusic(){
 
 /* ---------- game state ---------- */
 var MODES={
-  bike:  {name:"山地车",  max:37,accel:8.5,steer:1.6, tricks:["后空翻","360°转体","甩尾","超人飞"]},
-  board: {name:"单板滑雪",max:42,accel:7,  steer:1.5, tricks:["后空翻","540°转体","抓板","倒滑翻"]},
-  wing:  {name:"翼装飞行",max:62,accel:10, steer:1.0, tricks:["桶滚","筋斗翻","螺旋下坠","贴地掠飞"]},
-  rocket:{name:"火箭翼装",max:79,accel:23, steer:0.9, tricks:["桶滚","眼镜蛇机动","螺旋上升","超音速俯冲"]}
+  bike:  {name:"山地车",  max:40,accel:9.5,steer:1.6, tricks:["后空翻","360°转体","甩尾","超人飞"]},
+  board: {name:"单板滑行",max:45,accel:8,  steer:1.5, tricks:["后空翻","540°转体","抓板","倒滑翻"]},
+  wing:  {name:"翼装飞行",max:66,accel:11, steer:1.0, tricks:["桶滚","筋斗翻","螺旋下坠","贴地掠飞"]},
+  rocket:{name:"火箭翼装",max:84,accel:24, steer:0.9, tricks:["桶滚","眼镜蛇机动","螺旋上升","超音速俯冲"]}
 };
 function surfaceFactor(mode,z){
-  if(z<1500)return mode==="board"?1.13:0.83;          /* snow */
-  if(z<2750)return mode==="board"?0.9:1.0;            /* meadow dirt */
-  if(z<3850)return mode==="board"?0.78:0.93;          /* canyon rock */
-  return mode==="board"?0.88:1.02;                    /* valley */
+  if(z<1500)return mode==="board"?1.05:0.98;          /* ridge road */
+  if(z<2750)return mode==="board"?0.95:1.04;          /* switchbacks: bike home turf */
+  if(z<3850)return mode==="board"?0.9:0.97;           /* canyon */
+  return mode==="board"?0.98:1.05;                    /* valley run-out */
 }
-var S=null,R=null,bestScore=0,bestTime=0,bestGrade="";
+var S=null,bestScore=0,bestTime=0,bestGrade="";
 function resetGame(){
   S={mode:"bike",pos:new THREE.Vector3(trackCenter(0),0,0),yaw:trackYaw(0),speed:0,vy:0,
      grounded:true,airTime:0,pending:0,pendingTricks:0,score:0,combo:1,comboTimer:0,time:0,
      trickIdx:0,trickT:-1,trickName:"",pitch:0,roll:0,spin:0,airPitch:0,crash:0,finished:false,
      finishT:-1,started:false,paused:false,camMode:0,shake:0,bestAir:0,tricksDone:0,ringsHit:0,
-     lean:0,steerSm:0,energy:100,modeCd:0,zone:"雪峰之巅",inThermal:false,stallWarned:false,
+     lean:0,steerSm:0,energy:100,modeCd:0,zone:"夕阳岭口",inThermal:false,stallWarned:false,
      drift:0,boostSm:0,camDip:0,camDipV:0,nearCd:0,
-     jumpBuf:0,coyote:0,splits:[],cpIdx:0,padCd:0,overtakes:0,wasAhead:true};
+     jumpBuf:0,coyote:0,splits:[],cpIdx:0,padCd:0};
   S.pos.y=terrainH(S.pos.x,S.pos.z);
-  R={z:-2,x:trackCenter(0)+3.4,y:0,yaw:trackYaw(0),speed:0,mode:"board",
-     airY:0,lean:0,finished:false,finishTime:0,phase:Math.random()*6.28};
-  R.y=terrainH(R.x,R.z);
   boostPads.forEach(function(p){p.cd=0;p.mesh.visible=true;});
   rings.forEach(function(r){r.hit=false;r.missed=false;r.mesh.visible=true;r.core.visible=true;});
   treePts.forEach(function(tp){tp.nm=false;});
@@ -1700,7 +1754,7 @@ function showTrickPick(){
 /* ---------- HUD ---------- */
 var el={};
 ["dist","score","combo","timer","zoneName","speedNum","speedFill","energyFill","progressFill",
- "progressDot","rivalDot","rivalGap","ringHint","airPrompt","airSub","toast","flash","zoneBanner","zoneBannerName",
+ "progressDot","ringHint","airPrompt","airSub","toast","flash","zoneBanner","zoneBannerName",
  "zoneBannerSub","speedLines","vignette"].forEach(function(id){el[id]=document.getElementById(id);});
 var toastTimer=null,zoneTimer=null,lastComboShown=1;
 function toast(msg){
@@ -1752,19 +1806,13 @@ function updateHUD(){
   var pct=clamp(S.pos.z/COURSE_LEN*100,0,100);
   el.progressFill.style.width=pct+"%";
   el.progressDot.style.left=pct+"%";
-  if(R){
-    el.rivalDot.style.left=clamp(R.z/COURSE_LEN*100,0,100)+"%";
-    var gap=Math.round(R.z-S.pos.z);
-    el.rivalGap.textContent=R.finished?"已冲线":
-      (Math.abs(gap)<4?"并排!":(gap>0?"领先你 "+gap+"m":"落后你 "+(-gap)+"m"));
-  }
   musicIntensity=clamp(S.speed/46,0.15,1);
   var next=null;
   for(var i=0;i<rings.length;i++)if(!rings[i].hit&&!rings[i].missed){next=rings[i];break;}
   el.ringHint.textContent=next?
     ("下一环 "+Math.max(0,Math.round(next.z-S.pos.z))+"m · 穿环 +"+(500*S.combo)):
     "环已全部通过";
-  el.speedLines.style.opacity=S.started?clamp((kmh-115)/190,0,0.6):0;
+  el.speedLines.style.opacity=S.started?clamp((kmh-95)/180,0,0.65):0;
   el.vignette.style.opacity=0.58+clamp(kmh/700,0,0.3);
   if(!S.grounded&&S.started&&S.crash<=0&&!S.finished){
     var hAbove=Math.max(0,S.pos.y-terrainH(S.pos.x,S.pos.z));
@@ -1815,19 +1863,15 @@ function finish(){
   burst(S.pos.x,S.pos.y+3,S.pos.z,60,11,9,1.3);
 }
 function showFinish(){
-  var won=!R.finished||S.time<=R.finishTime;
   var grade=S.score>=26000&&S.time<175?"S":(S.score>=19000?"A":(S.score>=12000?"B":"C"));
   if(!bestGrade||grade<bestGrade)bestGrade=grade;
   document.getElementById("finishGrade").innerHTML=grade+" <small>评级</small>";
-  var rivalLine=R.finished?
-    ("对手用时 <b>"+fmtTime(R.finishTime)+"</b> · "+(won?"你赢了!🏆":"惜败,再来一趟")):
-    ("对手还差 <b>"+Math.max(0,Math.round(COURSE_LEN-R.z))+"m</b> · 你赢了!🏆");
   var splitLine=S.splits.length?
     ("检查点 "+S.splits.map(function(t,i){return (i+1)+"·"+fmtTime(t);}).join(" &nbsp;")+"<br>"):"";
   document.getElementById("finishStats").innerHTML=
     "用时 <b>"+fmtTime(S.time)+"</b> · 总分 <b>"+Math.floor(S.score).toLocaleString()+"</b><br>"+
-    rivalLine+"<br>"+splitLine+
-    "特技 <b>"+S.tricksDone+"</b> 个 · 穿环 <b>"+S.ringsHit+"/11</b> · 超车 <b>"+S.overtakes+"</b> 次 · 最长腾空 <b>"+S.bestAir.toFixed(1)+"s</b><br>"+
+    splitLine+
+    "特技 <b>"+S.tricksDone+"</b> 个 · 穿环 <b>"+S.ringsHit+"/11</b> · 最长腾空 <b>"+S.bestAir.toFixed(1)+"s</b><br>"+
     "本趟最佳 <b>"+bestScore.toLocaleString()+"</b> 分 · 最快 <b>"+fmtTime(bestTime)+"</b> · 最高评级 <b>"+bestGrade+"</b>";
   document.getElementById("finishOverlay").classList.remove("hidden");
 }
@@ -1846,43 +1890,6 @@ document.getElementById("menuBtn").addEventListener("click",function(){
   document.getElementById("startOverlay").classList.remove("hidden");
 });
 
-/* ---------- rival AI: races the line, switches discipline per zone,
-   mild rubber-banding so the duel stays alive but beatable ---------- */
-function stepRival(dt){
-  if(!R||R.finished)return;
-  R.clock=(R.clock||0)+dt;
-  var zone=R.z<1500?0:(R.z<2750?1:(R.z<3850?2:3));
-  R.mode=["board","bike","wing","rocket"][zone];
-  var base=[24.5,26.5,31,29.5][zone];
-  var gap=R.z-S.pos.z;
-  var rubber=clamp(1-gap*0.00045,0.88,1.13);
-  var slope=slopeAlong(R.x,R.z,trackYaw(R.z));
-  var curve=Math.abs(angDiff(trackYaw(R.z+55),trackYaw(R.z)));
-  var target=base*rubber*clamp(1-slope*0.32,0.9,1.14)*clamp(1-curve*0.55,0.82,1);
-  if(S.time<0.05)target=0;
-  R.speed+=(target-R.speed)*Math.min(1,dt*0.85);
-  R.z+=R.speed*dt;
-  var lat=Math.sin(R.z*0.008+R.phase)*3.6;
-  var tx=trackCenter(R.z)+lat;
-  R.lean=lerp(R.lean,clamp((R.x-tx)*0.14,-0.55,0.55),Math.min(1,dt*3));
-  R.x=lerp(R.x,tx,Math.min(1,dt*2.2));
-  R.yaw=trackYaw(R.z)+clamp((tx-R.x)*0.03,-0.2,0.2);
-  var groundY=terrainH(R.x,R.z),air=0;
-  if(R.mode==="wing")air=8.5+Math.sin(R.z*0.02+R.phase)*2.2;
-  else if(R.mode==="rocket")air=5.5+Math.sin(R.z*0.025)*1.4;
-  else{
-    for(var i=0;i<KICKERS.length;i++){
-      var dz=R.z-KICKERS[i];
-      if(dz>0&&dz<40)air=Math.max(air,Math.sin(Math.PI*dz/40)*3.4);
-    }
-  }
-  R.y=lerp(R.y,groundY+air,Math.min(1,dt*(air>0.4?3.2:7)));
-  if(R.z>=COURSE_LEN){
-    R.finished=true;R.finishTime=R.clock;
-    if(!S.finished)toast("对手先冲线了,追上去!");
-  }
-}
-
 /* ---------- physics step ---------- */
 var hudAcc=0;
 function step(dt){
@@ -1893,7 +1900,6 @@ function step(dt){
   if(S.jumpBuf>0)S.jumpBuf-=dt;
   if(S.padCd>0)S.padCd-=dt;
   S.coyote=S.grounded?0:S.coyote+dt;
-  stepRival(dt);
   var M=MODES[S.mode],flying=(S.mode==="wing"||S.mode==="rocket");
   var steerIn=clamp((held("left")?1:0)-(held("right")?1:0)+pad.steer,-1,1);
   S.steerSm=lerp(S.steerSm,steerIn,1-Math.pow(0.000001,dt));   /* smoothed, analog feel */
@@ -2107,7 +2113,7 @@ function step(dt){
           tp.nm=true;S.nearCd=0.7;
           var nmPts=120*S.combo;S.score+=nmPts;S.comboTimer=Math.max(S.comboTimer,5);
           S.energy=clamp(S.energy+8,0,100);
-          popup((tp.kind==="cactus"?"贴仙人掌 +":"贴树超车 +")+nmPts,"#00e5ff");whoosh(0.17);
+          popup((tp.kind==="cactus"?"贴仙人掌 +":"贴树 +")+nmPts,"#00e5ff");whoosh(0.17);
         }
       }
       if(S.crash>0)break;
@@ -2136,16 +2142,6 @@ function step(dt){
     popup("检查点 "+(S.cpIdx+1)+" · "+fmtTime(S.time),"#7dffd4");
     beep(784,0.18,"triangle",0.15);beep(1175,0.24,"triangle",0.15,0.11);
     S.cpIdx++;
-  }
-
-  /* overtake calls vs the rival */
-  if(S.time>4&&!S.finished&&!R.finished){
-    var ahead=S.pos.z>=R.z;
-    if(ahead!==S.wasAhead){
-      S.wasAhead=ahead;
-      if(ahead){S.overtakes++;toast("超车!把对手甩在后面");beep(988,0.16,"triangle",0.14);}
-      else toast("被对手反超了!");
-    }
   }
 
   /* rings */
@@ -2209,26 +2205,6 @@ function render(dt,t){
   });
   player.visible=!(S.started&&S.camMode===2);
 
-  /* rival racer */
-  if(R){
-    rival.position.set(R.x,R.y,R.z);
-    rival.rotation.set(0,0,0);
-    rival.rotateY(R.yaw);
-    var rSlope=Math.atan(slopeAlong(R.x,R.z,R.yaw));
-    var rFlying=(R.mode==="wing"||R.mode==="rocket");
-    rival.rotateX(rFlying?clamp(-R.speed*0.004,-0.18,0.1):-rSlope*0.85);
-    rival.rotateZ(R.lean);
-    Object.keys(rivalModels).forEach(function(k){rivalModels[k].visible=(k===R.mode);});
-    if(rivalModels.bike.visible)
-      rivalModels.bike.userData.wheels.forEach(function(w){w.rotation.x+=R.speed*dt/0.43;});
-    if(rivalModels.rocket.visible)
-      rivalModels.rocket.userData.flames.forEach(function(f,i){
-        f.scale.set(1,1.35+Math.sin(t*44+i*2)*0.25,1);
-      });
-    if(rivalPlateRef)rivalPlateRef.visible=S.started&&Math.abs(R.z-S.pos.z)<130;
-    rival.visible=Math.abs(R.z-S.pos.z)<900;
-  }
-
   /* landing blob shadow */
   var hAbove=S.pos.y-groundY;
   blob.position.set(S.pos.x,groundY+0.12,S.pos.z);
@@ -2247,7 +2223,7 @@ function render(dt,t){
   }
   pGeo.attributes.position.needsUpdate=true;
   particles.material.color.set(
-    S.mode==="rocket"&&!S.grounded?0xffb74d:(S.pos.z<1500?0xffffff:0xdcc49c));
+    S.mode==="rocket"&&!S.grounded?0xffb74d:0xe8c9a0);
 
   /* clouds drift, thermals rotate, beacon on next ring */
   if(cloudMeshRef)cloudMeshRef.position.x=Math.sin(t*0.03)*7;
@@ -2303,19 +2279,19 @@ function render(dt,t){
     lookTmp.set(S.pos.x+fx*7.2-S.steerSm*1.3,S.pos.y+1.45,S.pos.z+fz*7.2);
     camera.lookAt(lookTmp);
     camera.rotateZ(-S.lean*0.16);
-    camera.fov=lerp(camera.fov,60+clamp(S.speed,0,72)*0.32+S.boostSm*4,dt*2.6);
+    camera.fov=lerp(camera.fov,63+clamp(S.speed,0,76)*0.36+S.boostSm*5,dt*2.6);
     camera.updateProjectionMatrix();
   }
 
   /* sun, sky, fog follow; valley turns golden */
-  sun.position.set(S.pos.x+130,S.pos.y+200,S.pos.z-70);
+  sun.position.set(S.pos.x+190,S.pos.y+125,S.pos.z-60);
   sun.target.position.copy(S.pos);
   skyMesh.position.copy(camera.position);
-  sunSprite.position.set(camera.position.x+560,camera.position.y+390,camera.position.z+940);
+  sunSprite.position.set(camera.position.x+620,camera.position.y+300,camera.position.z+940);
   var golden=smooth(3700,4300,S.pos.z);
-  scene.fog.color.setHex(0xa8cfee).lerp(new THREE.Color(0xf2c99a),golden);
-  scene.background.setHex(0x6fb1e6).lerp(new THREE.Color(0xf0b98a),golden);
-  sun.color.setHex(0xfff1d6).lerp(new THREE.Color(0xffc98a),golden);
+  scene.fog.color.setHex(0xf2b183).lerp(new THREE.Color(0xe88a5a),golden);
+  scene.background.setHex(0xf7a95c).lerp(new THREE.Color(0xe2703a),golden);
+  sun.color.setHex(0xffb36b).lerp(new THREE.Color(0xff8c4a),golden);
 
   /* wind audio follows speed */
   if(AC&&windGain){
@@ -2389,7 +2365,7 @@ addEventListener("resize",function(){
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
   renderer.setSize(innerWidth,innerHeight);
 });
-window.__game={get S(){return S;},get R(){return R;},setMode:setMode,start:startRace,pressJump:pressJump,
+window.__game={get S(){return S;},setMode:setMode,start:startRace,pressJump:pressJump,
   reset:resetGame,respawn:respawn,rings:rings,terrainH:terrainH,trackCenter:trackCenter,
   treePts:treePts,boostPads:boostPads,camera:camera,renderer:renderer,scene:scene};
 })();},30);
