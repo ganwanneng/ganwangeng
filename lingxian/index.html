@@ -206,7 +206,7 @@
       <div class="modeCard"><div class="ic">🦅</div><div class="nm">翼装飞行</div><div class="ds">俯冲滑翔<br>乘上升气流</div></div>
       <div class="modeCard"><div class="ic">🚀</div><div class="nm">火箭翼装</div><div class="ds">喷气推进<br>强力爬升</div></div>
     </div>
-    <div class="tips">🟡 跳台<b>腾空做特技</b> · 穿环<b>回能量</b> · 路边荧光<b>加速带</b>敢压就快 · 贴树<b>近距离加分</b> · 一个人冲，拼用时和总分</div>
+    <div class="tips">🟡 跳台<b>腾空连特技</b> · 弯里<b>漂移攒劲</b>，松开就爆发加速 · 穿环<b>回能量</b> · 荧光<b>加速带</b>敢压就快 · 贴树<b>近距离加分</b> · 一个人冲，拼用时和总分</div>
     <button class="bigBtn" id="startBtn">开始速降</button>
   </div>
 </div>
@@ -247,8 +247,12 @@ window.__boot={ready:false,failed:false,
   },
   ok:function(){
     window.__boot.ready=true;
+    /* frames are drawing: even if the slow-device watchdog already fired,
+       recover on our own instead of leaving a reload prompt over a
+       working game */
+    window.__boot.failed=false;
     var b=document.getElementById("boot");
-    if(b&&!window.__boot.failed)b.style.display="none";
+    if(b){b.classList.remove("failed");b.style.display="none";}
   }};
 document.getElementById("bootReload").addEventListener("click",function(){location.reload();});
 /* Optional browser features (gamepad, fullscreen, pointer lock, vibrate,
@@ -279,7 +283,7 @@ window.addEventListener("unhandledrejection",function(ev){
 setTimeout(function(){
   if(!window.__boot.ready&&!window.__boot.failed)
     window.__boot.fail("加载超时，岭线没出来。可能是网络或显卡卡住了，点下面重新加载试试。");
-},20000);
+},40000);
 </script>
 <script>
 /**
@@ -304,8 +308,17 @@ function rand(seed){var x=Math.sin(seed*127.1+311.7)*43758.5453;return x-Math.fl
 function angDiff(a,b){var d=a-b;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;return d;}
 
 /* ---------- terrain height field (physics + mesh share this) ---------- */
-var KICKERS=[360,700,1040,1380,1720,2060,2400,2920,3260,3600,4020,4360];
-function trackCenter(z){return 70*Math.sin(z*0.0016)+34*Math.sin(z*0.0041+1.3);}
+var KICKERS=[360,700,1040,1380,1720,2060,2400,2680,2920,3260,3600,3820,4020,4360];
+var KICK_H=[2.6,3.1,2.8,3.4,2.7,3.2,3.6,2.9,3.3,2.8,3.5,3.0,3.4,3.8];
+function trackCenter(z){
+  var c=58*Math.sin(z*0.0019)+30*Math.sin(z*0.0052+1.3);
+  if(z>1350&&z<2900){ /* switchback belt: tighter S-curves through the middle */
+    var env=smooth(1350,1750,z)*(1-smooth(2550,2900,z));
+    c+=17*Math.sin((z-1500)*0.0105)*env;
+  }
+  if(z>3700)c+=14*Math.sin((z-3700)*0.0038)*smooth(3700,4050,z); /* valley sweep */
+  return c;
+}
 function trackYaw(z){return Math.atan2(trackCenter(z+12)-trackCenter(z-12),24);}
 function terrainH(x,z){
   var c=trackCenter(z),d=x-c,ad=Math.abs(d);
@@ -313,15 +326,22 @@ function terrainH(x,z){
   var wall=Math.pow(clamp(ad/95,0,3.2),2.1)*46;
   if(z>2750&&z<3850)wall*=1.9;
   var rough=(Math.sin(x*0.045+z*0.02)*3.2+Math.cos(z*0.05-x*0.03)*2.6+Math.sin((x+z)*0.013)*5)*smooth(9,55,ad);
-  var rollers=Math.sin(z*0.021)*1.6*(1-smooth(7,26,ad));
+  var rollers=(Math.sin(z*0.021)*1.7+Math.sin(z*0.047+1.1)*0.55)*(1-smooth(7,26,ad));
   var side=smooth(150,330,ad)*160;
   var h=base+wall+rough+rollers+side;
+  if(ad<15){ /* banked corners: outer edge lifts, inside drops */
+    var curv=trackCenter(z+22)-2*c+trackCenter(z-22);
+    h+=-d*clamp(curv*0.014,-0.085,0.085)*(1-smooth(9,15,ad));
+  }
   if(ad<11){ /* jump kickers: long ramp up, sharp lip drop */
     for(var i=0;i<KICKERS.length;i++){
       var dz=z-KICKERS[i];
-      if(dz>-26&&dz<8){
-        var prof=dz<0?smooth(-26,0,dz):1-smooth(0,7,dz);
-        h+=2.9*prof*(1-smooth(5.5,10.5,ad));
+      if(dz>-28&&dz<85){
+        var prof=dz<0?smooth(-28,0,dz):1-smooth(0,7,dz);
+        h+=KICK_H[i]*prof*(1-smooth(5.5,10.5,ad));
+        /* landing ramp: ground falls away past the lip so flight is long
+           and touchdown meets a downslope instead of a wall */
+        if(dz>4)h-=2.1*smooth(4,32,dz)*(1-smooth(48,85,dz))*(1-smooth(6,12,ad));
       }
     }
   }
@@ -349,8 +369,8 @@ if(typeof THREE==="undefined"){
    progressively plainer contexts instead of dying on the first one. */
 var renderer=null,rendererErr=null;
 var rendererAttempts=[
-  {antialias:true,powerPreference:"default",failIfMajorPerformanceCaveat:false},
-  {antialias:false,powerPreference:"default",failIfMajorPerformanceCaveat:false},
+  {antialias:true,powerPreference:"default",failIfMajorPerformanceCaveat:false,preserveDrawingBuffer:true},
+  {antialias:false,powerPreference:"default",failIfMajorPerformanceCaveat:false,preserveDrawingBuffer:true},
   {antialias:false,failIfMajorPerformanceCaveat:false}
 ];
 for(var ra=0;ra<rendererAttempts.length&&!renderer;ra++){
@@ -375,6 +395,7 @@ renderer.setPixelRatio(curPR);
 renderer.setSize(Math.max(innerWidth,1),Math.max(innerHeight,1));
 renderer.setClearColor(0xf7a95c,1);
 renderer.shadowMap.enabled=!softwareGL;
+renderer.shadowMap.autoUpdate=false; /* refreshed every other frame in the loop */
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -466,7 +487,7 @@ var skyMesh,sunSprite;
   sgr.addColorStop(0,"rgba(255,252,230,1)");sgr.addColorStop(.22,"rgba(255,240,190,.95)");
   sgr.addColorStop(.5,"rgba(255,220,140,.35)");sgr.addColorStop(1,"rgba(255,220,140,0)");
   sg.fillStyle=sgr;sg.fillRect(0,0,128,128);
-  sunSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(sc),fog:false,depthWrite:false,transparent:true}));
+  sunSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(sc),fog:false,depthWrite:false,transparent:true,opacity:0.95}));
   sunSprite.scale.set(340,340,1);scene.add(sunSprite);
 })();
 
@@ -1056,9 +1077,9 @@ var boostPads=[];
     g.beginPath();g.moveTo(22,y+16);g.lineTo(64,y-14);g.lineTo(106,y+16);g.stroke();
   });
   var tex=new THREE.CanvasTexture(cv);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=maxAniso;
-  for(var i=0;i<13;i++){
-    var z=520+i*330,sd=i%2?1:-1;
-    var x=trackCenter(z)+sd*11;
+  for(var i=0;i<16;i++){
+    var z=460+i*272,sd=i%2?1:-1;
+    var x=trackCenter(z)+sd*9.9;
     var pad=new THREE.Mesh(new THREE.PlaneGeometry(4.6,6.4),
       new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:THREE.DoubleSide}));
     pad.rotation.order="YXZ";
@@ -1095,6 +1116,57 @@ var CHECKPOINTS=[1150,2300,3450];
     strip.rotation.x=-Math.PI/2;strip.rotation.z=-trackYaw(z);
     strip.position.set(cx,cy+0.16,z);scene.add(strip);
   });
+})();
+
+/* chevron signs on the outside of real bends + flags at kicker lips:
+   the road reads at speed, like a rally stage */
+(function bendSigns(){
+  var cv=document.createElement("canvas");cv.width=256;cv.height=128;
+  var g=cv.getContext("2d");g.fillStyle="#1c1c1c";g.fillRect(0,0,256,128);
+  g.strokeStyle="#ffe600";g.lineWidth=26;g.lineCap="round";g.lineJoin="round";
+  [52,128,204].forEach(function(x){g.beginPath();g.moveTo(x-26,22);g.lineTo(x+18,64);g.lineTo(x-26,106);g.stroke();});
+  var tex=new THREE.CanvasTexture(cv);tex.encoding=THREE.sRGBEncoding;
+  var signMat=new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide});
+  var postMat=new THREE.MeshStandardMaterial({color:0x555555,roughness:.6});
+  for(var z=180;z<COURSE_LEN-80;z+=70){
+    var curv=trackCenter(z+55)-2*trackCenter(z)+trackCenter(z-55);
+    if(Math.abs(curv)<4.4)continue;
+    var sd=curv>0?-1:1; /* outside of the bend */
+    var x=trackCenter(z)+sd*11.2,y=terrainH(x,z);
+    var sign=new THREE.Mesh(new THREE.PlaneGeometry(4.4,2.2),signMat);
+    sign.position.set(x,y+1.9,z);
+    sign.rotation.y=trackYaw(z)+Math.PI+(sd<0?0.35:-0.35);
+    if(sd>0)sign.scale.x=-1;
+    scene.add(sign);
+    [-1.6,1.6].forEach(function(o){
+      var post=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,1.6,6),postMat);
+      post.position.set(x+o*Math.cos(trackYaw(z)),y+0.7,z-o*Math.sin(trackYaw(z)));
+      scene.add(post);
+    });
+  }
+  var flagMat=new THREE.MeshStandardMaterial({color:0xeaff00,emissive:0x667700,emissiveIntensity:.55,side:THREE.DoubleSide,roughness:.5});
+  KICKERS.forEach(function(kz){
+    [-1,1].forEach(function(sd){
+      var x=trackCenter(kz)+sd*7.4,y=terrainH(x,kz);
+      var pole=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,4.4,6),postMat);
+      pole.position.set(x,y+2.2,kz);scene.add(pole);
+      var flag=new THREE.Mesh(new THREE.PlaneGeometry(1.7,0.85),flagMat);
+      flag.position.set(x-sd*0.85,y+3.9,kz);flag.rotation.y=trackYaw(kz);
+      scene.add(flag);
+    });
+  });
+})();
+/* warm dust hanging in the evening air, recycled around the rider */
+var dustMotes=(function(){
+  var N=260,pos=new Float32Array(N*3);
+  for(var i=0;i<N;i++){
+    pos[i*3]=(Math.random()-0.5)*150;pos[i*3+1]=(Math.random()-0.5)*36;pos[i*3+2]=(Math.random()-0.5)*150;
+  }
+  var geo=new THREE.BufferGeometry();
+  geo.setAttribute("position",new THREE.BufferAttribute(pos,3));
+  var pts=new THREE.Points(geo,new THREE.PointsMaterial({color:0xffd9a8,size:0.22,
+    transparent:true,opacity:0.4,depthWrite:false}));
+  pts.frustumCulled=false;scene.add(pts);return pts;
 })();
 
 /* ---------- player model ----------
@@ -1458,7 +1530,7 @@ function burst(x,y,z,n,spread,up,life){
 }
 
 /* ---------- audio ---------- */
-var AC=null,windGain=null,windFilter=null,noiseBuf=null;
+var AC=null,windGain=null,windFilter=null,noiseBuf=null,skidGain=null;
 function initAudio(){
   if(AC)return;
   try{
@@ -1473,6 +1545,12 @@ function initAudio(){
     windGain=AC.createGain();windGain.gain.value=0;
     src.connect(windFilter);windFilter.connect(windGain);windGain.connect(AC.destination);
     src.start();
+    var skidSrc=AC.createBufferSource();skidSrc.buffer=noiseBuf;skidSrc.loop=true;
+    var skidFilter=AC.createBiquadFilter();skidFilter.type="bandpass";
+    skidFilter.frequency.value=950;skidFilter.Q.value=1.6;
+    skidGain=AC.createGain();skidGain.gain.value=0;
+    skidSrc.connect(skidFilter);skidFilter.connect(skidGain);skidGain.connect(AC.destination);
+    skidSrc.start();
     startMusic();
   }catch(e){AC=null;}
 }
@@ -1549,7 +1627,15 @@ function startMusic(){
         g.gain.exponentialRampToValueAtTime(0.001,t+dur);
         o.connect(g);g.connect(musicGain);o.start(t);o.stop(t+dur);
       }
-      if(beat%4===0)note(root,musicNextT,stepDur*3.4,"triangle",0.5);
+      if(beat%4===0)note(root,musicNextT,stepDur*3.4,"triangle",0.62);
+      if(beat%2===1&&musicIntensity>0.35&&noiseBuf){ /* offbeat hat */
+        var hs=AC.createBufferSource();hs.buffer=noiseBuf;
+        var hf=AC.createBiquadFilter();hf.type="highpass";hf.frequency.value=6500;
+        var hg=AC.createGain();hg.gain.setValueAtTime(0.05+musicIntensity*0.05,musicNextT);
+        hg.gain.exponentialRampToValueAtTime(0.001,musicNextT+0.05);
+        hs.connect(hf);hf.connect(hg);hg.connect(musicGain);
+        hs.start(musicNextT,Math.random());hs.stop(musicNextT+0.06);
+      }
       if(beat%8===4)note(root*1.5,musicNextT,stepDur*2,"triangle",0.28);
       if(musicIntensity>0.25||beat%2===0)
         note(root*arp[beat%8],musicNextT,stepDur*1.7,"square",0.055+musicIntensity*0.05);
@@ -1586,7 +1672,7 @@ function resetGame(){
      trickIdx:0,trickT:-1,trickName:"",pitch:0,roll:0,spin:0,airPitch:0,crash:0,finished:false,
      finishT:-1,started:false,paused:false,camMode:0,shake:0,bestAir:0,tricksDone:0,ringsHit:0,
      lean:0,steerSm:0,energy:100,modeCd:0,zone:"夕阳岭口",inThermal:false,stallWarned:false,
-     drift:0,boostSm:0,camDip:0,camDipV:0,nearCd:0,
+     drift:0,boostSm:0,camDip:0,camDipV:0,nearCd:0,velYaw:trackYaw(0),driftCharge:0,wasDrifting:false,fovKick:0,skidSm:0,lowFly:0,lowFlyCd:0,
      jumpBuf:0,coyote:0,splits:[],cpIdx:0,padCd:0};
   S.pos.y=terrainH(S.pos.x,S.pos.z);
   boostPads.forEach(function(p){p.cd=0;p.mesh.visible=true;});
@@ -1609,6 +1695,7 @@ function setMode(m,silent){
     sweep(m==="rocket"?500:700,m==="rocket"?1500:1050,0.16,0.13);
     if((m==="wing"||m==="rocket")&&wasGround&&S.started){
       S.vy=Math.max(S.vy,S.speed*0.16+5.5);S.grounded=false;S.airTime=0;S.pending=0;
+      if(m==="rocket")S.fovKick=Math.max(S.fovKick,4);
       if(S.speed<17)S.speed=17;
       whoosh(0.16);
     }
@@ -1702,6 +1789,9 @@ function pollGamepad(){
   }catch(e){padDisabled=true;pad.steer=0;pad.boost=false;pad.brake=false;}
 }
 document.addEventListener("contextmenu",function(ev){ev.preventDefault();});
+document.addEventListener("pointerdown",function(){
+  if(AC&&AC.state==="suspended"){try{var rp=AC.resume();if(rp&&rp.catch)rp.catch(function(){});}catch(e){}}
+});
 if("ontouchstart" in window)document.body.classList.add("touch");
 document.querySelectorAll(".tBtn").forEach(function(btn){
   var k=btn.getAttribute("data-k");
@@ -1729,15 +1819,16 @@ document.getElementById("pauseBtn").addEventListener("click",function(){
 
 function startTrick(){
   S.trickT=0;S.trickName=MODES[S.mode].tricks[S.trickIdx];
-  S.pending+=180+S.trickIdx*90;S.pendingTricks++;
-  whoosh(0.15);beep(720+S.trickIdx*120,0.16,"sine",0.13);
+  var chain=1+S.pendingTricks*0.3;   /* chained tricks in one flight pay more */
+  S.pending+=Math.round((180+S.trickIdx*90)*chain);S.pendingTricks++;
+  whoosh(0.15);beep(720+S.trickIdx*120+S.pendingTricks*70,0.16,"sine",0.13);
 }
 function pressJump(){
   if(!S.started||S.paused||S.finished||S.crash>0)return;
   var groundMode=(S.mode==="bike"||S.mode==="board");
   if(groundMode&&(S.grounded||S.coyote<0.13)){
     /* coyote time: pressing just after leaving a lip still jumps */
-    S.vy=Math.max(S.vy,0)+8.8;S.grounded=false;S.coyote=9;
+    S.vy=Math.max(S.vy,0)+8.6+S.speed*0.07;S.grounded=false;S.coyote=9;
     if(S.airTime<0.05){S.airTime=0;S.pending=0;S.pendingTricks=0;S.airPitch=0;}
     sweep(420,760,0.14,0.1);
     burst(S.pos.x,S.pos.y+0.2,S.pos.z,8,3.4,2.2,0.45);
@@ -1788,7 +1879,7 @@ function fmtTime(t){
 }
 function updateHUD(){
   var d=clamp(Math.floor(S.pos.z),0,COURSE_LEN);
-  el.dist.innerHTML=d+" <small>/ "+COURSE_LEN+" m</small>";
+  if(d!==updateHUD._d){updateHUD._d=d;el.dist.innerHTML=d+" <small>/ "+COURSE_LEN+" m</small>";}
   el.score.textContent=Math.floor(S.score).toLocaleString();
   if(S.combo!==lastComboShown){
     lastComboShown=S.combo;
@@ -1812,8 +1903,8 @@ function updateHUD(){
   el.ringHint.textContent=next?
     ("下一环 "+Math.max(0,Math.round(next.z-S.pos.z))+"m · 穿环 +"+(500*S.combo)):
     "环已全部通过";
-  el.speedLines.style.opacity=S.started?clamp((kmh-95)/180,0,0.65):0;
-  el.vignette.style.opacity=0.58+clamp(kmh/700,0,0.3);
+  el.speedLines.style.opacity=S.started?clamp((kmh-78)/150,0,0.72):0;
+  el.vignette.style.opacity=0.55+clamp(kmh/520,0,0.38)+S.boostSm*0.08;
   if(!S.grounded&&S.started&&S.crash<=0&&!S.finished){
     var hAbove=Math.max(0,S.pos.y-terrainH(S.pos.x,S.pos.z));
     el.airPrompt.style.display="block";
@@ -1840,7 +1931,8 @@ function togglePause(){
 function respawn(){
   var z=clamp(S.pos.z+4,0,COURSE_LEN-10);
   S.pos.set(trackCenter(z),0,z);S.pos.y=terrainH(S.pos.x,z)+0.2;
-  S.yaw=trackYaw(z);S.speed=clamp(S.speed*0.7,13,28);S.vy=0;S.grounded=true;
+  S.yaw=trackYaw(z);S.velYaw=S.yaw;S.driftCharge=0;S.wasDrifting=false;
+  S.speed=clamp(S.speed*0.7,13,28);S.vy=0;S.grounded=true;
   S.pending=0;S.pendingTricks=0;S.trickT=-1;S.pitch=0;S.spin=0;S.roll=0;S.airPitch=0;S.crash=0;
   if(S.mode==="wing"||S.mode==="rocket")setMode("bike",true);
   toast("回到赛道");
@@ -1909,12 +2001,12 @@ function step(dt){
   S.boostSm=lerp(S.boostSm,boosting?1:0,1-Math.pow(0.001,dt));
 
   /* energy: boost drains, tricks/rings/near-miss refill */
-  if(boosting&&(S.mode!=="wing"))S.energy-=dt*(S.mode==="rocket"?27:23);
-  else if(S.mode==="rocket"&&keys[" "]&&!S.grounded)S.energy-=dt*18;
-  else S.energy+=dt*(S.grounded?10:6);
+  if(boosting&&(S.mode!=="wing"))S.energy-=dt*(S.mode==="rocket"?24:19);
+  else if(S.mode==="rocket"&&keys[" "]&&!S.grounded)S.energy-=dt*16;
+  else S.energy+=dt*(S.grounded?13:7);
   S.energy=clamp(S.energy,0,100);
 
-  var slope=slopeAlong(S.pos.x,S.pos.z,S.yaw);
+  var slope=slopeAlong(S.pos.x,S.pos.z,S.velYaw);
   var offTrack=Math.abs(S.pos.x-trackCenter(S.pos.z));
   var drifting=false;
 
@@ -1922,34 +2014,49 @@ function step(dt){
     S.crash-=dt;S.speed=Math.max(0,S.speed-18*dt);S.spin+=9*dt;S.pitch+=6*dt;
     if(S.crash<=0){S.spin=0;S.pitch=0;respawn();}
   }else{
-    drifting=S.grounded&&!flying&&brake&&Math.abs(steer)>0.35&&S.speed>11;
-    var steerRate=M.steer*clamp(16/(S.speed+6),0.42,1.35)*(S.grounded?1:0.6);
-    if(drifting)steerRate*=1.7;
-    if(S.mode==="board"&&S.grounded)steerRate*=1.12;
+    drifting=S.grounded&&!flying&&S.speed>11&&Math.abs(steer)>0.32&&
+      (brake||(S.mode==="board"&&Math.abs(steer)>0.88&&S.speed>21));
+    var steerRate=M.steer*clamp(17/(S.speed+5),0.5,1.45)*(S.grounded?1:0.68);
+    if(drifting)steerRate*=1.85;
+    if(S.mode==="board"&&S.grounded)steerRate*=1.14;
+    /* counter-steering against the slide bites harder, so a drift is
+       something you hold and place, not a spin you watch */
+    var slipNow=angDiff(S.yaw,S.velYaw);
+    if(drifting&&steer*slipNow<0)steerRate*=1.35;
     S.yaw+=steer*steerRate*dt;
+    var slip=angDiff(S.yaw,S.velYaw);
+    if(Math.abs(slip)>0.9)S.yaw=S.velYaw+Math.sign(slip)*0.9;
     /* gentle line assist when not steering */
     if(S.grounded&&Math.abs(steer)<0.12&&offTrack<13)
       S.yaw+=angDiff(trackYaw(S.pos.z),S.yaw)*dt*0.4;
-    S.lean=lerp(S.lean,steer*(flying?0.9:(drifting?0.72:0.52)),1-Math.pow(0.0005,dt));
+    S.lean=lerp(S.lean,steer*(flying?0.95:(drifting?0.8:0.56)),1-Math.pow(0.0005,dt));
+    /* grip: travel direction chases facing. Full grip = glued; drifting =
+       the nose points into the corner while momentum carries you wide. */
+    var grip=flying?6:(S.grounded?(drifting?2.1:(S.mode==="board"?7.5:10.5)):3.6);
+    S.velYaw+=angDiff(S.yaw,S.velYaw)*Math.min(1,grip*dt);
 
     if(S.grounded&&!flying){
       var sf=surfaceFactor(S.mode,S.pos.z);
       var cap=M.max*sf+(slope<-0.42?7:0);
-      S.speed+=-slope*18.5*dt;                                  /* gravity down the fall line */
-      if(boosting&&S.speed<cap)S.speed+=M.accel*sf*dt;
-      if(brake&&!drifting)S.speed-=16*dt;
+      S.speed+=-slope*21*dt;                                    /* gravity down the fall line */
+      if(boosting&&S.speed<cap+8)
+        S.speed+=M.accel*sf*(1.3-clamp(S.speed/cap,0,1)*0.5)*dt; /* boost punches, then tapers */
+      if(brake&&!drifting)S.speed-=13*dt;
       if(drifting){
-        S.speed-=S.speed*0.32*dt;
-        S.drift+=dt*46*S.combo;
+        S.speed-=S.speed*0.15*dt;                               /* slide keeps momentum */
+        S.drift+=dt*(30+Math.abs(angDiff(S.yaw,S.velYaw))*95)*S.combo;
+        S.driftCharge+=dt;
         S.comboTimer=Math.max(S.comboTimer,2.5);
-      }else if(S.drift>60){
+      }else if(S.drift>50){
         var driftPts=Math.floor(S.drift);S.score+=driftPts;
         popup("漂移 +"+driftPts,"#7CFC98");S.drift=0;
       }else S.drift=0;
-      S.speed-=S.speed*S.speed*0.00016*dt*10;                   /* aero drag */
-      S.speed-=S.speed*0.12*dt*(2-sf);                          /* surface rolling drag */
-      if(Math.abs(steer)>0.1&&!drifting)S.speed-=Math.abs(steer)*S.speed*0.1*dt;
-      if(offTrack>10)S.speed-=S.speed*0.3*dt;                   /* rough ground */
+      /* carving: a board on edge through a turn pumps speed out of the slope */
+      if(S.mode==="board"&&Math.abs(steer)>0.45&&slope<-0.12)S.speed+=2.6*dt;
+      S.speed-=S.speed*S.speed*0.0011*dt;                       /* aero drag */
+      S.speed-=S.speed*0.09*dt*(2-sf);                         /* surface rolling drag */
+      if(Math.abs(steer)>0.1&&!drifting)S.speed-=Math.abs(steer)*S.speed*0.06*dt;
+      if(offTrack>10)S.speed-=S.speed*0.17*dt;                  /* rough ground */
       /* soft cap: overspeed carried in from a landing, a boost pad or a
          mode switch bleeds off gradually instead of being clamped away
          the frame after touchdown */
@@ -1958,26 +2065,39 @@ function step(dt){
       if(S.speed<3&&slope>-0.06)S.speed+=3.4*dt;                /* never fully stuck */
     }else if(flying){
       if(S.mode==="wing"){
-        if(wantBoost)S.speed+=14*dt;                            /* dive */
-        if(brake)S.speed-=12*dt;                                /* flare */
+        if(wantBoost)S.speed+=17*dt;                            /* dive trades height for speed */
+        if(brake)S.speed-=13*dt;                                /* flare */
         S.speed=clamp(S.speed,12.5,M.max);
       }else{
-        if(boosting)S.speed+=M.accel*dt;
+        if(boosting)S.speed+=M.accel*(1.25-clamp(S.speed/M.max,0,1)*0.45)*dt;
         else if(wantBoost)S.speed+=4*dt;                        /* no energy: weak thrust */
         if(brake)S.speed-=17*dt;
         S.speed=clamp(S.speed,10,M.max);
       }
     }else{                                                      /* airborne bike/board */
-      if(wantBoost){S.speed+=3*dt;S.airPitch=lerp(S.airPitch,-0.42,dt*3);}
-      if(brake){S.speed-=4.5*dt;S.airPitch=lerp(S.airPitch,0.38,dt*3);}
+      if(wantBoost){S.speed+=3.6*dt;S.airPitch=lerp(S.airPitch,-0.42,dt*3);}
+      if(brake){S.speed-=5*dt;S.airPitch=lerp(S.airPitch,0.38,dt*3);}
       if(!wantBoost&&!brake)S.airPitch=lerp(S.airPitch,0,dt*1.6);
       S.speed=clamp(S.speed,0,M.max+14);
     }
   }
 
+  /* releasing a held drift fires the charge back as speed */
+  if(S.wasDrifting&&!drifting&&S.grounded&&S.crash<=0&&S.driftCharge>0.45){
+    var tier=S.driftCharge>1.35?2:1;
+    S.speed=Math.min(S.speed+(tier===2?6.5:3.2),MODES[S.mode].max+15);
+    S.energy=clamp(S.energy+(tier===2?20:11),0,100);
+    S.fovKick=Math.max(S.fovKick,tier===2?5:3);
+    popup(tier===2?"漂移爆发!":"漂移加速","#00e5ff");
+    whoosh(0.2);sweep(520,1350,0.24,0.13);
+    burst(S.pos.x,S.pos.y+0.4,S.pos.z,tier===2?22:13,6,3.4,0.55);
+  }
+  if(!drifting)S.driftCharge=0;
+  S.wasDrifting=drifting;
+  S.skidSm=lerp(S.skidSm,drifting?clamp(S.speed/46,0.25,1):0,1-Math.pow(0.001,dt));
   if(S.finished&&S.grounded)S.speed=Math.max(0,S.speed-15*dt);   /* roll to a stop after the line */
-  /* move */
-  var fx=Math.sin(S.yaw),fz=Math.cos(S.yaw);
+  /* move along momentum, not facing: that gap is the slide */
+  var fx=Math.sin(S.velYaw),fz=Math.cos(S.velYaw);
   var prevZ=S.pos.z,prevGroundY=terrainH(S.pos.x,S.pos.z);
   S.pos.x+=fx*S.speed*dt;
   S.pos.z+=fz*S.speed*dt;
@@ -1992,7 +2112,7 @@ function step(dt){
     var aheadSlope=(terrainH(S.pos.x+fx*8,S.pos.z+fz*8)-groundY)/8;
     if(S.speed>13&&aheadSlope<slope-0.3){
       S.grounded=false;S.airTime=0;S.pending=0;S.pendingTricks=0;S.airPitch=0;
-      S.vy=slopeVel+S.speed*0.075+1.6;                          /* lip kick */
+      S.vy=slopeVel+S.speed*0.105+2.1;                          /* lip kick */
       whoosh(0.13);
     }
   }else{
@@ -2002,7 +2122,7 @@ function step(dt){
       if(S.mode==="wing"){
         targetVy=-S.speed*0.10;
         if(wantBoost)targetVy-=13;
-        if(brake)targetVy+=7.5;
+        if(brake)targetVy+=8.5;
         if(S.speed<16){
           targetVy-=(16-S.speed)*0.9;                           /* stall */
           if(!S.stallWarned&&S.speed<14){S.stallWarned=true;toast("速度太低,要失速了!俯冲加速");}
@@ -2029,7 +2149,7 @@ function step(dt){
       S.inThermal=inTh;
       S.vy+=(targetVy-S.vy)*Math.min(1,dt*(S.mode==="wing"?1.7:2.3));
     }else{
-      S.vy-=21.5*dt;
+      S.vy-=19.5*dt;   /* floatier air: time to actually finish tricks */
     }
     S.pos.y+=S.vy*dt;
     if(S.pos.y<=groundY+0.02){
@@ -2060,14 +2180,15 @@ function step(dt){
            of losing 38%.) A perfect landing (matched to the slope, level
            pitch, real airtime) gains speed instead. Only landing mid-trick
            still crashes. */
-        var groundVel=slopeAlong(S.pos.x,S.pos.z,S.yaw)*S.speed;
+        var groundVel=slopeAlong(S.pos.x,S.pos.z,S.velYaw)*S.speed;
         var impact=groundVel-S.vy;
-        var midTrick=S.trickT>=0&&S.trickT<0.8;
+        var midTrick=S.trickT>=0&&S.trickT<0.62;   /* a trick nearly done lands clean */
         if(midTrick)crash("特技没做完!");
         else{
-          var perfect=S.airTime>0.42&&impact<7.5&&Math.abs(S.airPitch)<0.3;
+          var perfect=S.airTime>0.42&&impact<9&&Math.abs(S.airPitch)<0.34;
           if(perfect){
-            S.speed=Math.min(S.speed*1.05+0.8,M.max+14);
+            S.speed=Math.min(S.speed*1.07+1,M.max+15);
+            S.fovKick=Math.max(S.fovKick,3);
           }else{
             var loss=clamp((impact-10)*0.01,0,0.12)
                     +clamp((Math.abs(S.airPitch)-0.3)*0.12,0,0.02);
@@ -2096,14 +2217,14 @@ function step(dt){
         }
         S.grounded=true;S.pending=0;S.pendingTricks=0;S.trickT=-1;
         S.pitch=0;S.spin=0;S.roll=0;S.airPitch=0;S.airTime=0;
-        S.vy=slopeAlong(S.pos.x,S.pos.z,S.yaw)*S.speed;
+        S.vy=slopeAlong(S.pos.x,S.pos.z,S.velYaw)*S.speed;
       }
     }
   }
 
   /* trick animation, then auto-advance so mashing space varies tricks */
   if(S.trickT>=0){
-    S.trickT+=dt/0.62;
+    S.trickT+=dt/0.52;
     var tt=clamp(S.trickT,0,1);
     if(S.trickIdx===0)S.pitch=-tt*Math.PI*2;
     else if(S.trickIdx===1)S.spin=tt*Math.PI*2;
@@ -2111,6 +2232,7 @@ function step(dt){
     else{S.pitch=Math.sin(tt*Math.PI)*-0.9;S.spin=tt*Math.PI*2;}
     if(S.trickT>=1){
       popup(S.trickName+" +"+(180+S.trickIdx*90));
+      S.energy=clamp(S.energy+5,0,100);
       S.trickT=-1;S.pitch=0;S.spin=0;S.roll=0;
       S.trickIdx=(S.trickIdx+1)%4;
       if(S.jumpBuf>0&&!S.grounded){S.jumpBuf=0;startTrick();}
@@ -2137,7 +2259,7 @@ function step(dt){
           tp.nm=true;S.nearCd=0.7;
           var nmPts=120*S.combo;S.score+=nmPts;S.comboTimer=Math.max(S.comboTimer,5);
           S.energy=clamp(S.energy+8,0,100);
-          popup((tp.kind==="cactus"?"贴仙人掌 +":"贴树 +")+nmPts,"#00e5ff");whoosh(0.17);
+          popup((tp.kind==="cactus"?"贴仙人掌 +":"贴树 +")+nmPts,"#00e5ff");whoosh(0.17);sweep(1500,620,0.2,0.07);
         }
       }
       if(S.crash>0)break;
@@ -2151,8 +2273,9 @@ function step(dt){
       var pdx=pad2.x-S.pos.x,pdz=pad2.z-S.pos.z;
       if(pdx*pdx+pdz*pdz<12){
         pad2.cd=7;pad2.mesh.visible=false;S.padCd=0.9;
-        S.speed=Math.min(S.speed+9.5,M.max+13);
-        S.energy=clamp(S.energy+26,0,100);
+        S.speed=Math.min(S.speed+11,M.max+15);
+        S.energy=clamp(S.energy+28,0,100);
+        S.fovKick=Math.max(S.fovKick,5);
         var padPts=150*S.combo;S.score+=padPts;S.comboTimer=Math.max(S.comboTimer,5);
         popup("加速带 +"+padPts,"#00e5ff");whoosh(0.22);sweep(500,1400,0.28,0.14);
         burst(S.pos.x,groundY+0.5,S.pos.z,18,6,4,0.6);
@@ -2178,7 +2301,7 @@ function step(dt){
         r.hit=true;r.mesh.visible=false;r.core.visible=false;S.ringsHit++;
         var pts=500*S.combo;S.score+=pts;S.comboTimer=9;
         S.energy=clamp(S.energy+35,0,100);
-        popup("穿环 +"+pts);toast("穿环!能量 +35");
+        popup("穿环 +"+pts);toast("穿环!能量 +35");S.fovKick=Math.max(S.fovKick,2.5);
         beep(1046,0.22,"sine",0.17);beep(1568,0.3,"sine",0.15,0.1);
         burst(r.x,r.y,r.z,30,9,5,0.85);
       }else r.missed=true;
@@ -2194,9 +2317,23 @@ function step(dt){
 
   if(S.pos.z>=COURSE_LEN&&!S.finished)finish();
 
+  /* proximity flying: skimming the ground at speed pays, and feels insane */
+  if(S.lowFlyCd>0)S.lowFlyCd-=dt;
+  if(flying&&!S.grounded&&S.crash<=0&&S.speed>30){
+    var hLow=S.pos.y-groundY;
+    if(hLow<6.5){
+      S.lowFly+=dt*S.speed*1.15*S.combo;
+      S.comboTimer=Math.max(S.comboTimer,3);
+      if(S.lowFly>260&&S.lowFlyCd<=0){
+        var lfPts=Math.floor(S.lowFly);S.score+=lfPts;S.lowFly=0;S.lowFlyCd=2.2;
+        popup("贴地掠飞 +"+lfPts,"#00e5ff");whoosh(0.18);
+        S.energy=clamp(S.energy+9,0,100);
+      }
+    }
+  }else if(S.lowFly>90&&S.grounded){S.score+=Math.floor(S.lowFly);S.lowFly=0;}
   /* spray / exhaust */
   if(S.grounded&&S.speed>9&&S.crash<=0){
-    var n=drifting?5:(S.mode==="board"?3:2);
+    var n=drifting?7:(S.mode==="board"?3:2);
     for(var s2=0;s2<n;s2++)
       spawnP(S.pos.x-fx*0.7,groundY+0.25,S.pos.z-fz*0.7,
         -fx*S.speed*0.2+(Math.random()-0.5)*(drifting?5:2.6),1.5+Math.random()*2.4,
@@ -2204,6 +2341,11 @@ function step(dt){
   }
   if(S.mode==="rocket"&&!S.grounded)
     spawnP(S.pos.x-fx*1.7,S.pos.y+0.7,S.pos.z-fz*1.7,-fx*8,-1.2,-fz*8,0.42);
+  if(S.speed>30&&S.crash<=0&&Math.random()<dt*(S.speed-26)*1.6){ /* wind streaks past the rider */
+    var side2=Math.random()>0.5?1:-1,lat=3.6+Math.random()*5;
+    spawnP(S.pos.x+fz*side2*lat+fx*12,S.pos.y+0.8+Math.random()*2.8,S.pos.z-fx*side2*lat+fz*12,
+      -fx*S.speed*0.85,0,-fz*S.speed*0.85,0.34);
+  }
   if(flying&&S.speed>34&&Math.random()<dt*30)   /* wingtip vapour */
     spawnP(S.pos.x,S.pos.y+0.55,S.pos.z,-fx*3,0.4,-fz*3,0.6);
 
@@ -2213,6 +2355,9 @@ function step(dt){
 
 /* ---------- visuals per frame ---------- */
 var camPos=new THREE.Vector3(0,8,-14),lookTmp=new THREE.Vector3();
+var FOG_GOLD=new THREE.Color(0xe88a5a),FOG_CANYON=new THREE.Color(0xd98a5e),
+    BG_GOLD=new THREE.Color(0xe2703a),BG_CANYON=new THREE.Color(0xe08a52),
+    SUN_GOLD=new THREE.Color(0xff8c4a);
 function render(dt,t){
   var groundY=terrainH(S.pos.x,S.pos.z);
   var flying=(S.mode==="wing"||S.mode==="rocket");
@@ -2247,7 +2392,7 @@ function render(dt,t){
   }
   pGeo.attributes.position.needsUpdate=true;
   particles.material.color.set(
-    S.mode==="rocket"&&!S.grounded?0xffb74d:0xe8c9a0);
+    S.mode==="rocket"&&!S.grounded?0xffb74d:0xeccfa4);
 
   /* clouds drift, thermals rotate, beacon on next ring */
   if(cloudMeshRef)cloudMeshRef.position.x=Math.sin(t*0.03)*7;
@@ -2271,11 +2416,11 @@ function render(dt,t){
   S.camDipV+=(-S.camDip*90-S.camDipV*11)*dt;
   S.camDip+=S.camDipV*dt;
   if(!S.started){
-    var sway=5.5+Math.sin(t*0.12)*1.6;
-    camPos.set(S.pos.x-fx*10.5+fz*sway,S.pos.y+4.3,S.pos.z-fz*10.5-fx*sway);
+    var sway=4.6+Math.sin(t*0.12)*1.5;
+    camPos.set(S.pos.x-fx*13+fz*sway,S.pos.y+5.4,S.pos.z-fz*13-fx*sway);
     var camFloor=terrainH(camPos.x,camPos.z)+2.2;
     if(camPos.y<camFloor)camPos.y=camFloor;
-    camera.position.lerp(camPos,1-Math.pow(0.001,dt));
+    camera.position.copy(camPos); /* menu framing is exact from frame one */
     camera.lookAt(S.pos.x+fx*3,S.pos.y+1.1,S.pos.z+fz*3);
     camera.fov=lerp(camera.fov,58,dt*2);camera.updateProjectionMatrix();
   }else if(S.camMode===2){
@@ -2283,11 +2428,16 @@ function render(dt,t){
     lookTmp.set(S.pos.x+fx*30,S.pos.y+1.2+S.vy*0.25,S.pos.z+fz*30);
     camera.lookAt(lookTmp);
     camera.rotateZ(-S.lean*0.35);
-    camera.fov=lerp(camera.fov,72+S.speed*0.35+S.boostSm*4,dt*3);camera.updateProjectionMatrix();
+    camera.fov=lerp(camera.fov,70+26*smooth(10,80,S.speed)+S.boostSm*5+S.fovKick,dt*3.2);
+    camera.updateProjectionMatrix();
   }else{
-    var dist=S.camMode===1?14.5:7.8,height=S.camMode===1?6.4:3.1;
-    var back=(flying?dist+1.7:dist)+S.boostSm*1.4+clamp(S.speed-30,0,40)*0.04;
-    camPos.set(S.pos.x-fx*back,S.pos.y+height+S.camDip,S.pos.z-fz*back);
+    var dist=S.camMode===1?14.5:7.6,height=S.camMode===1?6.4:3.05;
+    var spdF=smooth(12,72,S.speed);
+    var back=(flying?dist+1.9:dist)+S.boostSm*1.7+spdF*2.6;
+    /* camera rides between facing and momentum, so a slide reads on screen */
+    var camYaw=S.yaw-angDiff(S.yaw,S.velYaw)*0.45;
+    var cfx=Math.sin(camYaw),cfz=Math.cos(camYaw);
+    camPos.set(S.pos.x-cfx*back,S.pos.y+height-spdF*0.55+S.camDip,S.pos.z-cfz*back);
     var camGround=terrainH(camPos.x,camPos.z)+1.7;
     if(camPos.y<camGround)camPos.y=camGround;
     camera.position.lerp(camPos,1-Math.pow(0.00008,dt));
@@ -2300,52 +2450,70 @@ function render(dt,t){
     if(S.grounded&&offTrack>10&&S.speed>15){   /* rough-ground rumble */
       camera.position.y+=(Math.random()-0.5)*0.09;
     }
-    lookTmp.set(S.pos.x+fx*7.2-S.steerSm*1.3,S.pos.y+1.45,S.pos.z+fz*7.2);
+    /* look into the bend ahead, not just at the rider's back */
+    var bendAhead=angDiff(trackYaw(S.pos.z+55),trackYaw(S.pos.z));
+    lookTmp.set(S.pos.x+fx*7.6-S.steerSm*1.5+bendAhead*9,
+      S.pos.y+1.4-clamp(S.vy*0.03,-0.5,0.8),S.pos.z+fz*7.6);
     camera.lookAt(lookTmp);
-    camera.rotateZ(-S.lean*0.16);
-    camera.fov=lerp(camera.fov,63+clamp(S.speed,0,76)*0.36+S.boostSm*5,dt*2.6);
+    camera.rotateZ(-S.lean*0.17);
+    if(S.speed>52&&S.grounded){ /* high-speed buzz through the frame */
+      camera.position.y+=(Math.random()-0.5)*0.035;
+    }
+    camera.fov=lerp(camera.fov,63+27*smooth(10,80,S.speed)+S.boostSm*5.5+S.fovKick,dt*2.9);
     camera.updateProjectionMatrix();
   }
 
+  S.fovKick*=Math.pow(0.015,dt);
+  dustMotes.position.set(Math.round(S.pos.x/60)*60,S.pos.y+6,Math.round(S.pos.z/60)*60);
+  dustMotes.rotation.y=t*0.008;
   /* sun, sky, fog follow; valley turns golden */
   sun.position.set(S.pos.x+190,S.pos.y+125,S.pos.z-60);
   sun.target.position.copy(S.pos);
   skyMesh.position.copy(camera.position);
   sunSprite.position.set(camera.position.x+620,camera.position.y+300,camera.position.z+940);
   var golden=smooth(3700,4300,S.pos.z);
-  scene.fog.color.setHex(0xf2b183).lerp(new THREE.Color(0xe88a5a),golden);
-  scene.background.setHex(0xf7a95c).lerp(new THREE.Color(0xe2703a),golden);
-  sun.color.setHex(0xffb36b).lerp(new THREE.Color(0xff8c4a),golden);
+  var canyon=smooth(2650,2950,S.pos.z)*(1-smooth(3750,4000,S.pos.z));
+  scene.fog.color.setHex(0xf2b183).lerp(FOG_GOLD,golden).lerp(FOG_CANYON,canyon*0.55);
+  scene.background.setHex(0xf7a95c).lerp(BG_GOLD,golden).lerp(BG_CANYON,canyon*0.5);
+  sun.color.setHex(0xffb36b).lerp(SUN_GOLD,golden);
+  sun.intensity=1.7+golden*0.25;
+  renderer.toneMappingExposure=1.12+golden*0.07-canyon*0.04;
+  sunSprite.material.opacity=0.92+Math.sin(t*1.7)*0.08;
 
   /* wind audio follows speed */
   if(AC&&windGain){
-    var target=S.started&&!S.paused?clamp(S.speed/240,0,0.26):0;
-    windGain.gain.value=lerp(windGain.gain.value,target,dt*3);
-    windFilter.frequency.value=300+S.speed*17;
+    var target=S.started&&!S.paused?clamp((S.speed-7)/185,0,0.34)+S.boostSm*0.05:0;
+    windGain.gain.value=lerp(windGain.gain.value,target,dt*3.2);
+    windFilter.frequency.value=260+S.speed*22+S.boostSm*320;
+    if(skidGain)skidGain.gain.value=lerp(skidGain.gain.value,
+      S.started&&!S.paused?S.skidSm*0.11:0,dt*9);
   }
   renderer.render(scene,camera);
 }
 
 resetGame();
-camera.position.set(S.pos.x-Math.sin(S.yaw)*10.5+Math.cos(S.yaw)*5.5,S.pos.y+4.3,
-  S.pos.z-Math.cos(S.yaw)*10.5-Math.sin(S.yaw)*5.5);
+camera.position.set(S.pos.x-Math.sin(S.yaw)*13+Math.cos(S.yaw)*4.6,S.pos.y+5.4,
+  S.pos.z-Math.cos(S.yaw)*13-Math.sin(S.yaw)*4.6);
 camera.lookAt(S.pos.x+Math.sin(S.yaw)*3,S.pos.y+1.1,S.pos.z+Math.cos(S.yaw)*3);
 
 /* main loop: fixed-step physics, finish slow-mo, adaptive resolution */
-var last=performance.now(),acc=0,loopErrs=0,slowFrames=0,slowAcc=0,framesDrawn=0;
+var last=performance.now(),acc=0,loopErrs=0,slowFrames=0,slowAcc=0,framesDrawn=0,frameNo=0;
 function loop(now){
   requestAnimationFrame(loop);
   try{
-  var rawDt=Math.min((now-last)/1000,0.1);last=now;
+  var rawDt=clamp((now-last)/1000,0,0.1);last=now;
   /* rescue path: if frames crawl (weak GPU), step resolution down, then
      shadows off, rather than freezing or losing the context to a timeout */
   if(rawDt>0.001&&rawDt<0.1){slowAcc+=rawDt;slowFrames++;}
-  if(slowFrames>=90){
+  if(slowFrames>=45){
     var avgFrame=slowAcc/slowFrames;slowAcc=0;slowFrames=0;
-    if(avgFrame>0.034){
+    if(avgFrame>0.028){
       if(curPR>1.26){curPR=1.25;renderer.setPixelRatio(curPR);renderer.setSize(innerWidth,innerHeight);}
       else if(curPR>1.01){curPR=1;renderer.setPixelRatio(curPR);renderer.setSize(innerWidth,innerHeight);}
       else if(sun.castShadow){sun.castShadow=false;}
+    }else if(avgFrame<0.0115&&curPR<maxPR){ /* headroom again: climb back up */
+      curPR=Math.min(maxPR,curPR+0.25);renderer.setPixelRatio(curPR);renderer.setSize(innerWidth,innerHeight);
+      if(!softwareGL)sun.castShadow=true;
     }
   }
   if(!isFinite(S.pos.x)||!isFinite(S.pos.y)||!isFinite(S.pos.z)||!isFinite(S.speed)){
@@ -2365,10 +2533,11 @@ function loop(now){
   var stepDt=1/120,n=0;
   while(acc>=stepDt&&n<14){step(stepDt);acc-=stepDt;n++;}
   if(n===14)acc=0;
+  if((frameNo++&1)===0)renderer.shadowMap.needsUpdate=true;
   render(rawDt,now/1000);
   /* reveal the menu only once a few frames have actually presented, so a
      slow first paint never shows an empty backdrop behind the card */
-  if(!window.__boot.ready&&++framesDrawn>=3)window.__boot.ok();
+  if(!window.__boot.ready&&++framesDrawn>=2)window.__boot.ok();
   loopErrs=0; /* only consecutive failures count toward the watchdog */
   }catch(err){
     /* Optional-API failures (gamepad/fullscreen/audio…) never halt play. */
@@ -2388,6 +2557,9 @@ addEventListener("resize",function(){
   if(innerWidth<1||innerHeight<1)return;
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
   renderer.setSize(innerWidth,innerHeight);
+  /* resizing clears the canvas: repaint at once so the menu/game never
+     sits on a blank gradient while the next frame is still rendering */
+  if(window.__boot.ready&&S){try{render(0.016,performance.now()/1000);}catch(e){}}
 });
 window.__game={get S(){return S;},setMode:setMode,start:startRace,pressJump:pressJump,
   reset:resetGame,respawn:respawn,rings:rings,terrainH:terrainH,trackCenter:trackCenter,
