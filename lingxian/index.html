@@ -1840,14 +1840,14 @@ function togglePause(){
 function respawn(){
   var z=clamp(S.pos.z+4,0,COURSE_LEN-10);
   S.pos.set(trackCenter(z),0,z);S.pos.y=terrainH(S.pos.x,z)+0.2;
-  S.yaw=trackYaw(z);S.speed=clamp(S.speed*0.55,11,24);S.vy=0;S.grounded=true;
+  S.yaw=trackYaw(z);S.speed=clamp(S.speed*0.7,13,28);S.vy=0;S.grounded=true;
   S.pending=0;S.pendingTricks=0;S.trickT=-1;S.pitch=0;S.spin=0;S.roll=0;S.airPitch=0;S.crash=0;
   if(S.mode==="wing"||S.mode==="rocket")setMode("bike",true);
   toast("回到赛道");
 }
 function crash(reason){
   if(S.crash>0||S.finished)return;
-  S.crash=1.15;S.shake=1;S.pending=0;S.pendingTricks=0;S.trickT=-1;S.combo=1;S.comboTimer=0;
+  S.crash=0.9;S.shake=1;S.pending=0;S.pendingTricks=0;S.trickT=-1;S.combo=1;S.comboTimer=0;
   el.flash.style.transition="none";el.flash.style.opacity=0.38;
   requestAnimationFrame(function(){el.flash.style.transition="opacity .6s";el.flash.style.opacity=0;});
   toast(reason||"摔了!");
@@ -1919,7 +1919,7 @@ function step(dt){
   var drifting=false;
 
   if(S.crash>0){
-    S.crash-=dt;S.speed=Math.max(0,S.speed-26*dt);S.spin+=9*dt;S.pitch+=6*dt;
+    S.crash-=dt;S.speed=Math.max(0,S.speed-18*dt);S.spin+=9*dt;S.pitch+=6*dt;
     if(S.crash<=0){S.spin=0;S.pitch=0;respawn();}
   }else{
     drifting=S.grounded&&!flying&&brake&&Math.abs(steer)>0.35&&S.speed>11;
@@ -1934,8 +1934,9 @@ function step(dt){
 
     if(S.grounded&&!flying){
       var sf=surfaceFactor(S.mode,S.pos.z);
+      var cap=M.max*sf+(slope<-0.42?7:0);
       S.speed+=-slope*18.5*dt;                                  /* gravity down the fall line */
-      if(boosting)S.speed+=M.accel*sf*dt;
+      if(boosting&&S.speed<cap)S.speed+=M.accel*sf*dt;
       if(brake&&!drifting)S.speed-=16*dt;
       if(drifting){
         S.speed-=S.speed*0.32*dt;
@@ -1949,8 +1950,11 @@ function step(dt){
       S.speed-=S.speed*0.12*dt*(2-sf);                          /* surface rolling drag */
       if(Math.abs(steer)>0.1&&!drifting)S.speed-=Math.abs(steer)*S.speed*0.1*dt;
       if(offTrack>10)S.speed-=S.speed*0.3*dt;                   /* rough ground */
-      var cap=M.max*sf+(slope<-0.42?7:0);
-      S.speed=clamp(S.speed,0,cap);
+      /* soft cap: overspeed carried in from a landing, a boost pad or a
+         mode switch bleeds off gradually instead of being clamped away
+         the frame after touchdown */
+      if(S.speed>cap)S.speed=Math.max(cap,S.speed-(2.5+(S.speed-cap)*0.35)*dt);
+      S.speed=clamp(S.speed,0,M.max+16);
       if(S.speed<3&&slope>-0.06)S.speed+=3.4*dt;                /* never fully stuck */
     }else if(flying){
       if(S.mode==="wing"){
@@ -2031,10 +2035,15 @@ function step(dt){
     if(S.pos.y<=groundY+0.02){
       S.pos.y=groundY;
       if(flying){
-        if(S.mode==="wing"&&S.vy>-6.5&&S.speed<25){
+        /* Touching down keeps the run going at (nearly) full speed, however
+           fast you arrive — only a genuine nose-dive into the ground crashes.
+           The heavier the touchdown, the more speed bleeds off, capped ~12%. */
+        if(S.mode==="wing"&&S.vy>-13){
+          S.speed*=clamp(1-Math.max(0,-S.vy-6.5)*0.014,0.88,1);
           setMode("board",true);S.grounded=true;toast("贴地转单板!");
           S.vy=slope*S.speed;thud(0.14);burst(S.pos.x,groundY+0.3,S.pos.z,14,5,3,0.55);
-        }else if(S.mode==="rocket"&&S.vy>-5.5){
+        }else if(S.mode==="rocket"&&S.vy>-11){
+          S.speed*=clamp(1-Math.max(0,-S.vy-5.5)*0.016,0.88,1);
           setMode("bike",true);S.grounded=true;toast("落地转山地车!");
           S.vy=slope*S.speed;thud(0.16);burst(S.pos.x,groundY+0.3,S.pos.z,16,5.5,3.2,0.55);
         }else{
@@ -2043,19 +2052,35 @@ function step(dt){
         }
         S.airTime=0;
       }else{
-        /* landing judged by impact vs the slope, not raw fall speed */
+        /* Landing keeps momentum: impact is judged against the slope, not
+           raw fall speed, and the speed loss ramps smoothly from 0% on a
+           clean touchdown to a hard cap of 12% on the heaviest slam — no
+           cliff, no crash, no stall, however hard you come down. (A plain
+           jump at speed lands at impact ~17, so it now keeps ~93% instead
+           of losing 38%.) A perfect landing (matched to the slope, level
+           pitch, real airtime) gains speed instead. Only landing mid-trick
+           still crashes. */
         var groundVel=slopeAlong(S.pos.x,S.pos.z,S.yaw)*S.speed;
         var impact=groundVel-S.vy;
         var midTrick=S.trickT>=0&&S.trickT<0.8;
         if(midTrick)crash("特技没做完!");
-        else if(impact>20)crash("落地太重!");
         else{
+          var perfect=S.airTime>0.42&&impact<7.5&&Math.abs(S.airPitch)<0.3;
+          if(perfect){
+            S.speed=Math.min(S.speed*1.05+0.8,M.max+14);
+          }else{
+            var loss=clamp((impact-10)*0.01,0,0.12)
+                    +clamp((Math.abs(S.airPitch)-0.3)*0.12,0,0.02);
+            S.speed*=1-Math.min(loss,0.12);
+            if(impact>21&&S.airTime>0.3){
+              S.shake=Math.max(S.shake,0.28);toast("重落地,稳住!");
+            }
+          }
           if(S.airTime>0.42){
-            var perfect=impact<5.5&&Math.abs(S.airPitch)<0.3;
             var bank=Math.floor((S.pending+S.airTime*135)*S.combo*(perfect?1.5:1));
             if(bank>0){
               S.score+=bank;
-              popup((perfect?"完美落地 +":"落地 +")+bank,perfect?"#7CFC98":"#ffe600");
+              popup((perfect?"完美落地加速 +":"落地 +")+bank,perfect?"#7CFC98":"#ffe600");
               if(perfect)beep(880,0.18,"triangle",0.15);
             }
             S.bestAir=Math.max(S.bestAir,S.airTime);
@@ -2064,10 +2089,9 @@ function step(dt){
               S.combo=clamp(S.combo+1,1,5);S.comboTimer=9;
               S.energy=clamp(S.energy+22,0,100);
             }
-            S.camDipV-=clamp(impact,0,16)*0.055;
-            thud(clamp(impact*0.022,0.06,0.4));
+            S.camDipV-=clamp(impact,0,16)*0.034;
+            thud(clamp(impact*0.016,0.05,0.28));
             burst(S.pos.x,groundY+0.3,S.pos.z,perfect?20:12,5.5,3.4,0.55);
-            if(impact>13){S.speed*=0.62;S.shake=Math.max(S.shake,0.55);toast("重落地,速度掉了!");}
           }
         }
         S.grounded=true;S.pending=0;S.pendingTricks=0;S.trickT=-1;
