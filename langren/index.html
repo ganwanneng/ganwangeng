@@ -304,12 +304,19 @@ textarea.speech:focus{outline:2px solid rgba(242,181,58,.8)}
   box-shadow:0 8px 20px rgba(221,143,22,.4);transition:transform .12s}
 .bigbtn:active{transform:scale(.98)}
 .role-reveal{text-align:center}
-.role-reveal .seatno{color:#7a6248;font-size:15px;font-weight:700}
+.role-reveal .seatno{color:#8a5a1d;font-size:21px;font-weight:900;letter-spacing:.05em}
+.role-reveal .seatno b{font-size:30px;color:var(--gold2)}
 .role-reveal .rolename{font-family:"Noto Serif SC",serif;font-size:48px;font-weight:900;margin:8px 0;letter-spacing:.1em}
 .role-reveal .roledesc{color:#6b5136;font-size:14.5px;line-height:1.85;margin:10px 0 20px;text-align:left}
 @media (max-width:640px){
-  .card{padding:20px 18px 18px}.moonbig{font-size:40px}.card h1{font-size:32px}
-  .rules{font-size:12.5px;line-height:1.75}.role-reveal .rolename{font-size:40px}
+  .overlay{padding:10px 12px calc(10px + var(--bottom))}
+  .card{padding:14px 16px 14px}.moonbig{font-size:30px;margin-bottom:2px}.card h1{font-size:28px;margin-bottom:2px}
+  .card .sub{font-size:13px;line-height:1.55;margin-bottom:8px}
+  .rolegrid{margin:8px 0;gap:7px}.rolegrid .r{padding:6px 4px}.rolegrid .r .n{font-size:18px}
+  .rules{font-size:12px;line-height:1.6;padding:9px 12px;margin:8px 0}
+  .voice-note{font-size:12.5px;margin:0 0 10px}
+  .bigbtn{min-height:50px}
+  .role-reveal .rolename{font-size:40px}
 }
 
 /* ---------- 结算 / 复盘 ---------- */
@@ -426,7 +433,7 @@ textarea.speech:focus{outline:2px solid rgba(242,181,58,.8)}
   <div class="card">
     <div class="moonbig">🌕</div>
     <h1>狼 人 杀</h1>
-    <div class="sub">12 人标准局 · 你 + 11 个 AI 玩家<br>身份随机，AI 会推理、发言、投票，也会悍跳和骗你。</div>
+    <div class="sub">12 人标准局 · 你 + 11 个 AI 玩家<br>每局你的号码在 1–12 号里随机抽，身份从 12 张身份牌里随机抽。<br>AI 会推理、发言、投票，也会悍跳和骗你。</div>
     <div class="rolegrid">
       <div class="r"><div class="n" style="color:var(--red)">4</div><div class="t">狼人</div></div>
       <div class="r"><div class="n" style="color:var(--blue)">4</div><div class="t">平民</div></div>
@@ -527,10 +534,10 @@ function createGame(opts){
   }
   function chance(p){ return rng() < p; }
 
-  /* ---------- 发牌 ---------- */
+  /* ---------- 发牌：玩家座位号 1-12 随机抽，身份从 12 张牌洗牌后随机发 ---------- */
+  var playerSeat = opts.playerSeat || (ri(12)+1);
   var roles = opts.fixedRoles ? opts.fixedRoles.slice()
     : shuffle(["wolf","wolf","wolf","wolf","villager","villager","villager","villager","seer","witch","hunter","guard"]);
-  var playerSeat = opts.playerSeat || (ri(12)+1);
   var names = shuffle(NICKNAMES);
   var players = [];
   for (var i=0;i<12;i++){
@@ -3639,7 +3646,7 @@ async function onEvent(ev){
   switch(ev.type){
     case "roleReveal": {
       revealed = true;
-      $("revealSeat").textContent = "你是 "+ev.seat+" 号玩家，身份牌是";
+      $("revealSeat").innerHTML = "本局你是 <b>"+ev.seat+" 号</b>玩家，抽到的身份是";
       $("revealRole").textContent = ROLE_ICON[ev.role]+" "+ev.roleName;
       $("revealRole").style.color = ev.role==="wolf" ? "var(--red)" :
         (ev.role==="villager" ? "var(--blue)" : "var(--gold2)");
@@ -3803,6 +3810,13 @@ async function onEvent(ev){
 }
 
 /* ---------- 开局 / 重开 ---------- */
+function freshSeed(){
+  try{
+    var buf = new Uint32Array(1);
+    (window.crypto || window.msCrypto).getRandomValues(buf);
+    return buf[0];
+  }catch(e){ return (Math.random()*4294967296)>>>0; }
+}
 function startGame(){
   baiduFails = 0;   /* 新一局给在线语音一次重新尝试的机会 */
   if (state) state.cancelled = true;
@@ -3824,9 +3838,9 @@ function startGame(){
   $("idIcon").textContent = "🃏";
   $("idName").textContent = "身份牌";
   $("idSeat").textContent = "点 击 查 看";
-  setPanelIdle("法官发牌中", "身份牌发放完毕后确认你的身份");
+  setPanelIdle("法官发牌中", "正在随机抽取你的号码（1–12）和身份牌");
   game = window.Werewolf.createGame({
-    seed: (Math.random()*1e9)|0,
+    seed: freshSeed(),  /* 每局新种子：座位号与身份重新随机抽 */
     onEvent: onEvent,
     requestAction: requestAction
   });
